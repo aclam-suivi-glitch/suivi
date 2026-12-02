@@ -74,9 +74,6 @@
   .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--txt)}
   .chk input{width:20px;height:20px;accent-color:var(--navy)}
   .sheet{max-height:92vh;overflow-y:auto}
-  .del{display:block;width:100%;margin-top:18px;padding:12px;border-radius:14px;background:none;border:2px solid #f3c9bf;color:var(--red);font-weight:700;font-size:14px}
-  .delbox{margin-top:12px;background:#fdf1ee;border-radius:14px;padding:12px 14px;font-size:14px}
-  .delbox p{margin:0 0 8px}.delbox .row2{margin-top:10px}
   .nm{flex:1;min-width:0}
   .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nm span{font-size:12px;color:var(--soft)}
@@ -237,9 +234,7 @@ function compose(to, label, push, preset, ath){
     '<textarea rows="3" maxlength="200" placeholder="' + (ath ? 'Ton message à ' + esc(label) : 'Ton message') + '"></textarea>' +
     (ath ? '<label class="chk"><input type="checkbox" checked> Laisser ce mot affiché dans son appli</label>' : '') +
     (ath && !push ? '<div class="note">⚠️ Notifs pas activées : il verra seulement le mot dans l\'appli.</div>' : '') +
-    '<div class="row2"><button class="cancel press">Fermer</button><button class="send press">Envoyer</button></div>' +
-    (ath ? '<button class="del press codeb" style="border-color:#c9d4f3;color:var(--navy)">✉️ Renvoyer son code par mail</button>' : '') +
-    (ath ? '<button class="del press delb" style="margin-top:10px">Retirer ' + esc(label) + ' de l\'appli</button>' : '');
+    '<div class="row2"><button class="cancel press">Fermer</button><button class="send press">Envoyer</button></div>';
   document.body.appendChild(scrim); document.body.appendChild(sh);
   const ta = sh.querySelector('textarea'); if (preset) ta.value = preset;
   const close = () => { scrim.remove(); sh.remove(); };
@@ -255,29 +250,6 @@ function compose(to, label, push, preset, ath){
       if (mot && ath) ath.mot = msg;
       toast((r.ok.length ? '✅ Notif envoyée à ' + r.ok.join(', ') : (mot ? '' : 'Personne n\'a reçu la notif')) + (r.mot ? (r.ok.length ? ' · ' : '✅ ') + 'Mot affiché dans son appli' : '') + (r.ko.length && !mot ? ' · Sans notif : ' + r.ko.join(', ') : ''));
     }, e => { btn.disabled = false; btn.textContent = 'Envoyer'; toast(e); });
-  };
-  const codeb = sh.querySelector('.codeb');
-  if (codeb) codeb.onclick = () => {
-    codeb.disabled = true; codeb.textContent = 'Envoi…';
-    api({ op:'code', to: ath.email }, r => { codeb.textContent = '✅ Code envoyé à ' + ath.email; toast('Code envoyé à ' + ath.email + ' (dis-lui de regarder aussi ses spams)'); },
-        e => { codeb.disabled = false; codeb.textContent = '✉️ Renvoyer son code par mail'; toast(e); });
-  };
-  const del = sh.querySelector('.delb');
-  if (del) del.onclick = () => {
-    if (sh.querySelector('.delbox')) return;
-    del.insertAdjacentHTML('afterend', '<div class="delbox"><p><b>Retirer ' + esc(ath.name) + ' ?</b> Il ne pourra plus se connecter et disparaît de la liste.</p>' +
-      '<label class="chk" style="margin:0"><input type="checkbox" class="purge"> Effacer aussi toutes ses réponses (définitif)</label>' +
-      '<div class="row2"><button class="cancel press nodel">Annuler</button><button class="send press okdel">Retirer</button></div></div>');
-    const box = sh.querySelector('.delbox');
-    box.querySelector('.nodel').onclick = () => box.remove();
-    box.querySelector('.okdel').onclick = () => {
-      const purge = box.querySelector('.purge').checked, b2 = box.querySelector('.okdel');
-      if (purge && !confirm('Effacer définitivement toutes les réponses de ' + ath.name + ' ?')) return;
-      b2.disabled = true; b2.textContent = '…';
-      api({ op:'supprimer', to: ath.email, purge }, r => {
-        close(); toast('✅ ' + r.name + ' retiré' + (purge ? ' et ' + r.lignes + ' réponse(s) effacée(s)' : '')); load();
-      }, e => { b2.disabled = false; b2.textContent = 'Retirer'; toast(e); });
-    };
   };
   const clr = sh.querySelector('.clr');
   if (clr) clr.onclick = () => api({ op:'mot', to, msg:'' }, () => { ath.mot = ''; sh.querySelector('.mot').remove(); toast('Mot effacé de son appli'); });
