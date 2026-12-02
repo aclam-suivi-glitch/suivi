@@ -78,7 +78,9 @@
   /* Tâches du jour */
   .task{display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:10px}
   .task .ic{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
-  .task .ic.m{background:#fff2dc}.task .ic.s{background:var(--sky)}
+  .task .ic.m{background:#fff2dc}.task .ic.s{background:var(--sky)}.task .ic.o{background:#e3f4ea}
+  .choices.compact{gap:9px}.choices.compact .choice{padding:13px 16px;gap:12px;border-radius:16px}.choices.compact .choice .e{font-size:26px}.choices.compact .choice b{font-size:16px;font-weight:700}
+  .ostrc-q{font-size:15px;color:var(--soft);margin:6px 0 2px}
   .task .tx{flex:1;min-width:0}
   .task .tx b{display:block;font-size:17px}
   .task .tx span{font-size:13px;color:var(--soft)}
@@ -396,6 +398,19 @@ const Q = {
   humeur:      {t:'Ta motivation du jour ?',         n:'Motivation',  e:['😞','😕','😐','😃','🔥'], l:['Très basse','Basse','Normale','Bonne','À fond']},
   sensations:  {t:'Tes sensations pendant la séance ?', n:'Sensations', e:['😖','😕','😐','😃','🚀'], l:['Très mauvaises','Mauvaises','Moyennes','Bonnes','Excellentes']}
 };
+/* Bilan santé de la semaine : questionnaire OSTRC-O2 (Clarsen et al.), adaptation française */
+const OQ = {
+  o1: { n:'Participation', t:'Ces 7 derniers jours, as-tu pu t\'entraîner et faire tes compétitions normalement ?', s:'Pense à toute blessure, maladie ou autre problème de santé.',
+        c:[['💪','Oui, sans problème de santé'],['🙂','Oui, mais avec un problème de santé'],['😕','En partie, à cause d\'un problème de santé'],['🛑','Non, impossible']] },
+  o2: { n:'Volume', t:'As-tu dû réduire ton volume d\'entraînement ?', s:'À cause d\'un problème de santé, ces 7 derniers jours.',
+        c:[['✅','Pas du tout'],['🟢','Un peu'],['🟠','Moyennement'],['🔴','Beaucoup'],['🛑','Je n\'ai pas pu m\'entraîner']] },
+  o3: { n:'Performance', t:'Ta performance a-t-elle été touchée ?', s:'À cause d\'un problème de santé, ces 7 derniers jours.',
+        c:[['✅','Pas du tout'],['🟢','Un peu'],['🟠','Moyennement'],['🔴','Beaucoup'],['🛑','Je n\'ai pas pu m\'entraîner']] },
+  o4: { n:'Symptômes', t:'As-tu eu des douleurs ou des symptômes ?', s:'Ces 7 derniers jours.',
+        c:[['✅','Aucun'],['🟢','Légers'],['🟠','Moyens'],['🔴','Forts']] }
+};
+const OTYPES = [{v:'Blessure', e:'🦵', d:'Muscle, tendon, articulation…'},{v:'Maladie', e:'🤒', d:'Rhume, fièvre, gastro…'},{v:'Autre', e:'🌀', d:'Fatigue, autre souci de santé'}];
+const SYMPT = ['Nez qui coule','Mal de gorge','Toux','Fièvre','Ventre, gastro','Maux de tête','Grosse fatigue','Autre'];
 const RPE_E = ['😴','😌','🙂','🙂','😐','😅','😓','😰','😫','🥵','🤯'];
 const RPE_T = ['Repos','Très très facile','Très facile','Facile','Modéré','Un peu dur','Dur','Dur +','Très dur','Très très dur','Maximal'];
 const ZONES = ['Ischios','Quadriceps','Mollet','Adducteurs','Hanche','Genou','Cheville, pied','Dos','Épaule','Autre'];
@@ -571,7 +586,7 @@ function pushCard(){
 /* Ouverture depuis une notification (#matin / #soir) : on lance le bon check-in, même si l'appli était déjà ouverte */
 function ouvrirDepuisNotif(){
   const lien = (location.hash || '').slice(1);
-  if (lien !== 'matin' && lien !== 'soir') return;
+  if (lien !== 'matin' && lien !== 'soir' && lien !== 'ostrc') return;
   history.replaceState(null, '', location.pathname);
   if (S.token && !S.done[lien] && $('flow').classList.contains('hide')) setTimeout(() => openFlow(lien), 600);
 }
@@ -612,7 +627,7 @@ window.addEventListener('scroll', () => $('navbar').classList.toggle('show', !$(
 function loadHist(){
   call('home', { token: S.token }, res => {
     const days = res.days || res;
-    S.hist = days; S.coach = res.coach || '';
+    S.hist = days; S.coach = res.coach || ''; S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
     store('sqa_cache', JSON.stringify({ day: new Date().toDateString(), days: days, coach: S.coach }));
     render();
@@ -657,6 +672,7 @@ function renderHome(){
   h += '<h2 class="sec">Tes check-ins du jour</h2>';
   h += task('matin', '☀️', 'm', 'Check-in du matin', 'Sommeil, énergie, courbatures · 30 s', H[0] && H[0].matin ? H[0].matin.total + '/25' : '');
   h += task('soir', '🌙', 's', 'Check-in du soir', 'Ta séance du jour · 20 s', H[0] && H[0].soir ? (H[0].soir.seance === 'Repos' ? 'Repos' : 'RPE ' + H[0].soir.rpe) : '');
+  if (S.ostrc && (S.ostrc.due || S.ostrc.done)) h += task('ostrc', '🩺', 'o', 'Bilan santé de la semaine', '4 questions sur ta semaine · 30 s', 'Fait');
 
   h += loadCard();
   const wk = H.slice(0, 7).reverse();
@@ -798,6 +814,15 @@ function renderHist(){
 const F = { mode:null, i:0, d:null, back:null };
 
 function steps(){
+  if (F.mode === 'ostrc') {
+    const s = ['o1','o2','o3','o4'];
+    if (['o1','o2','o3','o4'].some(k => F.d[k] > 0)) {
+      s.push('oType');
+      if (F.d.oType === 'Blessure') s.push('oZones');
+      if (F.d.oType === 'Maladie') s.push('oSympt');
+    }
+    return s.concat(['recap']);
+  }
   if (F.mode === 'matin') return ['sommeil','sommeilH','energie','courbatures'].concat(F.d.courbatures && F.d.courbatures < 5 ? ['courbZones'] : [], ['stress','humeur','douleur','recap']);
   const s = ['seance'];
   if (F.d.seance && F.d.seance !== 'Repos') s.push('rpe', 'duree', 'sensations');
@@ -833,6 +858,8 @@ function answered(k){
   const d = F.d;
   if (k === 'douleur') return !!d.douleur && !(d.douleur === 'Oui' && !d.zones.length);
   if (k === 'courbZones') return Object.keys(d.courb || {}).length > 0;
+  if (k === 'oZones') return Object.keys(d.ozone || {}).length > 0;
+  if (k === 'oSympt') return (d.sympt || []).length > 0;
   if (k === 'recap') return true;
   return d[k] != null && d[k] !== '';
 }
@@ -845,7 +872,7 @@ function showStepF(i, dir){
   [...$('fprog').children].forEach((x, j) => x.classList.toggle('on', j <= F.i));
   $('fback').classList.toggle('ghost', F.i === 0 && F.back == null);
   const el = document.createElement('div'); el.className = 'step' + (dir > 0 ? ' in-r' : dir < 0 ? ' in-l' : '');
-  const kick = (F.mode === 'matin' ? '☀️ Check-in du matin' : '🌙 Check-in du soir') + ' · ' + (F.i + 1) + '/' + st.length;
+  const kick = (F.mode === 'matin' ? '☀️ Check-in du matin' : F.mode === 'ostrc' ? '🩺 Bilan santé de la semaine' : '🌙 Check-in du soir') + ' · ' + (F.i + 1) + '/' + st.length;
   el.innerHTML = '<div class="kick">' + kick + '</div>';
   $('fstage').innerHTML = ''; $('fstage').appendChild(el);
   if (Q[k]) stepScale(el, k);
@@ -855,6 +882,10 @@ function showStepF(i, dir){
   else if (k === 'seance') stepSeance(el);
   else if (k === 'douleur') stepDouleur(el);
   else if (k === 'courbZones') stepCourbZones(el);
+  else if (OQ[k]) stepOstrc(el, k);
+  else if (k === 'oType') stepOType(el);
+  else if (k === 'oZones') stepOZones(el);
+  else if (k === 'oSympt') stepSympt(el);
   else stepRecap(el);
   updNext();
 }
@@ -1080,6 +1111,66 @@ function stepCourbZones(el){
   draw();
 }
 
+/* ---------- Bilan santé de la semaine ---------- */
+function stepOstrc(el, k){
+  const q = OQ[k];
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">' + q.t + '</div><div class="qsub">' + q.s + '</div>');
+  const box = document.createElement('div'); box.className = 'stage'; box.style.justifyContent = 'flex-start'; box.style.paddingTop = '14px';
+  box.innerHTML = '<div class="choices compact">' + q.c.map((c, i) => '<button class="choice press' + (F.d[k] === i ? ' on' : '') + '" data-v="' + i + '"><span class="e">' + c[0] + '</span><span><b>' + c[1] + '</b></span></button>').join('') + '</div>';
+  el.appendChild(box);
+  box.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.choice').forEach(x => x.classList.remove('on')); b.classList.add('on'); buzz();
+    F.d[k] = Number(b.dataset.v);
+    if (!['o1','o2','o3','o4'].some(x => F.d[x] > 0)) { delete F.d.oType; delete F.d.ozone; delete F.d.sympt; delete F.d.zonesO; }
+    updNext(); autoNext();
+  });
+}
+function stepOType(el){
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">C\'était plutôt quoi ?</div><div class="qsub">Le problème principal de ta semaine.</div>');
+  const box = document.createElement('div'); box.className = 'stage';
+  box.innerHTML = '<div class="choices">' + OTYPES.map(s => '<button class="choice press' + (F.d.oType === s.v ? ' on' : '') + '" data-v="' + s.v + '"><span class="e">' + s.e + '</span><span><b>' + s.v + '</b><span>' + s.d + '</span></span></button>').join('') + '</div>';
+  el.appendChild(box);
+  box.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.choice').forEach(x => x.classList.remove('on')); b.classList.add('on'); buzz();
+    F.d.oType = b.dataset.v; updNext(); autoNext();
+  });
+}
+function syncOZones(){ F.d.zonesO = Object.keys(F.d.ozone || {}).map(id => zoneLabel(zoneById(id))); }
+function stepOZones(el){
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">Où est la blessure ?</div><div class="qsub">Touche la ou les zones concernées.</div>');
+  F.d.ozone = F.d.ozone || {};
+  const box = document.createElement('div'); box.className = 'stage'; box.style.justifyContent = 'flex-start'; box.style.paddingTop = '6px';
+  box.innerHTML = '<div class="bm-tog"><button class="on" data-view="face">De face</button><button data-view="dos">De dos</button></div><div class="bm" id="bm"></div><div class="sel" id="bmsel"></div>';
+  el.appendChild(box);
+  let view = 'face';
+  const draw = () => {
+    $('bm').innerHTML = bodySvg(view, { map: F.d.ozone, flat: true });
+    $('bm').querySelectorAll('.z').forEach(z => z.addEventListener('click', () => toggle(z.dataset.id)));
+    const ids = Object.keys(F.d.ozone);
+    $('bmsel').innerHTML = ids.length ? ids.map(id => '<button class="press" data-id="' + id + '">' + zoneLabel(zoneById(id)) + ' ✕</button>').join('')
+                                      : '<span class="empty">Touche une zone sur la silhouette</span>';
+    $('bmsel').querySelectorAll('button').forEach(b => b.onclick = () => toggle(b.dataset.id));
+    syncOZones(); updNext();
+  };
+  const toggle = id => { buzz(6); if (F.d.ozone[id]) delete F.d.ozone[id]; else F.d.ozone[id] = 1; draw(); };
+  box.querySelectorAll('.bm-tog button').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.bm-tog button').forEach(x => x.classList.toggle('on', x === b)); view = b.dataset.view; buzz(); draw();
+  });
+  draw();
+}
+function stepSympt(el){
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">Quels symptômes ?</div><div class="qsub">Plusieurs choix possibles.</div>');
+  F.d.sympt = F.d.sympt || [];
+  const box = document.createElement('div'); box.className = 'stage'; box.style.justifyContent = 'flex-start';
+  box.innerHTML = '<div class="zones">' + SYMPT.map(x => '<button class="press' + (F.d.sympt.indexOf(x) >= 0 ? ' on' : '') + '">' + x + '</button>').join('') + '</div>';
+  el.appendChild(box);
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    buzz(6); const v = b.textContent, i = F.d.sympt.indexOf(v);
+    if (i >= 0) F.d.sympt.splice(i, 1); else F.d.sympt.push(v);
+    b.classList.toggle('on', i < 0); updNext();
+  });
+}
+
 function stepRecap(el){
   el.insertAdjacentHTML('beforeend', '<div class="qtitle">Tout est bon ?</div><p style="color:#6b7699;margin:6px 0 0">Touche une ligne pour la modifier.</p>');
   const d = F.d, st = steps(), rows = [];
@@ -1092,6 +1183,10 @@ function stepRecap(el){
     else if (k === 'sommeilH') { e = '🛏️'; n = 'Heures de sommeil'; v = fmtH(d.sommeilH); }
     else if (k === 'seance') { e = SEANCES.find(s => s.v === d.seance).e; n = 'Aujourd\'hui'; v = d.seance; }
     else if (k === 'courbZones') { e = '📍'; n = 'Zones courbatures'; v = (d.zonesCourb || []).join(', '); }
+    else if (OQ[k]) { e = OQ[k].c[d[k]][0]; n = OQ[k].n; v = OQ[k].c[d[k]][1]; }
+    else if (k === 'oType') { e = OTYPES.find(s => s.v === d.oType).e; n = 'Problème'; v = d.oType; }
+    else if (k === 'oZones') { e = '📍'; n = 'Zone'; v = (d.zonesO || []).join(', '); }
+    else if (k === 'oSympt') { e = '🤒'; n = 'Symptômes'; v = (d.sympt || []).join(', '); }
     else if (k === 'douleur') { e = d.douleur === 'Oui' ? '🤕' : '💪'; n = 'Douleur'; v = d.douleur === 'Oui' ? d.zones.map(z => z.replace(' (', ' ').replace(')', '')).join(', ') : 'Aucune'; }
     rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + e + '</span><span class="n">' + n + '</span><span class="v">' + esc(v) + '</span>' + CHEV + '</button>');
   });
@@ -1107,19 +1202,20 @@ function stepRecap(el){
 function send(){
   const btn = $('fnext'); btn.disabled = true; btn.textContent = 'Envoi…';
   const mode = F.mode, data = Object.assign({}, F.d);
-  delete data.pain; delete data.courb;
+  delete data.pain; delete data.courb; delete data.ozone;
   if (mode === 'matin' && !(data.courbatures < 5)) data.zonesCourb = [];
   const n0 = new Date(); data.jour = n0.getFullYear() + '-' + String(n0.getMonth() + 1).padStart(2, '0') + '-' + String(n0.getDate()).padStart(2, '0');
   const ok = (offline) => {
     buzz([10, 40, 10]);
     S.done[mode] = true;
-    if (S.hist && S.hist[0]) {                         // mise à jour immédiate de l'accueil
+    if (mode === 'ostrc') S.ostrc = Object.assign(S.ostrc || {}, { done: true });
+    if (mode !== 'ostrc' && S.hist && S.hist[0]) {                         // mise à jour immédiate de l'accueil
       if (mode === 'matin') S.hist[0].matin = { total: ['sommeil','energie','courbatures','stress','humeur'].reduce((s, k) => s + data[k], 0), douleur: data.douleur, zones: data.zones.join(', '), heures: data.sommeilH };
       else S.hist[0].soir = { seance: data.seance, rpe: data.rpe, duree: data.duree, charge: data.seance === 'Repos' ? 0 : data.rpe * data.duree, douleur: data.douleur, zones: data.zones.join(', ') };
     }
     closeFlow();
     $('thanks').textContent = 'Merci ' + first(S.name) + ' !';
-    $('doneText').textContent = offline ? 'Pas de réseau : c\'est gardé sur ton téléphone et ça partira tout seul.' : (mode === 'matin' ? 'Ton check-in du matin est envoyé au coach.' : 'Ton check-in du soir est envoyé au coach.');
+    $('doneText').textContent = offline ? 'Pas de réseau : c\'est gardé sur ton téléphone et ça partira tout seul.' : (mode === 'matin' ? 'Ton check-in du matin est envoyé au coach.' : mode === 'ostrc' ? 'Ton bilan de la semaine est envoyé au coach.' : 'Ton check-in du soir est envoyé au coach.');
     const n = streak(); $('doneStreak').classList.toggle('hide', !n); $('doneStreak').textContent = '🔥 ' + n + ' jour' + (n > 1 ? 's' : '') + ' d\'affilée';
     const tk = document.querySelector('#done .tick'); tk.outerHTML = tk.outerHTML;
     $('done').classList.remove('hide');
