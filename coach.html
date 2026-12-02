@@ -59,6 +59,21 @@
   .row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border-bottom:1px solid var(--line);text-align:left}
   .row:last-child{border-bottom:0}
   .av{width:38px;height:38px;border-radius:50%;background:var(--sky);color:var(--navy);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .av.l2{background:var(--red);color:#fff}.av.l1{background:#f0a23a;color:#fff}.av.l0{background:var(--green);color:#fff}
+  .nm span.al{color:var(--red);font-weight:600}.nm span.or{color:#b86e00;font-weight:600}
+  .os{font-size:12px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--sky);color:var(--navy);white-space:nowrap;flex:none}
+  .os.bad{background:#fde8e3;color:var(--red)}.os.wait{background:#f1f3f8;color:var(--faint)}
+  .tile.o{background:#0f7a52;grid-column:1/-1;display:flex;align-items:center;gap:14px}
+  .tile.o .v{margin:0}.tile.o .grow{flex:1}.tile.o button{width:auto;margin:0;padding:9px 14px}
+  .legend{font-size:12px;color:var(--soft);margin:8px 2px 0;display:flex;gap:12px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+  .alist{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .alist li{font-size:14px;background:var(--bg);border-radius:12px;padding:8px 12px}
+  .mot{margin-top:12px;background:var(--sky);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--navy);display:flex;gap:10px;align-items:flex-start}
+  .mot div{flex:1}.mot button{color:var(--red);font-weight:700;font-size:13px}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--txt)}
+  .chk input{width:20px;height:20px;accent-color:var(--navy)}
+  .sheet{max-height:92vh;overflow-y:auto}
   .nm{flex:1;min-width:0}
   .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nm span{font-size:12px;color:var(--soft)}
@@ -108,8 +123,9 @@
   <div class="sum" id="sum"></div>
   <h2>Athlètes <small id="at"></small></h2>
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
+  <div class="legend"><span><i style="background:#e14628"></i>Alerte</span><span><i style="background:#f0a23a"></i>À surveiller</span><span><i style="background:#22a06b"></i>RAS</span><span><i style="background:#c9d1e3"></i>Pas rempli</span><span>Comparé à l'habitude de chaque athlète</span></div>
   <button class="all press" id="all">📣 Message à tout le groupe</button>
-  <div class="foot">Touche un athlète pour lui envoyer une notif · <button id="out">Se déconnecter</button></div>
+  <div class="foot">Touche un athlète pour voir le détail et lui écrire · <button id="out">Se déconnecter</button></div>
 </div>
 
 <script>
@@ -169,17 +185,26 @@ function render(){
     '<div class="bar"><i style="width:' + (n ? v / n * 100 : 0) + '%"></i></div>' +
     (miss && C.data.push ? '<button class="press" data-relance="' + mode + '">Relancer les ' + miss + '</button>' : '') + '</div>';
   $('sum').innerHTML = tile('', '☀️ Matin', m, 'matin', n - m) + tile('s', '🌙 Soir', s, 'soir', n - s);
+  if (C.data.ostrcSemaine) {
+    const o = A.filter(a => a.ostrc).length;
+    $('sum').innerHTML += '<div class="tile o"><div class="grow"><div class="k">🩺 Bilan santé de la semaine</div><div class="v">' + o + ' <small>/ ' + n + '</small></div></div>' +
+      (n - o && C.data.push ? '<button class="press" data-relance="ostrc">Relancer les ' + (n - o) + '</button>' : '') + '</div>';
+  }
   $('at').textContent = 'mis à jour à ' + C.data.at;
   $('list').innerHTML = n ? A.map((a, i) => {
     const f = a.name.split(' ')[0];
-    return '<button class="row press" data-i="' + i + '"><div class="av">' + esc((f[0] || '?').toUpperCase()) + '</div>' +
-      '<div class="nm"><b>' + esc(a.name) + '</b><span>' + (a.push ? '🔔 notifs activées' : '✉️ rappels par mail') + '</span></div>' +
+    const sub = a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' (+' + (a.alerts.length - 1) + ')' : '') + '</span>'
+              : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
+    const os = a.ostrc ? '<span class="os' + (a.ostrc.important ? ' bad' : '') + '">🩺 ' + a.ostrc.score + '</span>' : (C.data.ostrcSemaine ? '<span class="os wait">🩺 –</span>' : '');
+    return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '</div>' +
+      '<div class="nm"><b>' + esc(a.name) + '</b>' + sub + '</div>' + os +
       '<div class="pill ' + (a.matin ? 'on' : 'off') + '" title="Matin">' + (a.matin ? '☀️' : '—') + '</div>' +
       '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div></button>';
   }).join('') : '<div class="empty">Aucun athlète avec un code dans l\'onglet Athlètes.</div>';
-  $('list').querySelectorAll('.row').forEach(b => b.onclick = () => { const a = A[b.dataset.i]; compose(a.email, first(a.name), a.push); });
+  $('list').querySelectorAll('.row').forEach(b => b.onclick = () => compose(A[b.dataset.i].email, first(A[b.dataset.i].name), A[b.dataset.i].push, '', A[b.dataset.i]));
   $('sum').querySelectorAll('[data-relance]').forEach(b => b.onclick = () => {
     const mode = b.dataset.relance;
+    if (mode === 'ostrc') return compose('ostrc', 'ceux qui n\'ont pas fait le bilan santé', true, 'Ton bilan santé de la semaine n\'est pas fait. 4 questions, 30 secondes.');
     compose(mode, 'ceux qui n\'ont pas fait le ' + mode, true, mode === 'matin' ? 'Ton check-in du matin n\'est pas fait. 30 secondes, maintenant.' : 'Ton check-in du soir n\'est pas fait. 20 secondes, maintenant.');
   });
 }
@@ -187,16 +212,29 @@ const first = n => String(n || '').split(' ')[0];
 $('all').onclick = () => compose('tous', 'tout le groupe', true);
 
 /* ---------- Envoi d'une notification ---------- */
-function compose(to, label, push, preset){
-  if (!C.data.push) return toast('Notifications pas configurées dans le script.');
+function compose(to, label, push, preset, ath){
+  if (!C.data.push && !ath) return toast('Notifications pas configurées dans le script.');
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   const sh = document.createElement('div'); sh.className = 'sheet';
   const quick = ['Viens me voir avant la séance', 'Pense à ton check-in', 'Séance annulée aujourd\'hui', 'Bravo pour ta séance 💪'];
-  sh.innerHTML = '<h3>Notification</h3><div class="to">À : ' + esc(label) + '</div>' +
+  let detail = '';
+  if (ath) {
+    const st = ath.lvl === 2 ? '🔴 Alerte' : ath.lvl === 1 ? '🟠 À surveiller' : ath.lvl === 0 ? '🟢 RAS' : '⚪ Pas encore rempli aujourd\'hui';
+    const info = [];
+    if (ath.forme != null) info.push('Forme ' + ath.forme + '/25');
+    if (ath.heures != null) info.push('Sommeil ' + ath.heures + ' h' + (ath.heuresHab ? ' (habitude ' + ath.heuresHab + ' h)' : ''));
+    detail = '<div class="to" style="font-weight:700;color:var(--navy);margin-top:4px">' + st + (info.length ? ' · ' + esc(info.join(' · ')) : '') + '</div>' +
+      (ath.alerts.length ? '<ul class="alist">' + ath.alerts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      (ath.ostrc ? '<ul class="alist"><li><b>🩺 Bilan santé : ' + ath.ostrc.score + '/100' + (ath.ostrc.important ? ' · problème important' : '') + '</b><br>' +
+        esc(ath.ostrc.rep.join(' · ')) + (ath.ostrc.type ? '<br>' + esc(ath.ostrc.type + (ath.ostrc.detail ? ' : ' + ath.ostrc.detail : '')) : '') + '</li></ul>' : '') +
+      (ath.mot ? '<div class="mot"><div><b>Mot affiché dans son appli</b><br>' + esc(ath.mot) + '</div><button class="clr press">Effacer</button></div>' : '');
+  }
+  sh.innerHTML = '<h3>' + (ath ? esc(ath.name) : 'Notification') + '</h3>' + (ath ? '' : '<div class="to">À : ' + esc(label) + '</div>') + detail +
     '<div class="chips">' + quick.map(q => '<button class="press">' + esc(q) + '</button>').join('') + '</div>' +
-    '<textarea rows="3" maxlength="200" placeholder="Ton message"></textarea>' +
-    (push ? '' : '<div class="note">⚠️ Cet athlète n\'a pas activé les notifs : il ne recevra rien.</div>') +
-    '<div class="row2"><button class="cancel press">Annuler</button><button class="send press">Envoyer</button></div>';
+    '<textarea rows="3" maxlength="200" placeholder="' + (ath ? 'Ton message à ' + esc(label) : 'Ton message') + '"></textarea>' +
+    (ath ? '<label class="chk"><input type="checkbox" checked> Laisser ce mot affiché dans son appli</label>' : '') +
+    (ath && !push ? '<div class="note">⚠️ Notifs pas activées : il verra seulement le mot dans l\'appli.</div>' : '') +
+    '<div class="row2"><button class="cancel press">Fermer</button><button class="send press">Envoyer</button></div>';
   document.body.appendChild(scrim); document.body.appendChild(sh);
   const ta = sh.querySelector('textarea'); if (preset) ta.value = preset;
   const close = () => { scrim.remove(); sh.remove(); };
@@ -205,12 +243,17 @@ function compose(to, label, push, preset){
   sh.querySelector('.send').onclick = () => {
     const msg = ta.value.trim(); if (!msg) return ta.focus();
     const btn = sh.querySelector('.send'); btn.disabled = true; btn.textContent = 'Envoi…';
-    api({ op:'push', to, msg }, r => {
+    const mot = !!(ath && sh.querySelector('.chk input').checked);
+    if (ath && !push && !mot) { btn.disabled = false; btn.textContent = 'Envoyer'; return toast('Coche « Laisser ce mot affiché » : il n\'a pas les notifs.'); }
+    api({ op:'push', to, msg, mot }, r => {
       close();
-      toast((r.ok.length ? '✅ Envoyé à ' + r.ok.join(', ') : 'Personne n\'a reçu la notif') + (r.ko.length ? ' · Sans notif : ' + r.ko.join(', ') : ''));
+      if (mot && ath) ath.mot = msg;
+      toast((r.ok.length ? '✅ Notif envoyée à ' + r.ok.join(', ') : (mot ? '' : 'Personne n\'a reçu la notif')) + (r.mot ? (r.ok.length ? ' · ' : '✅ ') + 'Mot affiché dans son appli' : '') + (r.ko.length && !mot ? ' · Sans notif : ' + r.ko.join(', ') : ''));
     }, e => { btn.disabled = false; btn.textContent = 'Envoyer'; toast(e); });
   };
-  setTimeout(() => ta.focus(), 300);
+  const clr = sh.querySelector('.clr');
+  if (clr) clr.onclick = () => api({ op:'mot', to, msg:'' }, () => { ath.mot = ''; sh.querySelector('.mot').remove(); toast('Mot effacé de son appli'); });
+  if (!ath) setTimeout(() => ta.focus(), 300);
 }
 
 /* ---------- Démarrage ---------- */
