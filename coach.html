@@ -238,7 +238,8 @@ function compose(to, label, push, preset, ath){
     (ath ? '<label class="chk"><input type="checkbox" checked> Laisser ce mot affiché dans son appli</label>' : '') +
     (ath && !push ? '<div class="note">⚠️ Notifs pas activées : il verra seulement le mot dans l\'appli.</div>' : '') +
     '<div class="row2"><button class="cancel press">Fermer</button><button class="send press">Envoyer</button></div>' +
-    (ath ? '<button class="del press">Retirer ' + esc(label) + ' de l\'appli</button>' : '');
+    (ath ? '<button class="del press codeb" style="border-color:#c9d4f3;color:var(--navy)">✉️ Renvoyer son code par mail</button>' : '') +
+    (ath ? '<button class="del press delb" style="margin-top:10px">Retirer ' + esc(label) + ' de l\'appli</button>' : '');
   document.body.appendChild(scrim); document.body.appendChild(sh);
   const ta = sh.querySelector('textarea'); if (preset) ta.value = preset;
   const close = () => { scrim.remove(); sh.remove(); };
@@ -255,7 +256,13 @@ function compose(to, label, push, preset, ath){
       toast((r.ok.length ? '✅ Notif envoyée à ' + r.ok.join(', ') : (mot ? '' : 'Personne n\'a reçu la notif')) + (r.mot ? (r.ok.length ? ' · ' : '✅ ') + 'Mot affiché dans son appli' : '') + (r.ko.length && !mot ? ' · Sans notif : ' + r.ko.join(', ') : ''));
     }, e => { btn.disabled = false; btn.textContent = 'Envoyer'; toast(e); });
   };
-  const del = sh.querySelector('.del');
+  const codeb = sh.querySelector('.codeb');
+  if (codeb) codeb.onclick = () => {
+    codeb.disabled = true; codeb.textContent = 'Envoi…';
+    api({ op:'code', to: ath.email }, r => { codeb.textContent = '✅ Code envoyé à ' + ath.email; toast('Code envoyé à ' + ath.email + ' (dis-lui de regarder aussi ses spams)'); },
+        e => { codeb.disabled = false; codeb.textContent = '✉️ Renvoyer son code par mail'; toast(e); });
+  };
+  const del = sh.querySelector('.delb');
   if (del) del.onclick = () => {
     if (sh.querySelector('.delbox')) return;
     del.insertAdjacentHTML('afterend', '<div class="delbox"><p><b>Retirer ' + esc(ath.name) + ' ?</b> Il ne pourra plus se connecter et disparaît de la liste.</p>' +
