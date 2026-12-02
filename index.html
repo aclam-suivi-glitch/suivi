@@ -565,22 +565,11 @@ function reportPush(){
 async function activerPush(){
   buzz();
   const b = $('pushBtn'); if (b) { b.disabled = true; b.textContent = '…'; }
-  const delai = ms => new Promise(r => setTimeout(() => r('delai'), ms));
   try {
-    // 1) la fenêtre d'autorisation du téléphone, demandée tout de suite (sur iPhone, elle doit partir directement du toucher)
-    let perm = typeof Notification !== 'undefined' ? Notification.permission : 'default';
-    if (perm !== 'granted') {
-      const ask = typeof Notification !== 'undefined' && Notification.requestPermission
-        ? Notification.requestPermission() : S.OS.Notifications.requestPermission();
-      perm = await Promise.race([ask, delai(20000)]);
-      if (typeof Notification !== 'undefined') perm = Notification.permission;
-    }
-    // 2) abonnement chez OneSignal
-    if (perm === 'granted' && !S.OS.User.PushSubscription.optedIn) await Promise.race([S.OS.User.PushSubscription.optIn(), delai(15000)]);
-  } catch (e) { console.log('activerPush', e); }
+    await S.OS.Notifications.requestPermission();
+    if (S.OS.Notifications.permission && !S.OS.User.PushSubscription.optedIn) await S.OS.User.PushSubscription.optIn();
+  } catch (e) {}
   reportPush(); renderHome();
-  if (!pushOn() && typeof Notification !== 'undefined' && Notification.permission === 'granted')
-    setTimeout(() => { if (!pushOn()) alert('Les notifs sont autorisées mais l\'abonnement n\'a pas abouti. Ferme complètement l\'appli, rouvre-la depuis l\'icône et réessaie. Vérifie aussi que tu as du réseau.'); }, 4000);
 }
 function pushCard(){
   const cfg = pushConf();
