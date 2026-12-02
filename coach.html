@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espace coach</title>
+<meta name="theme-color" content="#16286e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root{--navy:#16286e;--blue:#285ac8;--sky:#e7eefc;--red:#e14628;--green:#22a06b;--bg:#f2f4f9;--card:#fff;--line:#e4e8f1;--txt:#0f1a44;--soft:#6b7699;--faint:#a9b2cb}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  button:disabled{opacity:.5}
+  .press{transition:transform .15s}.press:active{transform:scale(.97)}
+  .hide{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+
+  /* Connexion */
+  #login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:420px;margin:0 auto;padding:24px}
+  #login img{width:76px;height:76px;border-radius:20px;display:block;margin:0 auto 16px}
+  #login h1{text-align:center;margin:0 0 4px;font-size:28px;font-weight:800;color:var(--navy)}
+  #login p{text-align:center;margin:0 0 24px;color:var(--soft)}
+  .field{background:var(--card);border-radius:18px;padding:4px 18px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--soft);padding-top:11px}
+  .field input{width:100%;border:0;outline:none;background:transparent;font:inherit;font-size:20px;font-weight:700;color:var(--navy);padding:4px 0 13px}
+  .cta{display:block;width:100%;margin-top:14px;padding:16px;border-radius:18px;background:var(--navy);color:#fff;font-size:17px;font-weight:700}
+  .err{color:var(--red);font-size:14px;font-weight:600;text-align:center;margin-top:12px;min-height:20px}
+
+  /* En-tête */
+  .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .head .d{font-size:14px;font-weight:600;color:var(--soft)}
+  .head h1{margin:2px 0 0;font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .rf{width:42px;height:42px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 1px 2px rgba(15,26,68,.08)}
+  .rf svg{width:20px;height:20px}
+  .rf.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+  /* Résumé */
+  .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .tile{background:var(--navy);color:#fff;border-radius:20px;padding:14px 16px}
+  .tile.s{background:#1f3a8f}
+  .tile .k{font-size:13px;color:#c9d4f3;font-weight:600}
+  .tile .v{font-size:30px;font-weight:800;margin-top:2px}
+  .tile .v small{font-size:16px;color:#c9d4f3;font-weight:700}
+  .tile .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}
+  .tile .bar i{display:block;height:100%;background:#fff;border-radius:3px;transition:width .5s}
+  .tile button{margin-top:10px;width:100%;padding:9px;border-radius:12px;background:var(--red);color:#fff;font-size:14px;font-weight:700}
+
+  /* Liste */
+  h2{font-size:18px;margin:24px 0 10px;color:var(--navy);display:flex;justify-content:space-between;align-items:baseline}
+  h2 small{font-size:13px;font-weight:600;color:var(--soft)}
+  .list{background:var(--card);border-radius:20px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border-bottom:1px solid var(--line);text-align:left}
+  .row:last-child{border-bottom:0}
+  .av{width:38px;height:38px;border-radius:50%;background:var(--sky);color:var(--navy);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .nm{flex:1;min-width:0}
+  .nm b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nm span{font-size:12px;color:var(--soft)}
+  .pill{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+  .pill.on{background:#e3f4ea}
+  .pill.off{background:#fde8e3}
+  .empty{padding:22px;text-align:center;color:var(--soft)}
+  .all{margin-top:14px;width:100%;padding:15px;border-radius:18px;background:var(--card);color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+  .foot{margin-top:18px;text-align:center;font-size:13px;color:var(--faint)}
+  .foot button{color:var(--soft);text-decoration:underline}
+
+  /* Fenêtre d'envoi */
+  .scrim{position:fixed;inset:0;background:rgba(15,26,68,.4);z-index:10}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:#fff;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+  @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+  .sheet h3{margin:0;font-size:20px;color:var(--navy)}
+  .sheet .to{font-size:14px;color:var(--soft);margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chips button{padding:8px 12px;border-radius:16px;background:var(--sky);color:var(--navy);font-size:14px;font-weight:600}
+  textarea{width:100%;margin-top:12px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;resize:none;color:var(--txt)}
+  textarea:focus{outline:none;border-color:var(--blue)}
+  .row2{display:flex;gap:10px;margin-top:12px}
+  .row2 button{flex:1;padding:14px;border-radius:14px;font-weight:700}
+  .cancel{background:var(--bg);color:var(--soft)}
+  .send{background:var(--red);color:#fff}
+  .note{font-size:12px;color:var(--soft);margin-top:8px}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;font-weight:600;z-index:20;max-width:90vw;box-shadow:0 10px 30px rgba(15,26,68,.3)}
+</style>
+</head>
+<body>
+
+<div id="login" class="hide">
+  <img src="icon.png" alt="">
+  <h1>Espace coach</h1>
+  <p>Qui a rempli son suivi aujourd'hui.</p>
+  <div class="field"><label for="code">Code coach</label><input id="code" type="password" autocomplete="current-password"></div>
+  <button class="cta press" id="go">Entrer</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="app" class="wrap hide">
+  <div class="head">
+    <div><div class="d" id="today"></div><h1>Espace coach</h1></div>
+    <button class="rf press" id="rf" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="#16286e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div>
+  <div class="sum" id="sum"></div>
+  <h2>Athlètes <small id="at"></small></h2>
+  <div class="list" id="list"><div class="empty">Chargement…</div></div>
+  <button class="all press" id="all">📣 Message à tout le groupe</button>
+  <div class="foot">Touche un athlète pour lui envoyer une notif · <button id="out">Se déconnecter</button></div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbwtVnrJY6CACjkgPizlrG82kc35Opf4WKPIf09dctZ6jpZU1VMam7Ztuwwue7VnvCqJzA/exec';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) { return null; } };
+const C = { token: store('sqa_coach'), data: null };
+
+function api(payload, ok, ko){
+  fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, credentials:'omit', redirect:'follow',
+    body: JSON.stringify(Object.assign({ action:'coach', token: C.token }, payload)) })
+  .then(r => r.json())
+  .then(res => {
+    if (res.ok) return ok && ok(res.data);
+    if (res.error === 'SESSION') return logout('Session terminée, retape ton code.');
+    (ko || toast)(res.error);
+  })
+  .catch(() => (ko || toast)('Pas de connexion internet.'));
+}
+
+function toast(t){
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 3800);
+}
+
+/* ---------- Connexion ---------- */
+function showLogin(msg){ $('app').classList.add('hide'); $('login').classList.remove('hide'); $('err').textContent = msg || ''; }
+$('go').onclick = () => {
+  const code = $('code').value.trim(); if (!code) return;
+  $('go').disabled = true; $('err').textContent = '';
+  api({ op:'login', code }, r => { $('go').disabled = false; C.token = r.token; store('sqa_coach', r.token); $('code').value = ''; openApp(); },
+      e => { $('go').disabled = false; $('err').textContent = e; });
+};
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+function logout(msg){ if (C.token) { const t = C.token; C.token = null; fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'coach', op:'logout', token:t})}).catch(()=>{}); } store('sqa_coach', null); showLogin(msg); }
+$('out').onclick = () => logout();
+
+/* ---------- Tableau de bord ---------- */
+function openApp(){
+  $('login').classList.add('hide'); $('app').classList.remove('hide');
+  const d = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+  $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  load();
+}
+function load(){
+  $('rf').classList.add('spin');
+  api({ op:'board' }, r => { $('rf').classList.remove('spin'); C.data = r; render(); }, e => { $('rf').classList.remove('spin'); toast(e); });
+}
+$('rf').onclick = load;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && C.token && C.data) load(); });
+
+function render(){
+  const A = C.data.athletes, n = A.length;
+  const m = A.filter(a => a.matin).length, s = A.filter(a => a.soir).length;
+  const tile = (cls, k, v, mode, miss) => '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v">' + v + ' <small>/ ' + n + '</small></div>' +
+    '<div class="bar"><i style="width:' + (n ? v / n * 100 : 0) + '%"></i></div>' +
+    (miss && C.data.push ? '<button class="press" data-relance="' + mode + '">Relancer les ' + miss + '</button>' : '') + '</div>';
+  $('sum').innerHTML = tile('', '☀️ Matin', m, 'matin', n - m) + tile('s', '🌙 Soir', s, 'soir', n - s);
+  $('at').textContent = 'mis à jour à ' + C.data.at;
+  $('list').innerHTML = n ? A.map((a, i) => {
+    const f = a.name.split(' ')[0];
+    return '<button class="row press" data-i="' + i + '"><div class="av">' + esc((f[0] || '?').toUpperCase()) + '</div>' +
+      '<div class="nm"><b>' + esc(a.name) + '</b><span>' + (a.push ? '🔔 notifs activées' : '✉️ rappels par mail') + '</span></div>' +
+      '<div class="pill ' + (a.matin ? 'on' : 'off') + '" title="Matin">' + (a.matin ? '☀️' : '—') + '</div>' +
+      '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div></button>';
+  }).join('') : '<div class="empty">Aucun athlète avec un code dans l\'onglet Athlètes.</div>';
+  $('list').querySelectorAll('.row').forEach(b => b.onclick = () => { const a = A[b.dataset.i]; compose(a.email, first(a.name), a.push); });
+  $('sum').querySelectorAll('[data-relance]').forEach(b => b.onclick = () => {
+    const mode = b.dataset.relance;
+    compose(mode, 'ceux qui n\'ont pas fait le ' + mode, true, mode === 'matin' ? 'Ton check-in du matin n\'est pas fait. 30 secondes, maintenant.' : 'Ton check-in du soir n\'est pas fait. 20 secondes, maintenant.');
+  });
+}
+const first = n => String(n || '').split(' ')[0];
+$('all').onclick = () => compose('tous', 'tout le groupe', true);
+
+/* ---------- Envoi d'une notification ---------- */
+function compose(to, label, push, preset){
+  if (!C.data.push) return toast('Notifications pas configurées dans le script.');
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const sh = document.createElement('div'); sh.className = 'sheet';
+  const quick = ['Viens me voir avant la séance', 'Pense à ton check-in', 'Séance annulée aujourd\'hui', 'Bravo pour ta séance 💪'];
+  sh.innerHTML = '<h3>Notification</h3><div class="to">À : ' + esc(label) + '</div>' +
+    '<div class="chips">' + quick.map(q => '<button class="press">' + esc(q) + '</button>').join('') + '</div>' +
+    '<textarea rows="3" maxlength="200" placeholder="Ton message"></textarea>' +
+    (push ? '' : '<div class="note">⚠️ Cet athlète n\'a pas activé les notifs : il ne recevra rien.</div>') +
+    '<div class="row2"><button class="cancel press">Annuler</button><button class="send press">Envoyer</button></div>';
+  document.body.appendChild(scrim); document.body.appendChild(sh);
+  const ta = sh.querySelector('textarea'); if (preset) ta.value = preset;
+  const close = () => { scrim.remove(); sh.remove(); };
+  scrim.onclick = close; sh.querySelector('.cancel').onclick = close;
+  sh.querySelectorAll('.chips button').forEach(b => b.onclick = () => { ta.value = b.textContent; ta.focus(); });
+  sh.querySelector('.send').onclick = () => {
+    const msg = ta.value.trim(); if (!msg) return ta.focus();
+    const btn = sh.querySelector('.send'); btn.disabled = true; btn.textContent = 'Envoi…';
+    api({ op:'push', to, msg }, r => {
+      close();
+      toast((r.ok.length ? '✅ Envoyé à ' + r.ok.join(', ') : 'Personne n\'a reçu la notif') + (r.ko.length ? ' · Sans notif : ' + r.ko.join(', ') : ''));
+    }, e => { btn.disabled = false; btn.textContent = 'Envoyer'; toast(e); });
+  };
+  setTimeout(() => ta.focus(), 300);
+}
+
+/* ---------- Démarrage ---------- */
+if (C.token) openApp(); else showLogin();
+</script>
+</body>
+</html>
