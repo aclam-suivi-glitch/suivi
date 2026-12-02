@@ -1,6 +1,9 @@
+/* Notifications push : le moteur OneSignal est chargé ici (un seul service worker pour toute l'appli) */
+try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
+
 /* Suivi quotidien : garde l'appli en mémoire pour qu'elle s'ouvre même sans réseau.
    La page est toujours rechargée depuis internet quand c'est possible (mises à jour immédiates). */
-const CACHE = 'suivi-v2';
+const CACHE = 'suivi-v3';
 const FILES = ['./', './index.html', './icon.png', './icon-512.png', './manifest.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

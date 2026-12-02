@@ -105,6 +105,11 @@
   .coach{display:flex;gap:12px;padding:14px 16px;margin-top:12px;border-left:4px solid var(--red)}
   .coach .av{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
   .coach b{font-size:13px;color:var(--soft);font-weight:700}
+  .pushc{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-top:12px;border-left:4px solid var(--blue)}
+  .pushc .pi{font-size:26px;flex:none}
+  .pushc .pt{flex:1;min-width:0;font-size:14px;color:var(--soft);line-height:1.35}
+  .pushc .pt b{display:block;color:var(--navy);font-size:15px}
+  .pushc button{background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:14px;white-space:nowrap}
   .coach p{margin:2px 0 0;font-size:15px;color:var(--txt);white-space:pre-line;-webkit-user-select:text;user-select:text}
 
   /* Hors ligne */
@@ -126,6 +131,8 @@
   .sel{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%;justify-content:center}
   .sel button{background:var(--red);color:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700}
   .sel .empty{font-size:13px;color:var(--soft)}
+  .sel.or button{background:#ef8a4a}
+  .qsub{color:#6b7699;font-size:14px;margin-top:4px}
   .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:18px 22px 22px;box-shadow:0 -10px 30px rgba(15,26,68,.2);z-index:3;animation:sheet .25s cubic-bezier(.2,.8,.2,1)}
   @keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
   .sheet h3{margin:0;font-size:20px;color:var(--navy)}
@@ -308,6 +315,7 @@
 
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tick path{stroke-dashoffset:0}}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
 <body>
 
@@ -455,12 +463,16 @@ $('go').onclick = () => {
   call('login', { email, code }, res => {
     busy($('go'), false, 'Se connecter');
     S.token = res.token; store('sqa_token', res.token); store('sqa_email', email.toLowerCase()); store('sqa_name', res.name);
-    $('code').value = ''; openApp(res.name, res.today);
+    $('code').value = ''; openApp(res.name, res.today, res.push);
   }, err => { busy($('go'), false, 'Se connecter'); $('err').textContent = err.message; });
 };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 function endSession(msg){ S.token = null; store('sqa_token', null); showLogin(msg); }
-function logout(){ const t = S.token; endSession(); if (t) call('logout', { token: t }); }
+function logout(){
+  const t = S.token; endSession(); if (t) call('logout', { token: t });
+  if (S.OS) { try { S.OS.logout(); } catch(e){} }               // le téléphone ne reçoit plus les rappels de cet athlète
+  store('sqa_push', null); store('sqa_pushOn', null);
+}
 
 /* ================= Fond d'écran : piste d'athlétisme ================= */
 const svgUrl = s => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
@@ -494,9 +506,75 @@ function openSettings(){
   sh.querySelector('.out').onclick = () => { close(); logout(); };
 }
 
+/* ================= Notifications push (OneSignal) =================
+   Le script Google renvoie { appId, id } : id est une empreinte de l'email, OneSignal ne voit jamais l'adresse. */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function pushConf(){ try { return JSON.parse(store('sqa_push') || 'null'); } catch(e) { return null; } }
+function initPush(){
+  const cfg = pushConf();
+  if (!cfg || S.pushInit || location.protocol !== 'https:') return;
+  if (isIOS && !standalone()) return;                              // sur iPhone : seulement depuis l'icône de l'écran d'accueil
+  S.pushInit = true;
+  const base = location.pathname.replace(/[^/]*$/, '');            // « /suivi/ »
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async OS => {
+    try {
+      await OS.init({ appId: cfg.appId, serviceWorkerPath: base.slice(1) + 'sw.js', serviceWorkerParam: { scope: base },
+                      notifyButton: { enable: false }, autoResubscribe: true });
+      await OS.login(cfg.id);
+      S.OS = OS;
+      OS.User.PushSubscription.addEventListener('change', () => { reportPush(); if (S.view === 'home') renderHome(); });
+      OS.Notifications.addEventListener('permissionChange', () => { reportPush(); if (S.view === 'home') renderHome(); });
+      reportPush();
+      if (S.view === 'home') renderHome();
+    } catch (e) { console.log('OneSignal', e); }
+  });
+}
+function pushOn(){ return !!(S.OS && S.OS.User.PushSubscription.optedIn); }
+/* Prévient le Google Sheet (colonne « Notifications ») quand l'état change, et une fois par jour */
+function reportPush(){
+  if (!S.OS || !S.token) return;
+  const on = pushOn(), day = new Date().toDateString(), key = (on ? '1' : '0') + day;
+  if (store('sqa_pushOn') === key) return;
+  call('push', { token: S.token, on }, () => store('sqa_pushOn', key), () => {});
+}
+async function activerPush(){
+  buzz();
+  const b = $('pushBtn'); if (b) { b.disabled = true; b.textContent = '…'; }
+  try {
+    await S.OS.Notifications.requestPermission();
+    if (S.OS.Notifications.permission && !S.OS.User.PushSubscription.optedIn) await S.OS.User.PushSubscription.optIn();
+  } catch (e) {}
+  reportPush(); renderHome();
+}
+function pushCard(){
+  const cfg = pushConf();
+  if (!cfg) return '';
+  const card = (ico, title, txt, btn) => '<div class="card pushc"><div class="pi">' + ico + '</div><div class="pt"><b>' + title + '</b>' + txt + '</div>' + (btn || '') + '</div>';
+  if (isIOS && !standalone()) return card('📲', 'Reçois les rappels en notification', 'Ajoute l\'appli à ton écran d\'accueil (Partager, puis « Sur l\'écran d\'accueil »), et ouvre-la depuis l\'icône.');
+  if (!S.OS || !S.OS.Notifications.isPushSupported()) return '';
+  if (pushOn()) return '';
+  if (typeof Notification !== 'undefined' && Notification.permission === 'denied')
+    return card('🔕', 'Notifications bloquées', isIOS ? 'Réglages, Notifications, Suivi : autorise-les.' : 'Autorise-les dans les réglages du navigateur pour ce site.');
+  return card('🔔', 'Active les rappels', 'Une notif le matin et le soir si tu n\'as pas rempli.', '<button class="press" id="pushBtn">Activer</button>');
+}
+
+/* Ouverture depuis une notification (#matin / #soir) : on lance le bon check-in, même si l'appli était déjà ouverte */
+function ouvrirDepuisNotif(){
+  const lien = (location.hash || '').slice(1);
+  if (lien !== 'matin' && lien !== 'soir') return;
+  history.replaceState(null, '', location.pathname);
+  if (S.token && !S.done[lien] && $('flow').classList.contains('hide')) setTimeout(() => openFlow(lien), 600);
+}
+window.addEventListener('hashchange', ouvrirDepuisNotif);
+
 /* ================= Appli ================= */
-function openApp(name, today){
+function openApp(name, today, push){
   S.name = name; S.done = today || { matin:false, soir:false };
+  if (push !== undefined) store('sqa_push', push ? JSON.stringify(push) : null);
+  initPush();
+  ouvrirDepuisNotif();
   const now = new Date(), h = now.getHours();
   const d = now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
   $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
@@ -567,6 +645,7 @@ function renderHome(){
     '<p>Calcul : bien-être comparé à ta norme (50 %), sommeil (20 %), charge d\'entraînement (20 %), douleur (10 %).</p></div>';
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
 
+  h += pushCard();
   h += '<h2 class="sec">Tes check-ins du jour</h2>';
   h += task('matin', '☀️', 'm', 'Check-in du matin', 'Sommeil, énergie, courbatures · 30 s', H[0] && H[0].matin ? H[0].matin.total + '/25' : '');
   h += task('soir', '🌙', 's', 'Check-in du soir', 'Ta séance du jour · 20 s', H[0] && H[0].soir ? (H[0].soir.seance === 'Repos' ? 'Repos' : 'RPE ' + H[0].soir.rpe) : '');
@@ -579,6 +658,7 @@ function renderHome(){
     '</div><div class="days">' + wk.map((d, i) => '<span class="' + (i === 6 ? 'today' : '') + '">' + (i === 6 ? 'Auj.' : J1[d.dow]) + '</span>').join('') + '</div></div>';
   v.innerHTML = h;
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openFlow(b.dataset.go));
+  const pb = $('pushBtn'); if (pb) pb.onclick = activerPush;
   const hero = $('hero'), why = $('why'); if (hero && why) hero.onclick = () => { buzz(); why.classList.toggle('open'); hero.classList.toggle('open'); };
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const fg = v.querySelector('.ring .fg'); if (fg) fg.style.strokeDashoffset = fg.dataset.off;
@@ -710,7 +790,7 @@ function renderHist(){
 const F = { mode:null, i:0, d:null, back:null };
 
 function steps(){
-  if (F.mode === 'matin') return ['sommeil','sommeilH','energie','courbatures','stress','humeur','douleur','recap'];
+  if (F.mode === 'matin') return ['sommeil','sommeilH','energie','courbatures'].concat(F.d.courbatures && F.d.courbatures < 5 ? ['courbZones'] : [], ['stress','humeur','douleur','recap']);
   const s = ['seance'];
   if (F.d.seance && F.d.seance !== 'Repos') s.push('rpe', 'duree', 'sensations');
   return s.concat(['douleur','recap']);
@@ -732,7 +812,11 @@ function next(){
   if (st[F.i] === 'recap') return send();
   if (!answered(st[F.i])) return;
   buzz();
-  if (F.back != null) { const b = steps().indexOf('recap'); F.back = null; return showStepF(b, 1); }
+  if (F.back != null) {
+    const st2 = steps(), miss = st2.findIndex(k => k !== 'recap' && !answered(k));
+    if (miss >= 0 && miss !== F.i) return showStepF(miss, 1);   // ex. courbatures passées à « Fortes » : on demande les zones
+    const b = st2.indexOf('recap'); F.back = null; return showStepF(b, 1);
+  }
   showStepF(F.i + 1, 1);
 }
 function autoNext(){ clearTimeout(F.t); F.t = setTimeout(next, 480); }
@@ -740,6 +824,7 @@ function autoNext(){ clearTimeout(F.t); F.t = setTimeout(next, 480); }
 function answered(k){
   const d = F.d;
   if (k === 'douleur') return !!d.douleur && !(d.douleur === 'Oui' && !d.zones.length);
+  if (k === 'courbZones') return Object.keys(d.courb || {}).length > 0;
   if (k === 'recap') return true;
   return d[k] != null && d[k] !== '';
 }
@@ -761,6 +846,7 @@ function showStepF(i, dir){
   else if (k === 'duree') stepDuree(el);
   else if (k === 'seance') stepSeance(el);
   else if (k === 'douleur') stepDouleur(el);
+  else if (k === 'courbZones') stepCourbZones(el);
   else stepRecap(el);
   updNext();
 }
@@ -892,12 +978,13 @@ function shape(z, cls, extra){
   if (z.r) return '<rect class="' + cls + '" x="' + z.r[0] + '" y="' + z.r[1] + '" width="' + z.r[2] + '" height="' + z.r[3] + '" rx="' + z.r[4] + '"' + extra + '/>';
   return '<line class="' + cls + ' ln" x1="' + z.l[0] + '" y1="' + z.l[1] + '" x2="' + z.l[2] + '" y2="' + z.l[3] + '" stroke-width="' + z.l[4] + '"' + extra + '/>';
 }
-function bodySvg(view){
-  const P = F.d.pain || {};
+function bodySvg(view, opt){
+  opt = opt || {};
+  const P = opt.map || F.d.pain || {}, rgb = opt.rgb || '225,70,40';
   let s = '<svg viewBox="28 12 144 388" aria-label="Carte du corps">';
   BASE.forEach(b => s += shape(b, 'nz'));
-  BODY[view].forEach(z => {
-    const v = P[z.id], col = v ? 'rgba(225,70,40,' + (0.35 + v * 0.065).toFixed(2) + ')' : '';
+  BODY[view].filter(z => !opt.skip || !opt.skip.test(z.id)).forEach(z => {
+    const v = P[z.id], col = v ? 'rgba(' + rgb + ',' + (opt.flat ? 0.9 : 0.35 + v * 0.065).toFixed(2) + ')' : '';
     s += shape(z, 'z' + (v ? ' on' : ''), ' data-id="' + z.id + '"' + (v ? ' style="' + (z.l ? 'stroke:' : 'fill:') + col + '"' : ''));
   });
   s += '<text class="side" x="36" y="26">' + (view === 'face' ? 'Droite' : 'Gauche') + '</text><text class="side" x="164" y="26" text-anchor="end">' + (view === 'face' ? 'Gauche' : 'Droite') + '</text></svg>';
@@ -957,6 +1044,34 @@ function stepDouleur(el){
   }
 }
 
+/* Courbatures : l'athlète touche les muscles concernés (plusieurs possibles), sans note : l'intensité est déjà donnée à l'étape d'avant */
+const COURB_SKIP = /^(gen|cg|ch|ach)/;   // articulations et tendons : c'est de la douleur, pas des courbatures
+function syncCourb(){ F.d.zonesCourb = Object.keys(F.d.courb || {}).map(id => zoneLabel(zoneById(id))); }
+function stepCourbZones(el){
+  const lv = Q.courbatures.l[F.d.courbatures - 1].toLowerCase();
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">Où sont tes courbatures ?</div><div class="qsub">Courbatures ' + esc(lv) + '. Touche les muscles concernés, plusieurs si besoin.</div>');
+  F.d.courb = F.d.courb || {};
+  const box = document.createElement('div'); box.className = 'stage'; box.style.justifyContent = 'flex-start'; box.style.paddingTop = '6px';
+  box.innerHTML = '<div class="bm-tog"><button class="on" data-view="face">De face</button><button data-view="dos">De dos</button></div>' +
+    '<div class="bm" id="bm"></div><div class="sel or" id="bmsel"></div>';
+  el.appendChild(box);
+  let view = 'face';
+  const draw = () => {
+    $('bm').innerHTML = bodySvg(view, { map: F.d.courb, rgb: '239,138,74', flat: true, skip: COURB_SKIP });
+    $('bm').querySelectorAll('.z').forEach(z => z.addEventListener('click', () => toggle(z.dataset.id)));
+    const ids = Object.keys(F.d.courb);
+    $('bmsel').innerHTML = ids.length ? ids.map(id => '<button class="press" data-id="' + id + '">' + zoneLabel(zoneById(id)) + ' ✕</button>').join('')
+                                      : '<span class="empty">Touche un muscle sur la silhouette</span>';
+    $('bmsel').querySelectorAll('button').forEach(b => b.onclick = () => toggle(b.dataset.id));
+    syncCourb(); updNext();
+  };
+  const toggle = id => { buzz(6); if (F.d.courb[id]) delete F.d.courb[id]; else F.d.courb[id] = 1; draw(); };
+  box.querySelectorAll('.bm-tog button').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.bm-tog button').forEach(x => x.classList.toggle('on', x === b)); view = b.dataset.view; buzz(); draw();
+  });
+  draw();
+}
+
 function stepRecap(el){
   el.insertAdjacentHTML('beforeend', '<div class="qtitle">Tout est bon ?</div><p style="color:#6b7699;margin:6px 0 0">Touche une ligne pour la modifier.</p>');
   const d = F.d, st = steps(), rows = [];
@@ -968,6 +1083,7 @@ function stepRecap(el){
     else if (k === 'duree') { e = '⏱️'; n = 'Durée'; v = fmtMin(d.duree); }
     else if (k === 'sommeilH') { e = '🛏️'; n = 'Heures de sommeil'; v = fmtH(d.sommeilH); }
     else if (k === 'seance') { e = SEANCES.find(s => s.v === d.seance).e; n = 'Aujourd\'hui'; v = d.seance; }
+    else if (k === 'courbZones') { e = '📍'; n = 'Zones courbatures'; v = (d.zonesCourb || []).join(', '); }
     else if (k === 'douleur') { e = d.douleur === 'Oui' ? '🤕' : '💪'; n = 'Douleur'; v = d.douleur === 'Oui' ? d.zones.map(z => z.replace(' (', ' ').replace(')', '')).join(', ') : 'Aucune'; }
     rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + e + '</span><span class="n">' + n + '</span><span class="v">' + esc(v) + '</span>' + CHEV + '</button>');
   });
@@ -983,7 +1099,8 @@ function stepRecap(el){
 function send(){
   const btn = $('fnext'); btn.disabled = true; btn.textContent = 'Envoi…';
   const mode = F.mode, data = Object.assign({}, F.d);
-  delete data.pain;
+  delete data.pain; delete data.courb;
+  if (mode === 'matin' && !(data.courbatures < 5)) data.zonesCourb = [];
   const n0 = new Date(); data.jour = n0.getFullYear() + '-' + String(n0.getMonth() + 1).padStart(2, '0') + '-' + String(n0.getDate()).padStart(2, '0');
   const ok = (offline) => {
     buzz([10, 40, 10]);
@@ -1023,7 +1140,7 @@ window.addEventListener('online', flushQueue);
 /* ================= Démarrage ================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 S.token = store('sqa_token');
-if (S.token) call('whoami', { token: S.token }, r => { store('sqa_name', r.name); openApp(r.name, r.today); flushQueue(); },
+if (S.token) call('whoami', { token: S.token }, r => { store('sqa_name', r.name); openApp(r.name, r.today, r.push); flushQueue(); },
   err => /connexion/i.test(err.message) ? openApp(store('sqa_name') || '', null) : endSession());
 else showLogin();
 </script>
