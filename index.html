@@ -644,6 +644,50 @@
   body.dark .avgl{border-color:rgba(233,237,251,.25)}
   body.dark .stat:nth-child(2) .e{background:#3a2418}body.dark .stat:nth-child(3) .e{background:#163a2d}
   body.dark .coach .av{background:var(--btn)}
+
+  /* =====================================================================
+     MODE VEILLE (blessure)
+     ===================================================================== */
+  body.en-veille #sky{filter:saturate(.55) brightness(.92)}
+  .veille{background:linear-gradient(160deg,#2a2470 0%,#16286e 70%);color:#fff;border-radius:26px;padding:18px;position:relative;overflow:hidden;box-shadow:0 20px 40px -24px rgba(10,20,70,.7)}
+  .veille::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 30px,rgba(255,255,255,.05) 30px 32px);pointer-events:none}
+  .veille > *{position:relative}
+  .vh{display:flex;align-items:center;gap:12px}
+  .vh .vi{width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none}
+  .vh .vi svg{width:26px;height:26px}
+  .vh .k{display:block;font-size:13px;font-weight:600;color:#c3bdf5}
+  .vh b{display:block;font-size:24px;line-height:1.1}
+  .vh .vj{margin-left:auto;background:#7b6cf0;border-radius:12px;padding:6px 10px;font-weight:800;font-size:15px}
+  .vd{margin:12px 0 0;font-size:14px;color:#d6dbf5;line-height:1.4}
+  .vz{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .vz span{background:rgba(255,255,255,.14);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700}
+  .vn{margin-top:10px;font-size:13px;color:#c3bdf5}
+  .veille .kpis{margin-top:12px}
+  .veille .go{margin-top:16px;width:100%;display:flex;align-items:center;gap:12px;background:var(--tartan);color:#fff;border-radius:18px;padding:14px 14px 14px 16px;text-align:left;box-shadow:0 14px 26px -14px rgba(225,70,40,.85),inset 0 -2px 0 rgba(0,0,0,.14)}
+  .veille .go .gi{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+  .veille .go .gi svg,.veille .go2 svg{width:22px;height:22px}
+  .veille .go .gt{flex:1;min-width:0}.veille .go .gt b{display:block;font-size:17px}.veille .go .gt span{font-size:13px;opacity:.85}
+  .veille .go .ga{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--tartan);display:flex;align-items:center;justify-content:center;flex:none}
+  .veille .go .ga svg{width:18px;height:18px}
+  .veille .go2{margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;padding:13px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:15px}
+  .vtips{padding:16px 18px;margin-top:12px}
+  .vtips b{display:block;font-size:15px;color:var(--ink);margin-bottom:8px}
+  .vtips li{font-size:14px;color:var(--txt);margin:5px 0;line-height:1.35}
+  .vtips ul{margin:0;padding-left:18px}
+  .vsug{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-top:12px;border:2px solid #f6c7bb}
+  .vsug .ic{width:40px;height:40px;border-radius:12px;background:#fff1ea;color:var(--tartan);display:flex;align-items:center;justify-content:center;flex:none}
+  .vsug .ic svg{width:24px;height:24px}
+  .vsug .tx{flex:1;min-width:0;font-size:13px;color:var(--soft);line-height:1.35}
+  .vsug .tx b{display:block;font-size:15px;color:var(--ink)}
+  .vsug button{background:var(--tartan);color:#fff;font-weight:700;font-size:14px;padding:10px 12px;border-radius:13px;white-space:nowrap}
+  .vlink{display:flex;align-items:center;justify-content:center;gap:8px;margin:22px auto 0;color:var(--soft);font-size:14px;font-weight:600;padding:10px 14px;border-radius:14px}
+  .vlink svg{width:18px;height:18px}
+  .settings .vrow{display:flex;align-items:center;gap:10px;width:100%;margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(15,26,68,.06)}
+  .settings .vrow svg{width:22px;height:22px;color:var(--tartan)}
+  .settings .vrow span{flex:1;text-align:left}
+  .pain-chip{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 6px;border-radius:9px;color:#fff;font-weight:800;font-size:13px}
+  .buddy.m-nouvelles .b-ostrc,.buddy.m-blessure .b-blessure,.buddy.m-reprise .b-matin{display:inline}
+  body.dark .vsug{border-color:#5a2b22}body.dark .vsug .ic{background:#3a1d16}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
@@ -748,6 +792,10 @@
       <rect x="19" y="10" width="10" height="6" rx="2" fill="#16286e"/>
       <path d="M18 27l4 4 8-9" fill="none" stroke="#2bae66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </g></g>
+    <g class="b-x b-blessure">
+      <g transform="rotate(-28 71 59)"><rect x="63" y="56" width="16" height="6.5" rx="3.2" fill="#f3d9a4" stroke="#d9b679" stroke-width="1"/><rect x="69" y="56" width="4" height="6.5" fill="#e8c88d"/></g>
+      <g transform="translate(9 9)"><g class="b-badge"><circle cx="24" cy="26" r="13" fill="#fff" stroke="#e14628" stroke-width="2.4"/><path d="M24 19v14M17 26h14" stroke="#e14628" stroke-width="4" stroke-linecap="round"/></g></g>
+    </g>
     <g class="spark" stroke="#ffb52e" stroke-width="3" stroke-linecap="round">
       <line x1="104" y1="38" x2="110" y2="31"/><line x1="94" y1="34" x2="93" y2="25"/><line x1="108" y1="50" x2="116" y2="48"/>
     </g>
@@ -796,6 +844,24 @@ const I2 = {
   pulse:  SV('<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>')
 };
 /* Visage de l'échelle 1 (mauvais) à 5 (excellent), dans la couleur du niveau */
+/* Douleur 0 → 10 : du vert au rouge */
+const painCol = v => v <= 2 ? '#1f9d62' : v <= 4 ? '#7cc36a' : v <= 6 ? '#ef8a4a' : v <= 8 ? '#e14628' : '#9b2410';
+const PAIN_T = ['Aucune douleur','Très légère','Légère','Gênante','Gênante','Moyenne','Forte','Forte','Très forte','Très forte','Insupportable'];
+const PCHIP = v => '<span class="pain-chip tab" style="background:' + painCol(v) + '">' + v + '</span>';
+const DQ = { bDouleur:'Ta douleur en ce moment ?', nDouleur:'Ta douleur aujourd\'hui ?', rDouleur:'Ta douleur aujourd\'hui ?' };
+let CH = {};
+function initCH(){                              // après I2 et face() : questions à choix du mode veille
+  IC.band = I2.band; IC.flag = I2.flag;
+  CH = {
+    bArret: { n:'Entraînement', t:'Tu peux t\'entraîner ?', s:'D\'après le médecin, le kiné ou le coach.',
+              c:[{v:'Arrêt complet', e:I2.rest, d:'Pas d\'entraînement pour l\'instant'}, {v:'Entraînement adapté', e:I2.run, d:'Je peux faire une partie des séances'}, {v:'Je ne sais pas encore', e:I2.info, d:'J\'attends un avis'}] },
+    nEvol:  { n:'Évolution', t:'Depuis la dernière fois ?', s:'',
+              c:[{v:'Mieux', e:face(5, LVL5[4]), d:'Ça progresse'}, {v:'Pareil', e:face(3, LVL5[2]), d:'Pas de changement'}, {v:'Moins bien', e:face(1, LVL5[0]), d:'Le coach sera prévenu'}] },
+    rFeu:   { n:'Reprise', t:'Ta reprise est validée ?', s:'Le coach reçoit ta réponse.',
+              c:[{v:'Feu vert du médecin ou du kiné', e:I2.shield, d:'Un pro de santé m\'a dit OK'}, {v:'Je me sens prêt', e:I2.thumb, d:'Plus de gêne, pas d\'avis médical'}] }
+  };
+}
+
 function face(n, col){
   const m = [-4.2, -2.2, 0, 2.6, 4.4][n - 1], y = 15.6 - m / 2;
   const mouth = n === 3 ? '<path d="M8.6 15.6h6.8"/>' : '<path d="M8.4 ' + y + 'Q12 ' + (y + m) + ' 15.6 ' + y + '"/>';
@@ -804,6 +870,7 @@ function face(n, col){
     '<circle cx="9" cy="10.4" r="1.25" fill="' + (col || 'currentColor') + '" stroke="none"/><circle cx="15" cy="10.4" r="1.25" fill="' + (col || 'currentColor') + '" stroke="none"/>' + mouth + '</svg>';
 }
 const LVL5 = ['#e14628','#ef8a4a','#9aa6c7','#4b78d8','#285ac8'];
+initCH();
 const DOT = c => '<svg class="face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="' + c + '" fill-opacity=".14"/><circle cx="12" cy="12" r="5" fill="' + c + '"/></svg>';
 const OSC = ['#1f9d62','#7cc36a','#ef8a4a','#e14628','#9b2410'];
 const rpeCol = v => { const a=[40,90,200], b=[225,70,40], t=v/10; return 'rgb(' + a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join(',') + ')'; };
@@ -812,12 +879,17 @@ const RCHIP = v => '<span class="rchip tab" style="background:' + rpeCol(v) + '"
 const MODES = {
   matin: { ic:'sun',   t:'Check-in du matin', s:'Sommeil, énergie, courbatures · 30 s', k:'Check-in du matin' },
   soir:  { ic:'moon',  t:'Check-in du soir',  s:'Ta séance du jour · 20 s',            k:'Check-in du soir' },
-  ostrc: { ic:'pulse', t:'Bilan santé',       s:'4 questions sur ta semaine · 30 s',    k:'Bilan santé de la semaine' }
+  ostrc: { ic:'pulse', t:'Bilan santé',       s:'4 questions sur ta semaine · 30 s',    k:'Bilan santé de la semaine' },
+  blessure:  { ic:'band', t:'Déclarer une blessure', s:'3 questions · 30 s', k:'Blessure' },
+  nouvelles: { ic:'pulse', t:'Donner des nouvelles', s:'2 questions · 15 s', k:'Nouvelles de ta blessure' },
+  reprise:   { ic:'flag', t:'Je suis rétabli, je reprends', s:'Réactive les check-ins et les rappels', k:'Reprise' }
 };
+const MODES_VEILLE = ['blessure', 'nouvelles', 'reprise'];
 
 /* L'action du moment : matin avant 15 h, soir après 15 h, bilan santé le week-end, puis ce qui reste à rattraper */
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 function nextAction(){
+  if (S.veille) return null;                    // en veille : aucun check-in attendu
   const h = new Date().getHours(), d = S.done || {}, o = S.ostrc && S.ostrc.due && !S.ostrc.done;
   if (!d.matin && h < 15) return 'matin';
   if (!d.soir && h >= 15) return 'soir';
@@ -949,7 +1021,7 @@ $('go').onclick = () => {
   call('login', { email, code }, res => {
     busy($('go'), false, 'Se connecter');
     S.token = res.token; store('sqa_token', res.token); store('sqa_email', email.toLowerCase()); store('sqa_name', res.name);
-    $('code').value = ''; openApp(res.name, res.today, res.push);
+    $('code').value = ''; openApp(res.name, res.today, res.push, res.veille || null);
   }, err => { busy($('go'), false, 'Se connecter'); $('err').textContent = err.message; });
 };
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
@@ -1120,11 +1192,13 @@ function openSettings(){
   sh.innerHTML = '<div class="grab"></div><button class="done2 press">OK</button><h3>Mon profil</h3><div class="who">' + esc(S.name) + (store('sqa_email') ? ' · ' + esc(store('sqa_email')) : '') + '</div>' +
     '<h4>Affichage</h4><div class="theme">' + [['auto','Auto (sombre le soir)'],['light','Clair'],['dark','Sombre']].map(t =>
       '<button class="press' + ((store('sqa_theme') || 'auto') === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<button class="vrow press">' + I2.band + '<span>' + (S.veille ? 'Je suis rétabli, je reprends' : 'Déclarer une blessure') + '</span>' + CHEV + '</button>' +
     '<button class="out press">Se déconnecter</button>';
   document.body.appendChild(scrim); document.body.appendChild(sh);
   const close = () => { scrim.remove(); sh.remove(); };
   scrim.onclick = close; sh.querySelector('.done2').onclick = close;
   sh.querySelector('.out').onclick = () => { close(); logout(); };
+  sh.querySelector('.vrow').onclick = () => { close(); openFlow(S.veille ? 'reprise' : 'blessure'); };
   sh.querySelectorAll('.theme button').forEach(b => b.onclick = () => {
     store('sqa_theme', b.dataset.t === 'auto' ? null : b.dataset.t); buzz(); applyTheme();
     sh.querySelectorAll('.theme button').forEach(x => x.classList.toggle('on', x === b));
@@ -1199,15 +1273,19 @@ function pushCard(){
 /* Ouverture depuis une notification (#matin / #soir) : on lance le bon check-in, même si l'appli était déjà ouverte */
 function ouvrirDepuisNotif(){
   const lien = (location.hash || '').slice(1);
-  if (lien !== 'matin' && lien !== 'soir' && lien !== 'ostrc') return;
+  if (['matin', 'soir', 'ostrc', 'nouvelles'].indexOf(lien) < 0) return;
   history.replaceState(null, '', location.pathname);
-  if (S.token && !S.done[lien] && $('flow').classList.contains('hide')) setTimeout(() => openFlow(lien), 600);
+  if (!S.token || !$('flow').classList.contains('hide')) return;
+  if (S.veille ? lien === 'nouvelles' : (lien !== 'nouvelles' && !S.done[lien])) setTimeout(() => openFlow(lien), 600);
 }
 window.addEventListener('hashchange', ouvrirDepuisNotif);
 
 /* ================= Appli ================= */
-function openApp(name, today, push){
+function openApp(name, today, push, veille){
   S.name = name; S.done = today || { matin:false, soir:false };
+  if (veille !== undefined) S.veille = veille;
+  else try { S.veille = JSON.parse(store('sqa_veille') || 'null'); } catch (e) { S.veille = null; }
+  saveVeille();
   if (push !== undefined) store('sqa_push', push ? JSON.stringify(push) : null);
   initPush();
   ouvrirDepuisNotif();
@@ -1238,8 +1316,12 @@ function setView(v){
 document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => { if (b.dataset.v === S.view) return window.scrollTo({ top: 0, behavior: 'smooth' }); buzz(); setView(b.dataset.v); });
 window.addEventListener('scroll', () => $('navbar').classList.toggle('show', !$('app').classList.contains('hide') && window.scrollY > 56), { passive: true });
 
+/* Veille gardée sur le téléphone : l'écran reste juste même hors ligne */
+function saveVeille(){ store('sqa_veille', S.veille ? JSON.stringify(S.veille) : null); document.body.classList.toggle('en-veille', !!S.veille); }
 function loadHist(){
   call('home', { token: S.token }, res => {
+    // une déclaration ou une reprise encore en file d'attente hors ligne garde la main sur l'état local
+    if (res && 'veille' in res && !/"mode":"(blessure|reprise)"/.test(store('sqa_queue') || '')) { S.veille = res.veille; saveVeille(); }
     const days = res.days || res;
     S.hist = days; S.coach = res.coach || ''; S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
@@ -1263,6 +1345,7 @@ function render(){ if (S.view === 'home') renderHome(); else renderHist(); }
 
 function renderHome(){
   const v = $('view-home'), H = S.hist;
+  if (S.veille) return renderVeille(v);
   if (!H) { v.innerHTML = '<div class="skel" style="height:190px;border-radius:26px"></div><div class="skel" style="height:200px;margin-top:12px;border-radius:26px"></div><div class="skel" style="height:90px;margin-top:12px"></div>'; return; }
   const R = readiness(), t = R ? R.score : null;
   const pct = t ? t / 100 : 0, C = 2 * Math.PI * 46;
@@ -1306,6 +1389,9 @@ function renderHome(){
     '<p>Calcul : bien-être comparé à ta norme (50 %), sommeil (20 %), charge d\'entraînement (20 %), douleur (10 %).</p></div>';
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
   h += pushCard();
+  // douleur forte aujourd'hui : on propose la mise en veille
+  const pmax = Math.max(m0 && m0.douleur === 'Oui' ? painMax(m0.zones) : 0, s0 && s0.douleur === 'Oui' ? painMax(s0.zones) : 0);
+  if (pmax >= 6) h += '<div class="card vsug"><span class="ic">' + I2.band + '</span><div class="tx"><b>Douleur forte signalée (' + pmax + '/10)</b>Si tu es arrêté, mets l\'appli en veille : plus de rappels, le coach est prévenu.</div><button class="press" data-go="blessure">Je suis blessé</button></div>';
 
   h += loadCard();
   const wk = H.slice(0, 7).reverse(), vals = wk.filter(d => d.matin).map(d => Number(d.matin.total));
@@ -1315,6 +1401,7 @@ function renderHome(){
     wk.map((d, i) => { const x = d.matin ? Number(d.matin.total) : 0;
       return '<div class="bar' + (i === 6 ? ' today' : '') + '"><em class="tab">' + (x || '') + '</em><i data-h="' + (x ? Math.max(8, x / 25 * 100) : 6) + '%" style="height:0;background:' + (x ? formeColor(x) : '') + '"></i></div>'; }).join('') +
     '</div><div class="days">' + wk.map((d, i) => '<span class="' + (i === 6 ? 'today' : '') + '">' + (i === 6 ? 'Auj.' : J1[d.dow]) + '</span>').join('') + '</div></div>';
+  h += '<button class="vlink press" data-go="blessure">' + I2.band + 'Blessé ? Mets l\'appli en veille</button>';
   v.innerHTML = h;
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openFlow(b.dataset.go));
   const pb = $('pushBtn'); if (pb) pb.onclick = activerPush;
@@ -1326,6 +1413,29 @@ function renderHome(){
     v.querySelectorAll('.bar i').forEach(i => i.style.height = i.dataset.h);
     const mk = v.querySelector('.zones4 .mk'); if (mk) mk.style.left = mk.dataset.l;
   }));
+}
+
+/* ================= Accueil en veille : la blessure d'abord, le retour ensuite ================= */
+function renderVeille(v){
+  const V = S.veille, news = V.news, p = String(V.depuis || '').split('-');
+  const depuis = p.length === 3 ? Number(p[2]) + ' ' + ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'][Number(p[1]) - 1] : '–';
+  const kpi = (n, val) => '<div class="kpi"><span>' + n + '</span><b class="ft tab">' + val + '</b></div>';
+  const dl = news ? news.douleur : V.douleur;
+  let h = (store('sqa_queue') ? '<div class="offline">' + IC.wifi + ' Réponse en attente : elle partira dès que tu auras du réseau.</div>' : '') +
+    '<section class="veille"><div class="vh"><span class="vi">' + I2.band + '</span><div><span class="k">Appli en veille</span><b class="ft">Soigne-toi bien</b></div><span class="vj tab">J+' + (V.jours || 0) + '</span></div>' +
+    '<p class="vd">Pas de check-in ni de rappels quotidiens pendant ta blessure. Ton coach est prévenu et suit ton retour.</p>' +
+    (V.zones ? '<div class="vz">' + String(V.zones).split(',').map(z => '<span>' + esc(z.trim()) + '</span>').join('') + '</div>' : '') +
+    '<div class="kpis">' + kpi('Douleur', dl != null && dl !== '' ? dl + '<small>/10</small>' : '–') + kpi('Depuis le', depuis) + kpi('Entraînement', V.arret === 'Arrêt complet' ? 'Arrêt' : V.arret === 'Entraînement adapté' ? 'Adapté' : 'À voir') + '</div>' +
+    (news ? '<div class="vn">Dernières nouvelles le ' + esc(news.label) + ' : ' + esc(String(news.evol).toLowerCase()) + '</div>' : '') +
+    '<button class="go press" data-go="reprise"><span class="gi">' + I2.flag + '</span><span class="gt"><b>Je suis rétabli, je reprends</b><span>Réactive les check-ins et les rappels</span></span><span class="ga">' + IC.arrow + '</span></button>' +
+    '<button class="go2 press" data-go="nouvelles">' + I2.pulse + 'Donner des nouvelles au coach</button>' +
+    '</section>';
+  if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
+  h += '<div class="card vtips"><b>Pendant ta blessure</b><ul><li>Suis le protocole du médecin ou du kiné, même quand ça va mieux.</li><li>Donne des nouvelles au coach tous les 2 ou 3 jours.</li><li>Garde le lien avec le groupe : passe à l\'entraînement si tu peux.</li><li>Dors bien et mange bien : ça aussi, ça soigne.</li></ul></div>';
+  h += pushCard();
+  v.innerHTML = h;
+  v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openFlow(b.dataset.go));
+  const pb = $('pushBtn'); if (pb) pb.onclick = activerPush;
 }
 
 /* ================= Score de disponibilité (0–100) =================
@@ -1455,6 +1565,9 @@ function renderHist(){
 const F = { mode:null, i:0, d:null, back:null };
 
 function steps(){
+  if (F.mode === 'blessure') return ['oZones', 'bDouleur', 'bArret', 'recap'];
+  if (F.mode === 'nouvelles') return ['nDouleur', 'nEvol', 'recap'];
+  if (F.mode === 'reprise') return ['rDouleur', 'rFeu', 'recap'];
   if (F.mode === 'ostrc') {
     const s = ['o1','o2','o3','o4'];
     if (['o1','o2','o3','o4'].some(k => F.d[k] > 0)) {
@@ -1527,13 +1640,15 @@ function showStepF(i, dir){
   else if (k === 'oType') stepOType(el);
   else if (k === 'oZones') stepOZones(el);
   else if (k === 'oSympt') stepSympt(el);
+  else if (DQ[k]) stepDouleur10(el, k);
+  else if (CH[k]) stepChoix(el, k);
   else stepRecap(el);
   updNext();
 }
 
 function updNext(){
   const k = steps()[F.i], b = $('fnext');
-  b.textContent = k === 'recap' ? 'Envoyer au coach' : (F.back != null ? 'Valider' : 'Continuer');
+  b.textContent = k === 'recap' ? ({ blessure: 'Prévenir le coach', reprise: 'Réactiver mon appli' }[F.mode] || 'Envoyer au coach') : (F.back != null ? 'Valider' : 'Continuer');
   b.classList.toggle('red', k === 'recap');
   b.disabled = !answered(k);
 }
@@ -1799,6 +1914,25 @@ function stepOZones(el){
   });
   draw();
 }
+/* Douleur de 0 à 10 (mode veille) */
+function stepDouleur10(el, k){
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">' + DQ[k] + '</div>' + (k === 'rDouleur' ? '<div class="qsub">Sois honnête : une reprise trop tôt, c\'est la rechute.</div>' : ''));
+  sliderStage(el, { k, name:'Douleur', min:0, max:10, step:1, start: F.mode === 'reprise' ? 0 : 5, auto:false,
+    emo: v => '<span class="bignum tab">' + v + '<small>/10</small></span>', label: v => PAIN_T[v], sub: () => '0 = aucune, 10 = insupportable', color: painCol,
+    ticks: [0,1,2,3,4,5,6,7,8,9,10].map(String), ends: ['Aucune', 'Insupportable'] });
+}
+/* Choix unique avec icône (mode veille) */
+function stepChoix(el, k){
+  const q = CH[k];
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">' + q.t + '</div>' + (q.s ? '<div class="qsub">' + q.s + '</div>' : ''));
+  const box = document.createElement('div'); box.className = 'stage';
+  box.innerHTML = '<div class="choices">' + q.c.map(c => '<button class="choice press' + (F.d[k] === c.v ? ' on' : '') + '" data-v="' + esc(c.v) + '"><span class="e">' + c.e + '</span><span><b>' + c.v + '</b><span>' + c.d + '</span></span></button>').join('') + '</div>';
+  el.appendChild(box);
+  box.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.choice').forEach(x => x.classList.remove('on')); b.classList.add('on'); buzz();
+    F.d[k] = b.dataset.v; updNext(); autoNext();
+  });
+}
 function stepSympt(el){
   el.insertAdjacentHTML('beforeend', '<div class="qtitle">Quels symptômes ?</div><div class="qsub">Plusieurs choix possibles.</div>');
   F.d.sympt = F.d.sympt || [];
@@ -1827,6 +1961,8 @@ function stepRecap(el){
     else if (OQ[k]) { e = OQ[k].c[d[k]][0]; n = OQ[k].n; v = OQ[k].c[d[k]][1]; }
     else if (k === 'oType') { e = OTYPES.find(s => s.v === d.oType).e; n = 'Problème'; v = d.oType; }
     else if (k === 'oZones') { e = I2.pin; n = 'Zone'; v = (d.zonesO || []).join(', '); }
+    else if (DQ[k]) { e = PCHIP(d[k]); n = 'Douleur'; v = d[k] + '/10'; }
+    else if (CH[k]) { e = CH[k].c.find(c => c.v === d[k]).e; n = CH[k].n; v = d[k]; }
     else if (k === 'oSympt') { e = I2.thermo; n = 'Symptômes'; v = (d.sympt || []).join(', '); }
     else if (k === 'douleur') { e = d.douleur === 'Oui' ? I2.band : I2.shield; n = 'Douleur'; v = d.douleur === 'Oui' ? d.zones.map(z => z.replace(' (', ' ').replace(')', '')).join(', ') : 'Aucune'; }
     rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + e + '</span><span class="n">' + n + '</span><span class="v">' + esc(v) + '</span>' + CHEV + '</button>');
@@ -1846,29 +1982,39 @@ function send(){
   delete data.pain; delete data.courb; delete data.ozone;
   if (mode === 'matin' && !(data.courbatures < 5)) data.zonesCourb = [];
   const n0 = new Date(); data.jour = n0.getFullYear() + '-' + String(n0.getMonth() + 1).padStart(2, '0') + '-' + String(n0.getDate()).padStart(2, '0');
-  const ok = (offline) => {
+  const veilleMode = MODES_VEILLE.indexOf(mode) >= 0;
+  const ok = (offline, res) => {
     buzz([10, 40, 10]);
-    S.done[mode] = true;
+    if (veilleMode) {                                   // l'état de veille suit immédiatement, même hors ligne
+      if (res && 'veille' in res) S.veille = res.veille;
+      else if (mode === 'blessure') S.veille = { depuis: data.jour, jours: 0, zones: (data.zonesO || []).join(', '), douleur: data.bDouleur, arret: data.bArret, news: null };
+      else if (mode === 'nouvelles' && S.veille) S.veille.news = { label: data.jour.slice(8) + '/' + data.jour.slice(5, 7), douleur: data.nDouleur, evol: data.nEvol };
+      else if (mode === 'reprise') S.veille = null;
+      saveVeille();
+    } else S.done[mode] = true;
     if (mode === 'ostrc') S.ostrc = Object.assign(S.ostrc || {}, { done: true });
     if (mode !== 'ostrc' && S.hist && S.hist[0]) {                         // mise à jour immédiate de l'accueil
       if (mode === 'matin') S.hist[0].matin = { total: ['sommeil','energie','courbatures','stress','humeur'].reduce((s, k) => s + data[k], 0), douleur: data.douleur, zones: data.zones.join(', '), heures: data.sommeilH };
       else S.hist[0].soir = { seance: data.seance, rpe: data.rpe, duree: data.duree, charge: data.seance === 'Repos' ? 0 : data.rpe * data.duree, douleur: data.douleur, zones: data.zones.join(', ') };
     }
     closeFlow();
-    $('thanks').textContent = 'Merci ' + first(S.name) + ' !';
-    $('doneText').textContent = offline ? 'Pas de réseau : c\'est gardé sur ton téléphone et ça partira tout seul.' : (mode === 'matin' ? 'Ton check-in du matin est envoyé au coach.' : mode === 'ostrc' ? 'Ton bilan de la semaine est envoyé au coach.' : 'Ton check-in du soir est envoyé au coach.');
-    const n = streak(); $('doneStreak').classList.toggle('hide', !n); $('doneStreak').innerHTML = IC.flame + ' ' + n + ' jour' + (n > 1 ? 's' : '') + ' d\'affilée';
+    $('thanks').textContent = mode === 'blessure' ? 'Soigne-toi bien, ' + first(S.name) : mode === 'reprise' ? 'Bon retour, ' + first(S.name) + ' !' : 'Merci ' + first(S.name) + ' !';
+    $('doneText').textContent = (offline ? 'Pas de réseau : c\'est gardé sur ton téléphone et ça partira tout seul. ' : '') + ({
+      matin: 'Ton check-in du matin est envoyé au coach.', soir: 'Ton check-in du soir est envoyé au coach.', ostrc: 'Ton bilan de la semaine est envoyé au coach.',
+      blessure: 'Le coach est prévenu. Ton appli passe en veille : plus de check-in ni de rappels jusqu\'à ta reprise.',
+      nouvelles: 'Le coach a tes nouvelles.', reprise: 'Ton appli est réactivée : les check-ins et les rappels reprennent.' }[mode]);
+    const n = veilleMode ? 0 : streak(); $('doneStreak').classList.toggle('hide', !n); $('doneStreak').innerHTML = IC.flame + ' ' + n + ' jour' + (n > 1 ? 's' : '') + ' d\'affilée';
     const pal = { 7: 'Une semaine complète, bravo.', 14: 'Deux semaines sans en rater une.', 21: 'Trois semaines : c\'est devenu une habitude.', 30: 'Un mois entier. Respect.', 50: '50 jours. Sérieux comme un pro.', 100: '100 jours. Légende du pôle.' };
     let ms = $('doneMs'); if (!ms) { ms = document.createElement('div'); ms.id = 'doneMs'; ms.className = 'milestone'; $('done').appendChild(ms); }
     ms.textContent = mode === 'matin' && pal[n] ? pal[n] : '';
-    confettis();
+    if (mode !== 'blessure') confettis();
     const tk = document.querySelector('#done .tick'); tk.outerHTML = tk.outerHTML;
-    document.querySelector('#done .tick').className = 'tick buddy m-' + mode + (mode === 'matin' && pal[n] ? ' medal' : '');
+    document.querySelector('#done .tick').className = 'tick buddy m-' + mode + ((mode === 'matin' && pal[n]) || mode === 'reprise' ? ' medal' : '');
     $('done').classList.remove('hide');
     setView('home');
-    setTimeout(() => { $('done').classList.add('hide'); render(); if (!offline) loadHist(); }, 2200);
+    setTimeout(() => { $('done').classList.add('hide'); render(); if (!offline) loadHist(); }, veilleMode ? 3000 : 2200);
   };
-  call('submit', { token: S.token, data }, () => ok(false), err => {
+  call('submit', { token: S.token, data }, res => ok(false, res), err => {
     if (/connexion/i.test(err.message)) {                       // hors ligne : on garde et on renverra
       const q = JSON.parse(store('sqa_queue') || '[]'); q.push(data); store('sqa_queue', JSON.stringify(q)); ok(true);
     } else { updNext(); alert('Pas envoyé : ' + err.message); }
@@ -1890,7 +2036,7 @@ window.addEventListener('online', flushQueue);
 /* ================= Démarrage ================= */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 S.token = store('sqa_token');
-if (S.token) call('whoami', { token: S.token }, r => { store('sqa_name', r.name); openApp(r.name, r.today, r.push); flushQueue(); },
+if (S.token) call('whoami', { token: S.token }, r => { store('sqa_name', r.name); openApp(r.name, r.today, r.push, 'veille' in r ? r.veille : undefined); flushQueue(); },
   err => /connexion/i.test(err.message) ? openApp(store('sqa_name') || '', null) : endSession());
 else showLogin();
 </script>
