@@ -178,6 +178,18 @@
   .nm span{font-size:12px;color:var(--soft)}
   .pill{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
   .pill.on{background:#e3f4ea}
+  .react{width:38px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;border:2px dashed #c9d4f3;background:#fff;cursor:pointer;transition:transform .15s}
+  .react.on{border:0;background:#eef3ff}
+  .react:active{transform:scale(.88)}
+  .react.pop{animation:rpop .45s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes rpop{0%{transform:scale(.4)}100%{transform:none}}
+  .vuall{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#eef3ff;color:var(--navy);font-weight:700;font-size:14px;border:0}
+  .remo{margin-top:12px;background:var(--bg);border-radius:14px;padding:10px 12px}
+  .remo .lb{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px}
+  .remo .em{display:flex;gap:6px;flex-wrap:wrap}
+  .remo .em button{width:40px;height:40px;border-radius:12px;background:#fff;font-size:20px;border:2px solid transparent}
+  .remo .em button.on{border-color:var(--navy);background:#eef3ff}
+  .rap{font-size:13px;color:var(--soft);margin-top:8px}
   .pill.off{background:#fde8e3}
   .empty{padding:22px;text-align:center;color:var(--soft)}
   .all{margin-top:14px;width:100%;padding:15px;border-radius:18px;background:var(--card);color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -277,6 +289,9 @@ function load(){
 $('rf').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && C.token && C.data) load(); });
 
+/* Réaction du coach : sur le check-in le plus récent de la journée */
+const questDe = a => a.soir ? 'soir' : 'matin';
+const reactionDe = a => a.vu ? a.vu[questDe(a)] : '';
 function render(){
   const A = C.data.athletes, act = A.filter(a => !a.veille), n = act.length, nv = A.length - n;
   const m = act.filter(a => a.matin).length, s = act.filter(a => a.soir).length;
@@ -298,9 +313,27 @@ function render(){
     return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓', '-2': '+' }[a.lvl] || '–') + '</i></div>' +
       '<div class="nm"><b>' + esc(a.name) + '</b>' + sub + '</div>' + os +
       '<div class="pill ' + (a.matin ? 'on' : 'off') + '" title="Matin">' + (a.matin ? '☀️' : '—') + '</div>' +
-      '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div></button>';
+      '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div>' +
+      (a.matin || a.soir ? '<span class="react' + (reactionDe(a) ? ' on' : '') + '" role="button" aria-label="Réagir" data-r="' + i + '">' + (reactionDe(a) || '👍') + '</span>' : '<span class="react" style="visibility:hidden"></span>') + '</button>';
   }).join('') : '<div class="empty">Aucun athlète avec un code dans l\'onglet Athlètes.</div>';
   $('list').querySelectorAll('.row').forEach(b => b.onclick = () => compose(A[b.dataset.i].email, first(A[b.dataset.i].name), A[b.dataset.i].push, '', A[b.dataset.i]));
+  $('list').querySelectorAll('.react[data-r]').forEach(x => x.onclick = ev => {
+    ev.stopPropagation();
+    const a = A[x.dataset.r], q = questDe(a), cur = a.vu ? a.vu[q] : '';
+    const em = cur ? '' : '👍';                                    // 1 toucher : 👍 ; re-toucher : retire
+    x.textContent = em || '👍'; x.classList.toggle('on', !!em); x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop');
+    api({ op:'vu', to: a.email, quest: q, emoji: em }, () => { a.vu = a.vu || {}; a.vu[q] = em; }, e => { toast(e); render(); });
+  });
+  // 👍 à tous ceux qui ont rempli et qui sont RAS, sans réaction encore
+  const qn = new Date().getHours() >= 15 ? 'soir' : 'matin';
+  const cibles = A.filter(a => a[qn] && a.lvl === 0 && !(a.vu && a.vu[qn]));
+  if (cibles.length > 1) {
+    $('sum').insertAdjacentHTML('beforeend', '<button class="vuall press" id="vuall">👍 Vu pour les ' + cibles.length + ' check-ins ' + (qn === 'soir' ? 'du soir' : 'du matin') + ' sans alerte</button>');
+    $('vuall').onclick = () => {
+      $('vuall').disabled = true;
+      let n = 0; cibles.forEach(a => api({ op:'vu', to: a.email, quest: qn, emoji: '👍' }, () => { a.vu = a.vu || {}; a.vu[qn] = '👍'; if (++n === cibles.length) { toast('👍 envoyé à ' + n + ' athlètes'); render(); } }, e => toast(e)));
+    };
+  }
   $('sum').querySelectorAll('[data-relance]').forEach(b => b.onclick = () => {
     const mode = b.dataset.relance;
     if (mode === 'ostrc') return compose('ostrc', 'ceux qui n\'ont pas fait le bilan santé', true, 'Ton bilan santé de la semaine n\'est pas fait. 4 questions, 30 secondes.');
@@ -329,6 +362,9 @@ function compose(to, label, push, preset, ath){
         : ath.alerts.length ? '<ul class="alist">' + ath.alerts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       (ath.ostrc ? '<ul class="alist"><li><b>🩺 Bilan santé : ' + ath.ostrc.score + '/100' + (ath.ostrc.important ? ' · problème important' : '') + '</b><br>' +
         esc(ath.ostrc.rep.join(' · ')) + (ath.ostrc.type ? '<br>' + esc(ath.ostrc.type + (ath.ostrc.detail ? ' : ' + ath.ostrc.detail : '')) : '') + '</li></ul>' : '') +
+      ((ath.matin || ath.soir) ? '<div class="remo">' + ['matin', 'soir'].filter(q => ath[q]).map(q => '<div class="lb">Ta réaction à son check-in ' + (q === 'soir' ? 'du soir' : 'du matin') + '</div><div class="em" data-q="' + q + '">' +
+        (C.data.reactions || ['👍']).map(e => '<button class="press' + (ath.vu && ath.vu[q] === e ? ' on' : '') + '">' + e + '</button>').join('') + '</div>').join('') + '</div>' : '') +
+      (ath.rappel ? '<div class="rap">⏰ Rappels aujourd\'hui : ' + ath.rappel.matin.replace(':', ' h ') + ' et ' + ath.rappel.soir.replace(':', ' h ') + (ath.rappel.appris ? ' (appris sur ses habitudes)' : ' (heures par défaut)') + '</div>' : '') +
       '<div class="sd" id="sd"><div class="lb">Séance du jour</div><div class="pv">Chargement…</div></div>' +
       (ath.mot ? '<div class="mot"><div><b>Mot affiché dans son appli</b><br>' + esc(ath.mot) + '</div><button class="clr press">Effacer</button></div>' : '');
   }
@@ -402,6 +438,11 @@ function compose(to, label, push, preset, ath){
         () => { pf.remove(); toast('✅ Performance enregistrée'); }, e => { b.disabled = false; b.textContent = 'Enregistrer'; toast(e); });
     };
   };
+  sh.querySelectorAll('.remo .em').forEach(row => row.querySelectorAll('button').forEach(bt => bt.onclick = () => {
+    const q = row.dataset.q, em = bt.classList.contains('on') ? '' : bt.textContent;
+    row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt && !!em));
+    api({ op:'vu', to: ath.email, quest: q, emoji: em }, () => { ath.vu = ath.vu || {}; ath.vu[q] = em; toast(em ? first(ath.name) + ' verra ' + em : 'Réaction retirée'); render(); }, e => toast(e));
+  }));
   const finv = sh.querySelector('.finv');
   if (finv) finv.onclick = () => {
     if (!confirm('Mettre fin à la veille de ' + ath.name + ' ? Ses check-ins et ses rappels reprennent.')) return;
