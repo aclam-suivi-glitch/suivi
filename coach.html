@@ -69,6 +69,11 @@
   .av.l2 i{color:var(--red)}.av.l1 i{color:#c77700}.av.l0 i{color:var(--green)}.av.l-1 i{color:var(--faint)}
   .nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nm span.al{color:var(--red);font-weight:600}.nm span.or{color:#b86e00;font-weight:600}
+  .nm span.vl{color:#5b45b0;font-weight:600}
+  .av.l-2{background:#7b6cf0;color:#fff}.av.l-2 i{color:#5b45b0}
+  .vbox{margin-top:12px;background:#f1eefd;border-radius:14px;padding:12px 14px;font-size:14px;color:#2c2470}
+  .vbox b{display:block;font-size:15px;margin-bottom:4px}
+  .finv{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#5b45b0;color:#fff;font-weight:700;font-size:14px;border:0}
   .os{font-size:12px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--sky);color:var(--navy);white-space:nowrap;flex:none}
   .os.bad{background:#fde8e3;color:var(--red)}.os.wait{background:#f1f3f8;color:var(--faint)}
   .tile.o{background:#0f7a52;grid-column:1/-1;display:flex;align-items:center;gap:14px}
@@ -273,24 +278,24 @@ $('rf').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && C.token && C.data) load(); });
 
 function render(){
-  const A = C.data.athletes, n = A.length;
-  const m = A.filter(a => a.matin).length, s = A.filter(a => a.soir).length;
+  const A = C.data.athletes, act = A.filter(a => !a.veille), n = act.length, nv = A.length - n;
+  const m = act.filter(a => a.matin).length, s = act.filter(a => a.soir).length;
   const tile = (cls, k, v, mode, miss) => '<div class="tile ' + cls + '"><div class="k">' + k + '</div><div class="v">' + v + ' <small>/ ' + n + '</small></div>' +
     '<div class="bar"><i style="width:' + (n ? v / n * 100 : 0) + '%"></i></div>' +
     (miss && C.data.push ? '<button class="press" data-relance="' + mode + '">Relancer les ' + miss + '</button>' : '') + '</div>';
   $('sum').innerHTML = tile('', '☀️ Matin', m, 'matin', n - m) + tile('s', '🌙 Soir', s, 'soir', n - s);
   if (C.data.ostrcSemaine) {
-    const o = A.filter(a => a.ostrc).length;
+    const o = act.filter(a => a.ostrc).length;
     $('sum').innerHTML += '<div class="tile o"><div class="grow"><div class="k">🩺 Bilan santé de la semaine</div><div class="v">' + o + ' <small>/ ' + n + '</small></div></div>' +
       (n - o && C.data.push ? '<button class="press" data-relance="ostrc">Relancer les ' + (n - o) + '</button>' : '') + '</div>';
   }
-  $('at').textContent = 'mis à jour à ' + C.data.at;
+  $('at').textContent = 'mis à jour à ' + C.data.at + (nv ? ' · 🩹 ' + nv + ' en veille' : '');
   $('list').innerHTML = n ? A.map((a, i) => {
     const f = a.name.split(' ')[0];
-    const sub = a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
+    const sub = a.veille ? '<span class="vl">🩹 En veille · J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') + '</span>' : a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
               : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
     const os = a.ostrc ? '<span class="os' + (a.ostrc.important ? ' bad' : '') + '">🩺 ' + a.ostrc.score + '</span>' : (C.data.ostrcSemaine ? '<span class="os wait">🩺 –</span>' : '');
-    return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓' }[a.lvl] || '–') + '</i></div>' +
+    return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓', '-2': '+' }[a.lvl] || '–') + '</i></div>' +
       '<div class="nm"><b>' + esc(a.name) + '</b>' + sub + '</div>' + os +
       '<div class="pill ' + (a.matin ? 'on' : 'off') + '" title="Matin">' + (a.matin ? '☀️' : '—') + '</div>' +
       '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div></button>';
@@ -313,12 +318,15 @@ function compose(to, label, push, preset, ath){
   const quick = ['Viens me voir avant la séance', 'Pense à ton check-in', 'Séance annulée aujourd\'hui', 'Bravo pour ta séance 💪'];
   let detail = '';
   if (ath) {
-    const st = ath.lvl === 2 ? '🔴 Alerte' : ath.lvl === 1 ? '🟠 À surveiller' : ath.lvl === 0 ? '🟢 RAS' : '⚪ Pas encore rempli aujourd\'hui';
+    const st = ath.veille ? '🩹 En veille (blessure)' : ath.lvl === 2 ? '🔴 Alerte' : ath.lvl === 1 ? '🟠 À surveiller' : ath.lvl === 0 ? '🟢 RAS' : '⚪ Pas encore rempli aujourd\'hui';
     const info = [];
     if (ath.forme != null) info.push('Forme ' + ath.forme + '/25');
     if (ath.heures != null) info.push('Sommeil ' + String(ath.heures).replace('.', ',') + ' h' + (ath.heuresHab ? ' (habitude ' + String(ath.heuresHab).replace('.', ',') + ' h)' : ''));
     detail = '<div class="to" style="font-weight:700;color:var(--navy);margin-top:4px">' + st + (info.length ? ' · ' + esc(info.join(' · ')) : '') + '</div>' +
-      (ath.alerts.length ? '<ul class="alist">' + ath.alerts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      (ath.veille ? '<div class="vbox"><b>🩹 Blessé depuis ' + ath.veille.jours + ' jour' + (ath.veille.jours > 1 ? 's' : '') + '</b>' + esc(ath.veille.zones || 'Zone non précisée') + ' · douleur ' + esc(ath.veille.douleur) + '/10 · ' + esc(ath.veille.arret) +
+        (ath.veille.news ? '<br>Nouvelles du ' + esc(ath.veille.news.label) + ' : ' + esc(ath.veille.news.douleur) + '/10, ' + esc(String(ath.veille.news.evol).toLowerCase()) : '<br>Pas encore de nouvelles.') +
+        '<button class="finv press">Mettre fin à la veille (il reprend)</button></div>'
+        : ath.alerts.length ? '<ul class="alist">' + ath.alerts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       (ath.ostrc ? '<ul class="alist"><li><b>🩺 Bilan santé : ' + ath.ostrc.score + '/100' + (ath.ostrc.important ? ' · problème important' : '') + '</b><br>' +
         esc(ath.ostrc.rep.join(' · ')) + (ath.ostrc.type ? '<br>' + esc(ath.ostrc.type + (ath.ostrc.detail ? ' : ' + ath.ostrc.detail : '')) : '') + '</li></ul>' : '') +
       '<div class="sd" id="sd"><div class="lb">Séance du jour</div><div class="pv">Chargement…</div></div>' +
@@ -393,6 +401,13 @@ function compose(to, label, push, preset, ath){
       api({ op:'perf', to: ath.email, perf: { type: pf.querySelector('.pt').value, valeur: v, date: pf.querySelector('.pd').value, ctx: pf.querySelector('.pc').value } },
         () => { pf.remove(); toast('✅ Performance enregistrée'); }, e => { b.disabled = false; b.textContent = 'Enregistrer'; toast(e); });
     };
+  };
+  const finv = sh.querySelector('.finv');
+  if (finv) finv.onclick = () => {
+    if (!confirm('Mettre fin à la veille de ' + ath.name + ' ? Ses check-ins et ses rappels reprennent.')) return;
+    finv.disabled = true; finv.textContent = '…';
+    api({ op:'finVeille', to: ath.email }, () => { close(); toast('✅ ' + first(ath.name) + ' n\'est plus en veille'); load(); },
+        e => { finv.disabled = false; finv.textContent = 'Mettre fin à la veille (il reprend)'; toast(e); });
   };
   const ficheb = sh.querySelector('.ficheb');
   if (ficheb) ficheb.onclick = () => { close(); ouvrirFiche(ath, 4); };
