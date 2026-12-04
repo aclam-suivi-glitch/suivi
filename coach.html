@@ -73,6 +73,8 @@
   .av.l-2{background:#7b6cf0;color:#fff}.av.l-2 i{color:#5b45b0}
   .vbox{margin-top:12px;background:#f1eefd;border-radius:14px;padding:12px 14px;font-size:14px;color:#2c2470}
   .vbox b{display:block;font-size:15px;margin-bottom:4px}
+  .finv2{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;background:#fff;color:#2c2470;font-weight:700;font-size:14px}
+  .parbox{margin-top:10px}.parbox textarea{background:#fff;font-size:14px}
   .finv{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#5b45b0;color:#fff;font-weight:700;font-size:14px;border:0}
   .os{font-size:12px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--sky);color:var(--navy);white-space:nowrap;flex:none}
   .os.bad{background:#fde8e3;color:var(--red)}.os.wait{background:#f1f3f8;color:var(--faint)}
@@ -214,6 +216,44 @@
 
   .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;font-weight:600;z-index:20;max-width:90vw;box-shadow:0 10px 30px rgba(15,26,68,.3)}
   .leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin:4px 0 10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  /* ---------- Décisions de séance ---------- */
+  .bans{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .ban{background:#fff4e5;color:#7a4a00;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35}
+  .ban.b{background:#eef3ff;color:var(--navy)}
+  .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+  .tools button{background:var(--card);border-radius:14px;padding:12px 6px;font-weight:700;font-size:13px;color:var(--navy);line-height:1.2}
+  .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+  .tag.d{background:#e3f4ea;color:#17683f}.tag.q{background:#fde8e3;color:var(--red)}.tag.t{background:#fff1dc;color:#9a5b00}.tag.r{background:#e8f6ee;color:#17683f}
+  .dz{margin-top:10px}
+  .dz .ph{font-size:12px;color:var(--soft);margin-top:2px}
+  .dbox{margin-top:10px;border-radius:14px;background:#fff;padding:10px 12px;font-size:14px;border:1.5px solid var(--line)}
+  .dbox b{display:block;color:var(--navy);margin-bottom:2px}
+  .dbox .sm{font-size:12px;color:var(--soft);margin-top:4px}
+  .dbox.dt{border-color:#f0c58a;background:#fffaf2}
+  .dbox.rp{border-color:#9ad6b5;background:#f3fbf6}
+  .dbox.ts{border-color:#c9d4f3}
+  .av2{font-size:11px;font-weight:700;color:#9a5b00;background:#fff1dc;border-radius:6px;padding:1px 5px;margin-left:4px}
+  .segd{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+  .segd button{padding:10px 4px;border-radius:12px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:13px;color:var(--navy)}
+  .segd button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .mini button{padding:7px 10px;border-radius:10px;background:#eef3ff;color:var(--navy);font-size:13px;font-weight:600;text-align:left}
+  .mini button.on{background:var(--navy);color:#fff}
+  .gch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .gch button{padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;background:#eee;color:#444}
+  .gch button.G{background:#e3f4ea;color:#17683f}.gch button.P{background:#fff1dc;color:#9a5b00}.gch button.X{background:#fde8e3;color:var(--red)}
+  .conf{margin-top:10px;border-radius:14px;background:var(--navy);color:#fff;padding:12px 14px;font-size:14px}
+  .conf q{display:block;margin:6px 0;font-weight:700;quotes:"« " " »"}
+  .conf .row2 button.cancel{background:rgba(255,255,255,.15);color:#fff}
+  .conf .row2 button.send{background:var(--red)}
+  .grp{margin-top:12px}
+  .grp h3{display:flex;align-items:center;gap:8px}
+  .grp h3 i{font-style:normal;background:var(--navy);color:#fff;border-radius:8px;padding:2px 8px;font-size:13px}
+  .grp .li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .grp .li:last-child{border-bottom:0}
+  .grp .li small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+  @media print{.fiche .grp{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -233,11 +273,13 @@
     <button class="rf press" id="rf" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="#16286e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </div>
   <div class="sum" id="sum"></div>
+  <div class="bans" id="bans"></div>
+  <div class="tools"><button class="press" id="tJour">🗂<br>Séance du jour</button><button class="press" id="tSem">📅<br>Semaine à venir</button><button class="press" id="tCont">📚<br>Remplacements, tests</button><button class="press" id="tUsage">📱<br>Usage de l'appli</button></div>
   <h2>Athlètes <small id="at"></small></h2>
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
   <div class="legend"><span><b style="color:#e14628">!</b> Alerte</span><span><b style="color:#c77700">?</b> À surveiller</span><span><b style="color:#22a06b">✓</b> RAS</span><span><b style="color:#a9b2cb">–</b> Pas rempli</span><span>Comparé à l'habitude de chaque athlète</span></div>
   <button class="all press" id="all">📣 Message à tout le groupe</button>
-  <div class="foot">Touche un athlète pour voir le détail et lui écrire · <button id="out">Se déconnecter</button></div>
+  <div class="foot">Touche un athlète pour voir le détail et lui écrire · <button id="out">Se déconnecter</button><br><button id="pushc" class="hide">🔔 Recevoir le point du jour sur ce téléphone</button></div>
 </div>
 
 <script>
@@ -285,7 +327,7 @@ function openApp(){
 }
 function load(){
   $('rf').classList.add('spin');
-  api({ op:'board' }, r => { $('rf').classList.remove('spin'); C.data = r; render(); }, e => { $('rf').classList.remove('spin'); toast(e); });
+  api({ op:'board' }, r => { $('rf').classList.remove('spin'); const premier = !C.data; C.data = r; render(); if (premier) ouvrirHash(); }, e => { $('rf').classList.remove('spin'); toast(e); });
 }
 $('rf').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && C.token && C.data) load(); });
@@ -306,13 +348,20 @@ function render(){
       (n - o && C.data.push ? '<button class="press" data-relance="ostrc">Relancer les ' + (n - o) + '</button>' : '') + '</div>';
   }
   $('at').textContent = 'mis à jour à ' + C.data.at + (nv ? ' · 🩹 ' + nv + ' en veille' : '');
+  const sansPlan = A.filter(a => a.plan === false), rpe = A.filter(a => a.rpe), aDec = act.filter(a => a.lvl >= 1 && !a.decision);
+  $('bans').innerHTML = (aDec.length ? '<div class="ban">⚖️ <b>À décider :</b> ' + aDec.map(a => esc(first(a.name))).join(', ') + '</div>' : '') +
+    (sansPlan.length ? '<div class="ban b">📎 <b>' + sansPlan.length + ' sans plan relié</b> : ' + sansPlan.map(a => esc(first(a.name))).join(', ') + '. Pour eux, je décide sans séance prévue, sans filière ni compète (colonne F de l\'onglet Athlètes).</div>' : '') +
+    (rpe.length ? '<div class="ban b">📏 <b>RPE peu crédible</b> : ' + rpe.map(a => esc(first(a.name)) + ' (' + esc(a.rpe) + ')').join(' ; ') + '. Leurs charges sont faussées.</div>' : '');
+  pushCoachInit();
   $('list').innerHTML = n ? A.map((a, i) => {
     const f = a.name.split(' ')[0];
     const sub = a.veille ? '<span class="vl">🩹 En veille · J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') + '</span>' : a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
               : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
+    const tags = (a.decision ? '<span class="tag d">' + esc(a.decision.decision) + (a.decision.envoye ? ' · envoyée' : '') + '</span>' : a.lvl >= 1 && !a.veille ? '<span class="tag q">à décider</span>' : '') +
+      (a.reprise ? '<span class="tag r">reprise ' + a.reprise.etape + '/' + a.reprise.total + '</span>' : '') + (a.dette && a.dette.length ? '<span class="tag t">dette ' + esc(a.dette.map(x => x.replace(' lactique', ' lact.').toLowerCase()).join(', ')) + '</span>' : '');
     const os = a.ostrc ? '<span class="os' + (a.ostrc.important ? ' bad' : '') + '">🩺 ' + a.ostrc.score + '</span>' : (C.data.ostrcSemaine ? '<span class="os wait">🩺 –</span>' : '');
     return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓', '-2': '+' }[a.lvl] || '–') + '</i></div>' +
-      '<div class="nm"><b>' + esc(a.name) + '</b>' + sub + '</div>' + os +
+      '<div class="nm"><b>' + esc(a.name) + tags + '</b>' + sub + '</div>' + os +
       '<div class="pill ' + (a.matin ? 'on' : 'off') + '" title="Matin">' + (a.matin ? '☀️' : '—') + '</div>' +
       '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div>' +
       (a.matin || a.soir ? '<span class="react' + (reactionDe(a) ? ' on' : '') + '" role="button" aria-label="Réagir" data-r="' + i + '">' + (reactionDe(a) || '👍') + '</span>' : '<span class="react" style="visibility:hidden"></span>') + '</button>';
@@ -359,7 +408,7 @@ function compose(to, label, push, preset, ath){
     detail = '<div class="to" style="font-weight:700;color:var(--navy);margin-top:4px">' + st + (info.length ? ' · ' + esc(info.join(' · ')) : '') + '</div>' +
       (ath.veille ? '<div class="vbox"><b>🩹 Blessé depuis ' + ath.veille.jours + ' jour' + (ath.veille.jours > 1 ? 's' : '') + '</b>' + esc(ath.veille.zones || 'Zone non précisée') + ' · douleur ' + esc(ath.veille.douleur) + '/10 · ' + esc(ath.veille.arret) +
         (ath.veille.news ? '<br>Nouvelles du ' + esc(ath.veille.news.label) + ' : ' + esc(ath.veille.news.douleur) + '/10, ' + esc(String(ath.veille.news.evol).toLowerCase()) : '<br>Pas encore de nouvelles.') +
-        '<button class="finv press">Mettre fin à la veille (il reprend)</button></div>'
+        '<button class="finv press">Mettre fin à la veille (il reprend)</button>' + (ath.veille.jours >= 7 ? '<button class="finv2 press parb">✉️ Brouillon de message aux parents</button>' : '') + '</div>'
         : ath.alerts.length ? '<ul class="alist">' + ath.alerts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
       (ath.ostrc ? '<ul class="alist"><li><b>🩺 Bilan santé : ' + ath.ostrc.score + '/100' + (ath.ostrc.important ? ' · problème important' : '') + '</b><br>' +
         esc(ath.ostrc.rep.join(' · ')) + (ath.ostrc.type ? '<br>' + esc(ath.ostrc.type + (ath.ostrc.detail ? ' : ' + ath.ostrc.detail : '')) : '') + '</li></ul>' : '') +
@@ -396,27 +445,8 @@ function compose(to, label, push, preset, ath){
     }, e => { btn.disabled = false; btn.textContent = 'Envoyer'; toast(e); });
   };
   // ---------- séance du jour et proposition allégée ----------
-  if (ath) api({ op:'seance', to: ath.email }, r => {
-    const sd = sh.querySelector('#sd'); if (!sd) return;
-    if (!r.plan) { sd.innerHTML = '<div class="lb">Séance du jour</div><div class="why2">Pas de plan relié : colle le lien de son plan en colonne F de l\'onglet Athlètes.</div>'; return; }
-    if (!r.seance) { sd.innerHTML = '<div class="lb">Séance du jour</div><div class="why2">Rien de prévu aujourd\'hui dans son plan.</div>'; return; }
-    let h2 = '<div class="lb">Séance du jour (son plan)</div><div class="pv">' + esc(r.seance) + '</div>';
-    if (r.proposition) h2 += '<div class="al' + (r.lvl >= 2 ? ' r' : '') + '"><div class="lb">Proposition allégée · ' + esc(r.regle) + '</div>' +
-      '<textarea rows="4" class="prop">' + esc(r.proposition) + '</textarea><div class="why2">Tu peux modifier le texte avant d\'envoyer.</div>' +
-      '<div class="row2"><button class="send press sendp">Envoyer à ' + esc(first(ath.name)) + '</button></div></div>';
-    else if (r.lvl === 0) h2 += '<div class="ok3">✓ Pas d\'alerte : séance maintenue.</div>';
-    else h2 += '<div class="why2">Pas encore de check-in aujourd\'hui : la proposition arrivera avec ses réponses.</div>';
-    sd.innerHTML = h2;
-    const sp = sd.querySelector('.sendp');
-    if (sp) sp.onclick = () => {
-      const txt = sd.querySelector('.prop').value.trim(); if (!txt) return;
-      sp.disabled = true; sp.textContent = 'Envoi…';
-      api({ op:'push', to: ath.email, msg: 'Séance allégée aujourd\'hui : ' + txt, mot: true }, res => {
-        ath.mot = 'Séance allégée aujourd\'hui : ' + txt;
-        sp.textContent = '✓ Envoyée' + (res.ok.length ? ' (notif + appli)' : ' (affichée dans son appli)');
-      }, e => { sp.disabled = false; sp.textContent = 'Envoyer à ' + first(ath.name); toast(e); });
-    };
-  }, () => { const sd = sh.querySelector('#sd'); if (sd) sd.remove(); });
+  if (ath) api({ op:'seance', to: ath.email }, r => { const sd = sh.querySelector('#sd'); if (sd) decisionUI(sd, r, ath); },
+    () => { const sd = sh.querySelector('#sd'); if (sd) sd.remove(); });
   // ---------- saisie d'une performance ----------
   const perfb = sh.querySelector('.perfb');
   if (perfb) perfb.onclick = () => {
@@ -444,6 +474,18 @@ function compose(to, label, push, preset, ath){
     row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt && !!em));
     api({ op:'vu', to: ath.email, quest: q, emoji: em }, () => { ath.vu = ath.vu || {}; ath.vu[q] = em; toast(em ? first(ath.name) + ' verra ' + em : 'Réaction retirée'); render(); }, e => toast(e));
   }));
+  const parb = sh.querySelector('.parb');
+  if (parb) parb.onclick = () => {
+    if (sh.querySelector('.parbox')) return;
+    const v = ath.veille, txt = 'Bonjour,\n\n' + first(ath.name) + ' est blessé' + ' depuis ' + v.jours + ' jours (' + (v.zones || 'zone à préciser') + ', douleur ' + v.douleur + '/10 au départ' +
+      (v.news ? ', ' + v.news.douleur + '/10 le ' + v.news.label : '') + ').\n\nCe qu\'on fait à l\'entraînement : ' + (v.arret === 'Arrêt complet' ? 'arrêt de la course, travail adapté sans douleur.' : 'entraînement adapté, sans douleur.') +
+      '\nCe que je conseille : une consultation chez un médecin du sport ou un kiné si ce n\'est pas déjà fait, et de me transmettre leur avis.\n\nJe reste disponible.\nCédric Chorvot, Pôle Espoir Territorial de Chartres';
+    parb.insertAdjacentHTML('afterend', '<div class="parbox"><div class="note">Brouillon à relire et compléter. Rien n\'est envoyé d\'ici : copie-le dans ton mail ou ton SMS.</div><textarea rows="9" class="part">' + esc(txt) + '</textarea>' +
+      '<div class="row2"><button class="cancel press parx">Fermer</button><button class="send press parc">Copier</button></div></div>');
+    const box = sh.querySelector('.parbox');
+    box.querySelector('.parx').onclick = () => box.remove();
+    box.querySelector('.parc').onclick = () => { const t = box.querySelector('.part'); t.select(); try { navigator.clipboard.writeText(t.value).then(() => toast('Copié'), () => { document.execCommand('copy'); toast('Copié'); }); } catch (e) { document.execCommand('copy'); toast('Copié'); } };
+  };
   const finv = sh.querySelector('.finv');
   if (finv) finv.onclick = () => {
     if (!confirm('Mettre fin à la veille de ' + ath.name + ' ? Ses check-ins et ses rappels reprennent.')) return;
@@ -717,6 +759,190 @@ function renderFiche(f, ath, r){
 }
 
 /* ---------- Démarrage ---------- */
+
+/* =================== DÉCISIONS DE SÉANCE ===================
+ * Journal : maintenu / ajusté / allégé / remplacé. Rien ne part à l'athlète sans ta confirmation (2e étape). */
+const DECS = ['Maintenu', 'Ajusté', 'Allégé', 'Remplacé'];
+const GCYCLE = ['Gardée', 'Partielle', 'Perdue'], GCL = { 'Gardée': 'G', 'Partielle': 'P', 'Perdue': 'X' };
+const JFR = k => JR[new Date(k + 'T12:00:00').getDay()] + ' ' + dFR(k);
+function decisionUI(sd, r, ath){
+  const D = r.d || {}, dec0 = D.decision;
+  if (!r.plan && !D.prevu) sd.innerHTML = '<div class="lb">Séance du jour</div><div class="why2">Pas de plan relié : colle le lien de son plan en colonne F de l\'onglet Athlètes. Je décide sans connaître la séance prévue.</div>';
+  else if (!r.seance) sd.innerHTML = '<div class="lb">Séance du jour</div><div class="why2">Rien de prévu aujourd\'hui dans son plan.</div>';
+  else sd.innerHTML = '<div class="lb">Séance du jour (son plan)' + (D.filieres && D.filieres.length ? ' · ' + esc(D.filieres.join(', ')) : '') + '</div><div class="pv">' + esc(r.seance) + '</div>' +
+    (D.phaseTxt ? '<div class="ph">📆 ' + esc(D.phaseTxt) + (D.cal && D.cal.prochaine ? ' · prochaine compète : ' + esc(D.cal.prochaine.nom) + ' dans ' + D.cal.prochaine.dans + ' j (' + (D.cal.prochaine.niveauSaisi ? 'niveau ' + D.cal.prochaine.niveau : 'niveau à remplir') + ')' : '') + '</div>' : '');
+  const zone = document.createElement('div'); zone.className = 'dz'; sd.appendChild(zone);
+  // dette de stimulus
+  if (D.dette && D.dette.length) zone.insertAdjacentHTML('beforeend', '<div class="dbox dt"><b>Dette de stimulus (3 semaines)</b>' + D.dette.map(f => esc(f.filiere) + ' : ' + String(f.perdues).replace('.', ',') + ' séance(s) perdue(s) sur ' + f.prevues +
+    (f.depuis != null ? ', dernière faite il y a ' + f.depuis + ' j' : ', aucune faite') + (f.rattrapage ? ' · à protéger : ' + esc(JFR(f.rattrapage.k)) + ' (' + esc(f.rattrapage.txt.split(',')[0]) + ')' : ' · rien de prévu pour rattraper')).join('<br>') +
+    '<div class="sm">Rattraper sans surcharger, ou accepter la perte en connaissance de cause.</div></div>');
+  // reprise
+  reprisesUI(zone, D, ath);
+  // tests de terrain
+  if (D.tests && D.tests.length && (r.lvl >= 1 || ath.veille)) zone.insertAdjacentHTML('beforeend', D.tests.map((t, i) => '<div class="dbox ts"><b>Test de terrain · ' + esc(t.zone) + (t.valide ? '' : '<span class="av2">à valider</span>') + '</b>' + esc(t.test) +
+    '<div class="sm">Négatif si : ' + esc(t.negatif) + '</div><div class="mini"><button class="press tneg" data-i="' + i + '">Négatif : ' + esc(t.siNeg) + '</button><button class="press tpos" data-i="' + i + '">Positif : ' + esc(t.siPos) + '</button></div></div>').join(''));
+  if (!r.seance) return;
+  // décision
+  const st = { decision: dec0 ? dec0.decision : '', donnee: dec0 ? dec0.donnee : '', garde: Object.assign({}, dec0 ? dec0.garde : {}), test: dec0 ? dec0.test : '', resultat: dec0 ? dec0.resultat : '' };
+  const box = document.createElement('div'); box.className = 'al' + (r.lvl >= 2 ? ' r' : ''); zone.appendChild(box);
+  const calme = r.lvl < 1 && !ath.veille && !dec0;
+  const draw = () => {
+    const prefill = { 'Ajusté': r.seance, 'Allégé': r.proposition || r.seance, 'Remplacé': '' };
+    box.innerHTML = '<div class="lb">Ta décision' + (dec0 ? ' · déjà enregistrée : ' + esc(dec0.decision.toLowerCase()) : '') + '</div>' +
+      (calme && !st.open ? '<div class="ok3">✓ Pas d\'alerte : séance maintenue.</div><div class="mini"><button class="press dopen">Changer la séance quand même</button></div>' :
+      '<div class="segd">' + DECS.map(x => '<button class="press' + (st.decision === x ? ' on' : '') + '" data-d="' + x + '">' + x + '</button>').join('') + '</div>' +
+      (st.decision === 'Remplacé' && D.remplacements && D.remplacements.length ? '<div class="mini">' + D.remplacements.map((x, i) => '<button class="press rpl" data-i="' + i + '">' + esc(x.filiere) + (x.zone !== 'Toutes' ? ' · ' + esc(x.zone) : '') + (x.valide ? '' : '<span class="av2">à valider</span>') + '<br><small>' + esc(x.texte) + '</small></button>').join('') + '</div>' : '') +
+      (st.decision && st.decision !== 'Maintenu' ? '<textarea rows="4" class="prop" placeholder="Séance que tu donnes à la place">' + esc(st.donnee || prefill[st.decision] || '') + '</textarea>' : '') +
+      (st.decision === 'Remplacé' && D.filieres && D.filieres.length ? '<div class="why2">Filières prévues : touche pour dire ce que le remplacement garde (sert au calcul de la dette).</div><div class="gch">' +
+        D.filieres.map(f => { const g = st.garde[f] || 'Perdue'; return '<button class="press ' + GCL[g] + '" data-f="' + esc(f) + '">' + esc(f) + ' : ' + g.toLowerCase() + '</button>'; }).join('') + '</div>' : '') +
+      (st.resultat ? '<div class="why2">Test : ' + esc(st.test) + ', ' + st.resultat.toLowerCase() + '</div>' : '') +
+      (st.decision ? '<div class="row2"><button class="cancel press dsave">Enregistrer</button>' + (st.decision !== 'Maintenu' ? '<button class="send press dprep">Enregistrer et envoyer à ' + esc(first(ath.name)) + '</button>' : '') + '</div>' : '') +
+      (dec0 && dec0.envoye ? '<div class="ok3">✓ Séance envoyée à ' + esc(dec0.envoye) + '</div>' : ''));
+    const ta = box.querySelector('.prop'); if (ta) ta.oninput = () => st.donnee = ta.value;
+    const op = box.querySelector('.dopen'); if (op) op.onclick = () => { st.open = true; draw(); };
+    box.querySelectorAll('.segd button').forEach(b => b.onclick = () => { if (ta) st.donnee = ta.value; if (st.decision !== b.dataset.d) st.donnee = ''; st.decision = b.dataset.d; draw(); });
+    box.querySelectorAll('.rpl').forEach(b => b.onclick = () => { const x = D.remplacements[b.dataset.i]; const t = box.querySelector('.prop');
+      st.donnee = ((t ? t.value.trim() : '') ? t.value.trim() + '\n' : '') + x.texte; st.garde[x.filiere] = x.garde; draw(); });
+    box.querySelectorAll('.gch button').forEach(b => b.onclick = () => { if (ta) st.donnee = ta.value; const f = b.dataset.f; st.garde[f] = GCYCLE[(GCYCLE.indexOf(st.garde[f] || 'Perdue') + 1) % 3]; draw(); });
+    const save = (then) => {
+      if (ta) st.donnee = ta.value.trim();
+      if (st.decision !== 'Maintenu' && !st.donnee) { toast('Écris la séance que tu donnes.'); return ta && ta.focus(); }
+      const g = {}; if (st.decision === 'Remplacé') (D.filieres || []).forEach(f => g[f] = st.garde[f] || 'Perdue');
+      box.querySelectorAll('button').forEach(x => x.disabled = true);
+      api({ op:'decision', to: ath.email, dec: { decision: st.decision, donnee: st.donnee, garde: g, test: st.test, resultat: st.resultat, prevu: r.seance } }, res => {
+        ath.decision = { decision: st.decision, envoye: ath.decision ? ath.decision.envoye : '' }; render();
+        box.querySelectorAll('button').forEach(x => x.disabled = false);
+        if (then) then(); else { toast('✅ Décision enregistrée : ' + st.decision.toLowerCase()); draw(); }
+      }, e => { box.querySelectorAll('button').forEach(x => x.disabled = false); toast(e); });
+    };
+    const sv = box.querySelector('.dsave'); if (sv) sv.onclick = () => save();
+    const pr = box.querySelector('.dprep'); if (pr) pr.onclick = () => save(() => confirmer(box, ath, st.donnee, () => draw()));
+  };
+  zone.querySelectorAll('.tneg').forEach(b => b.onclick = () => { const t = D.tests[b.dataset.i]; st.test = 'Test ' + t.zone; st.resultat = 'Négatif'; st.decision = 'Maintenu'; st.open = true; draw(); box.scrollIntoView({ behavior:'smooth', block:'center' }); });
+  zone.querySelectorAll('.tpos').forEach(b => b.onclick = () => { const t = D.tests[b.dataset.i]; st.test = 'Test ' + t.zone; st.resultat = 'Positif'; st.decision = 'Remplacé'; st.donnee = ''; st.open = true; draw(); box.scrollIntoView({ behavior:'smooth', block:'center' }); });
+  draw();
+}
+/* 2e étape obligatoire : on montre exactement ce qui part, à qui, et on attend « Oui, envoyer » */
+function confirmer(box, ath, texte, apres){
+  const old = box.querySelector('.conf'); if (old) old.remove();
+  box.insertAdjacentHTML('beforeend', '<div class="conf">Envoyer à <b>' + esc(ath.name) + '</b> ?' + (ath.push ? ' Il reçoit une notification' : ' Pas de notifs chez lui : il le verra') + ' et dans son appli :' +
+    '<q>Ta séance du jour : ' + esc(texte) + '</q><div style="font-size:12px;opacity:.8">Il ne voit ni la raison ni le niveau d\'alerte.</div>' +
+    '<div class="row2"><button class="cancel press cno">Annuler</button><button class="send press cok">Oui, envoyer</button></div></div>');
+  const c = box.querySelector('.conf');
+  c.scrollIntoView({ behavior:'smooth', block:'center' });
+  c.querySelector('.cno').onclick = () => { c.remove(); toast('Décision enregistrée, rien n\'a été envoyé'); };
+  c.querySelector('.cok').onclick = () => {
+    const b = c.querySelector('.cok'); b.disabled = true; b.textContent = 'Envoi…';
+    api({ op:'envoyerSeance', to: ath.email, texte: texte, confirme: true }, res => {
+      ath.mot = 'Ta séance du jour : ' + texte;
+      const h = new Date().toTimeString().slice(0, 5);
+      ath.decision = Object.assign({}, ath.decision || {}, { envoye: h }); render();
+      c.outerHTML = '<div class="ok3">✓ Envoyée à ' + esc(first(ath.name)) + (res.ok && res.ok.length ? ' (notif + appli)' : ' (affichée dans son appli)') + '</div>';
+    }, e => { b.disabled = false; b.textContent = 'Oui, envoyer'; toast(e); });
+  };
+}
+/* Protocole de reprise : tu valides chaque passage d'étape */
+const ZONES_P = ['Ischios', 'Mollet / Achille', 'Cheville / pied', 'Genou', 'Quadriceps', 'Hanche / psoas / adducteurs', 'Lombaires', 'Toutes'];
+function reprisesUI(zone, D, ath){
+  const el = document.createElement('div'); zone.appendChild(el);
+  const draw = rp => {
+    if (rp) el.innerHTML = '<div class="dbox rp"><b>Reprise ' + esc(rp.zone) + ' · étape ' + rp.etape + '/' + rp.total + ' : ' + esc(rp.nom) + (rp.valide ? '' : '<span class="av2">à valider</span>') + '</b>' + esc(rp.contenu || '') +
+      (rp.critere ? '<div class="sm">Pour passer à l\'étape suivante : ' + esc(rp.critere) + '</div>' : '') +
+      '<div class="mini">' + (rp.etape < rp.total ? '<button class="press rnext">✓ Critère validé : étape ' + (rp.etape + 1) + '</button>' : '') + (rp.etape > 1 ? '<button class="press rprev">← Étape ' + (rp.etape - 1) + '</button>' : '') + '<button class="press rend">Terminer le protocole</button></div></div>';
+    else if (ath.veille || (D.familles && D.familles.length)) el.innerHTML = '<div class="mini"><button class="press ropen">＋ Démarrer un protocole de reprise</button></div>';
+    else el.innerHTML = '';
+    const go = (action, z) => api({ op:'reprise', to: ath.email, quoi: action, zone: z }, res => { D.reprise = res.reprise; ath.reprise = res.reprise; render(); draw(res.reprise); toast(action === 'fin' ? 'Protocole terminé' : 'Reprise mise à jour'); }, e => toast(e));
+    const q = c => el.querySelector(c);
+    if (q('.rnext')) q('.rnext').onclick = () => go('suivante');
+    if (q('.rprev')) q('.rprev').onclick = () => go('precedente');
+    if (q('.rend')) q('.rend').onclick = () => { if (confirm('Terminer le protocole de reprise de ' + ath.name + ' ?')) go('fin'); };
+    if (q('.ropen')) q('.ropen').onclick = () => {
+      const pref = (D.familles || []).concat(ZONES_P.filter(z => (D.familles || []).indexOf(z) < 0));
+      el.innerHTML = '<div class="dbox rp"><b>Zone du protocole</b><div class="mini">' + pref.map(z => '<button class="press rz">' + esc(z) + '</button>').join('') + '</div></div>';
+      el.querySelectorAll('.rz').forEach(b => b.onclick = () => go('debut', b.textContent));
+    };
+  };
+  draw(D.reprise);
+}
+
+/* ---------- Vues plein écran : séance du jour (A / B / C), semaine à venir, contenus ---------- */
+function vue(titre, op, rendu, imprimable){
+  let f = document.querySelector('.fiche'); if (!f) { f = document.createElement('div'); f.className = 'fiche'; document.body.appendChild(f); }
+  const bar = '<div class="fbar noprint"><div style="font-weight:800;color:var(--navy);font-size:17px">' + titre + '</div><div class="act">' + (imprimable ? '<button class="press pdf">🖨 Imprimer</button>' : '') + '<button class="press fx">Fermer</button></div></div>';
+  f.innerHTML = '<div class="page">' + bar + '<div class="empty2">Chargement…</div></div>';
+  const wire = () => { f.querySelector('.fx').onclick = () => { f.remove(); if (location.hash) history.replaceState(null, '', location.pathname); }; const p = f.querySelector('.pdf'); if (p) p.onclick = () => window.print(); };
+  wire();
+  api({ op }, r => { f.innerHTML = '<div class="page">' + bar + rendu(r) + '</div>'; wire(); }, e => { f.remove(); toast(e); });
+}
+function vueJour(){
+  vue('Séance du jour', 'jour', r => {
+    const G = [['?', 'À décider', 'Alerte sans décision : ouvre l\'athlète pour trancher.'], ['A', 'Groupe A · séance prévue', ''], ['B', 'Groupe B · version adaptée', ''], ['C', 'Groupe C · réathlétisation', ''], ['–', 'Pas encore de check-in', '']];
+    const L = r.athletes;
+    return '<div class="fhead"><div class="fl"><div class="org">Pôle Espoir Territorial de Chartres</div><h2>Séance du ' + dLong(r.date) + '</h2><div class="sub">' + L.length + ' athlètes</div></div></div>' +
+      G.map(g => { const x = L.filter(a => a.groupe === g[0]); if (!x.length) return '';
+        return '<div class="fsec grp"><h3><i>' + x.length + '</i>' + g[1] + '</h3>' + (g[2] ? '<div class="note2">' + g[2] + '</div>' : '') +
+          x.sort((p, q) => (p.prevu || '').localeCompare(q.prevu || '') || p.name.localeCompare(q.name, 'fr')).map(a => '<div class="li"><b>' + esc(a.name) + '</b>' +
+            (g[0] === 'B' ? '<small>' + esc(a.decision) + ' : ' + esc(a.donnee) + (a.envoye ? ' · envoyée à ' + esc(a.envoye) : ' · pas envoyée') + '</small><small>Prévu : ' + esc(a.prevu) + '</small>'
+             : g[0] === 'C' ? '<small>' + esc(a.reprise || ('Blessé : ' + a.veille)) + '</small>'
+             : g[0] === '?' ? '<small>' + esc(a.alerte) + '</small><small>Prévu : ' + esc(a.prevu || '–') + '</small>'
+             : '<small>' + esc(a.prevu || 'Rien de prévu') + '</small>') + '</div>').join('') + '</div>'; }).join('');
+  }, true);
+}
+function vueSemaine(){
+  vue('Semaine à venir', 'semaine', r => '<div class="fhead"><div class="fl"><div class="org">Point du dimanche</div><h2>Du ' + dFR(r.du) + ' au ' + dFR(r.au) + '</h2><div class="sub">' + r.items.length + ' athlète(s) à revoir avant lundi</div></div></div>' +
+    (r.items.length ? r.items.map(x => '<div class="fsec grp"><h3>' + esc(x.name) + '</h3>' + x.raisons.map(t => '<div class="li">' + esc(t) + '</div>').join('') +
+      (x.seances.length ? '<div class="note2" style="margin-top:6px">' + x.seances.map(esc).join('<br>') + '</div>' : '') + '</div>').join('') : '<div class="fsec">Rien à revoir cette semaine.</div>') +
+    (r.compets.length ? '<div class="fsec grp"><h3>Compétitions dans les 10 jours</h3>' + r.compets.map(c => '<div class="li"><b>' + esc(c.compet) + '</b> · ' + dFR(c.d) + ' (J-' + c.dans + ', niveau ' + esc(c.niveau) + ') · ' + esc(c.name) +
+      '<small>' + esc(c.etat) + (c.affutage ? ' · affûtage : ' + esc(c.affutage) : '') + '</small></div>').join('') +
+      (r.sansNiveau ? '<div class="note2" style="margin-top:6px;color:#9a5b00">' + r.sansNiveau + ' sans niveau : remplis A, B ou C dans l\'onglet « Compétitions (niveaux) » du Sheet. Sans niveau, je compte B.</div>' : '') + '</div>' : ''), true);
+}
+function vueContenus(){
+  vue('Remplacements, tests, protocoles', 'contenus', r => {
+    const v = x => x.valide ? '' : '<span class="av2">à valider</span>';
+    const nb = r.remplacements.concat(r.tests, r.protocoles).filter(x => !x.valide).length;
+    return '<div class="fsec"><div class="note2">' + (nb ? nb + ' ligne(s) encore « à valider ». ' : '') + 'Pour modifier ou valider : onglets « Remplacements », « Tests de terrain » et « Protocoles de reprise » du <a href="' + esc(r.url) + '" target="_blank">Sheet de l\'appli</a>, colonne « Validé par le coach » (ta date ou tes initiales).</div>' +
+      '<div class="note2">Seuils de douleur pour le rouge : ' + r.cal.douleurRouge.loin + '/10 loin des objectifs, ' + r.cal.douleurRouge.normal + '/10 en temps normal, ' + r.cal.douleurRouge.proche + '/10 à ' + r.cal.procheA + ' jours ou moins d\'un objectif A. Repères de départ, à recaler avec le journal des décisions.</div></div>' +
+      '<div class="fsec grp"><h3>Remplacements</h3>' + r.remplacements.map(x => '<div class="li"><b>' + esc(x['Filière prévue']) + ' · ' + esc(x['Zone']) + '</b>' + v(x) + '<small>' + esc(x['Remplacement proposé']) + ' · filière ' + esc(String(x['Garde la filière ?']).toLowerCase()) + '</small></div>').join('') + '</div>' +
+      '<div class="fsec grp"><h3>Tests de terrain</h3>' + r.tests.map(x => '<div class="li"><b>' + esc(x['Zone']) + '</b>' + v(x) + '<small>' + esc(x['Test']) + '</small><small>Négatif si : ' + esc(x['Négatif si']) + '</small></div>').join('') + '</div>' +
+      '<div class="fsec grp"><h3>Protocoles de reprise</h3>' + r.protocoles.map(x => '<div class="li"><b>' + esc(x['Zone']) + ' · ' + esc(x['Étape']) + '. ' + esc(x['Nom']) + '</b>' + v(x) + '<small>' + esc(x['Contenu']) + '</small>' + (x['Critère pour passer à l\'étape suivante'] ? '<small>Critère : ' + esc(x['Critère pour passer à l\'étape suivante']) + '</small>' : '') + '</div>').join('') + '</div>';
+  }, false);
+}
+function vueUsage(){
+  const sec = s => s == null ? '–' : s >= 60 ? Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') : s + ' s';
+  const CK = { matin: 'Matin', soir: 'Soir', ostrc: 'Bilan', blessure: 'Blessure', nouvelles: 'Nouvelles', reprise: 'Reprise' };
+  vue('Usage de l\'appli', 'usage', r => '<div class="fsec"><div class="note2">' + r.total + ' check-ins ouverts sur ' + r.jours + ' jours. Durée = médiane des check-ins envoyés, de l\'ouverture à l\'envoi.</div></div>' +
+    (r.total ? '<div class="fsec"><h3>Par façon de répondre</h3><table class="ftab"><tr><th>Check-in</th><th>Saisie</th><th class="n">Ouverts</th><th class="n">Envoyés</th><th class="n">Abandons</th><th class="n">Durée</th><th class="n hm">Écrans</th></tr>' +
+      r.modes.map(m => '<tr' + (m.abandons / m.ouverts >= 0.2 ? ' class="bad"' : '') + '><td>' + (CK[m.checkin] || esc(m.checkin)) + '</td><td>' + esc(m.saisie) + '</td><td class="n">' + m.ouverts + '</td><td class="n">' + m.envoyes + '</td><td class="n">' + m.abandons + (m.voix ? ' <small>(+' + m.voix + ' voix)</small>' : '') + '</td><td class="n">' + sec(m.duree) + '</td><td class="n hm">' + (m.ecrans || '–') + '</td></tr>').join('') + '</table></div>' +
+    '<div class="fsec"><h3>Où ils abandonnent</h3>' + (r.abandons.length ? '<table class="ftab"><tr><th>Check-in</th><th>Étape</th><th class="n">Fois</th></tr>' + r.abandons.map(a => '<tr><td>' + (CK[a.checkin] || esc(a.checkin)) + '</td><td>' + esc(a.etape) + '</td><td class="n">' + a.n + '</td></tr>').join('') + '</table>' : '<div class="note2">Aucun abandon.</div>') + '</div>' +
+    '<div class="fsec"><h3>Par athlète</h3><table class="ftab"><tr><th>Athlète</th><th class="n">Envoyés</th><th class="n">Abandons</th><th class="n">Durée du matin</th></tr>' + r.athletes.map(a => '<tr><td>' + esc(a.name) + '</td><td class="n">' + a.envoyes + '</td><td class="n">' + a.abandons + '</td><td class="n">' + sec(a.duree) + '</td></tr>').join('') + '</table></div>'
+    : '<div class="fsec">Pas encore de données : elles arrivent dès que les athlètes utilisent la nouvelle version.</div>'), false);
+}
+$('tJour').onclick = vueJour; $('tSem').onclick = vueSemaine; $('tCont').onclick = vueContenus; $('tUsage').onclick = vueUsage;
+/* ouverture depuis la notification du coach (#jour, #semaine) */
+function ouvrirHash(){ const h = (location.hash || '').slice(1); if (!C.token) return; if (h === 'jour') vueJour(); else if (h === 'semaine') vueSemaine(); }
+window.addEventListener('hashchange', ouvrirHash);
+
+/* ---------- Notifications pour le coach (point du jour, semaine à venir) ---------- */
+let OSC = null;
+function pushCoachInit(){
+  const cfg = C.data && C.data.pushCoach, b = $('pushc');
+  if (!cfg || C.osInit || location.protocol !== 'https:') return;
+  if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
+  C.osInit = true;
+  const s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s);
+  const base = location.pathname.replace(/[^/]*$/, '');
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async OS => {
+    try {
+      await OS.init({ appId: cfg.appId, serviceWorkerPath: base.slice(1) + 'sw.js', serviceWorkerParam: { scope: base }, notifyButton: { enable: false }, autoResubscribe: true });
+      await OS.login(cfg.id); OSC = OS;
+      const maj = () => { b.classList.toggle('hide', !!OS.User.PushSubscription.optedIn); };
+      OS.User.PushSubscription.addEventListener('change', maj); maj();
+      b.onclick = async () => { try { if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') await Notification.requestPermission(); await OS.User.PushSubscription.optIn(); } catch (e) {} maj(); toast(OS.User.PushSubscription.optedIn ? '🔔 Point du jour activé sur ce téléphone' : 'Notifications pas autorisées'); };
+    } catch (e) { console.log('OneSignal coach', e); }
+  });
+}
+
 if (C.token) openApp(); else showLogin();
 </script>
 </body>
