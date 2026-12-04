@@ -542,6 +542,10 @@
   .hint2{position:relative;display:flex;justify-content:center;margin-top:10px}
   body.has-wall .hero{background:rgba(16,30,90,.72)}
 
+  .repc .av{background:#22a06b}.repc .rpn{font-size:13px;color:var(--soft);margin-top:6px}
+  .rpechk{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff4e5;color:#7a4a00;font-size:15px;line-height:1.4}
+  .rpechk b{display:block;margin-bottom:4px}.rpechk .row{display:flex;gap:8px;margin-top:10px}.rpechk button{flex:1;padding:10px;border-radius:12px;font-weight:700;background:#fff;color:#7a4a00}
+  body.dark .rpechk{background:#3a2a10;color:#ffd9a0}body.dark .rpechk button{background:#2a1f0c;color:#ffd9a0}
   /* ---------- Mot du coach ---------- */
   .coach{border-left:0;padding:16px;gap:14px;position:relative;overflow:hidden}
   .coach .av{width:42px;height:42px;background:var(--navy);font-size:17px}
@@ -783,6 +787,47 @@
   @keyframes bulle{from{transform:scale(.6) translateY(-8px);opacity:0;transform-origin:100% 0}to{transform:none;opacity:1}}
   .buddy .b-noel{display:none}
   body.noel .buddy .b-noel{display:inline}
+
+  /* ---------- Grille du matin ---------- */
+  .stage.grille{justify-content:flex-start;gap:8px;padding-top:4px}
+  .gl{width:100%;background:var(--sheet);border-radius:16px;padding:8px 10px 10px;box-shadow:0 1px 3px rgba(15,26,68,.06)}
+  .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--ink)}
+  .gh .gv{font-size:13px;color:var(--soft);font-weight:600}
+  .gf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+  .gf button{height:42px;border-radius:12px;background:var(--track);display:flex;align-items:center;justify-content:center;border:2px solid transparent;transition:transform .12s}
+  .gf button svg{width:28px;height:28px;opacity:.7;transition:opacity .15s}
+  .gf button.on{border-color:var(--c);background:var(--sheet);transform:scale(1.06)}
+  .gf button.on svg{opacity:1}
+  .gn{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .gn label{flex:1;display:flex;align-items:center;gap:4px;background:var(--track);border-radius:12px;padding:4px 8px;font-size:15px}
+  .gn label svg{width:18px;height:18px;flex:none}
+  .gn input{flex:1;min-width:0;border:0;background:none;font:inherit;font-weight:700;color:var(--ink);font-size:16px}
+  .gn .ar{color:var(--soft)}
+  .gok{padding:9px 10px;border-radius:12px;background:var(--btn);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+  .nuit2.ok .gok{background:#22a06b}
+  .gd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .gd button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;background:var(--track);font-weight:700;color:var(--ink);border:2px solid transparent}
+  .gd button svg{width:20px;height:20px}
+  .gd button.on{border-color:var(--btn);background:var(--sheet)}
+  .gd button.red.on{border-color:#e14628;color:#e14628}
+  .lien1{margin:6px auto 0;font-size:13px;color:var(--soft);text-decoration:underline;background:none}
+  /* ---------- Carte du corps : côtés et zones récentes ---------- */
+  .bm .sidel{font-size:22px;font-weight:800;fill:var(--soft);opacity:.55}
+  .rec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px;color:var(--soft)}
+  .rec span{width:100%}
+  .rec button{padding:7px 11px;border-radius:12px;background:#fde8e3;color:#c0392b;font-weight:700;font-size:13px}
+  /* ---------- Bilan de la semaine : carte à part ---------- */
+  .bilanc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:14px 16px}
+  .bilanc .bi{width:40px;height:40px;border-radius:12px;background:#e3f4ea;color:#17683f;display:flex;align-items:center;justify-content:center;flex:none}
+  .bilanc .bi svg{width:22px;height:22px}
+  .bilanc .bt{flex:1;display:flex;flex-direction:column}.bilanc .bt b{font-size:16px;color:var(--ink)}.bilanc .bt span{font-size:13px;color:var(--soft);margin-top:2px}
+  .bilanc .ga svg{width:20px;height:20px;color:var(--soft)}
+  /* ---------- En-tête compact ---------- */
+  .top{align-items:flex-start;padding:10px 4px 12px;position:relative;z-index:2}
+  .top{pointer-events:none}.top .avatar{pointer-events:auto}   /* l'en-tête passe devant la mascotte sans la bloquer */
+  .masc{right:54px!important;top:-64px!important;width:80px!important;height:80px!important}
+  .top h1.big{margin:0;font-size:28px;line-height:1.1}
+  .top .date{display:block;margin-top:3px}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
@@ -818,8 +863,7 @@
   <div id="wall"></div>
   <div id="sky"></div>
   <div class="wrap">
-    <div class="top"><div><div class="apptitle">Suivi Quotidien Athlète</div><span class="date" id="today"></span></div><span class="avatar" id="avatar"></span></div>
-    <h1 class="big" id="hello"></h1>
+    <div class="top"><div><h1 class="big" id="hello"></h1><span class="date" id="today"></span></div><span class="avatar" id="avatar"></span></div>
     <div id="view-home"></div>
     <div id="view-hist" class="hide"></div>
   </div>
@@ -984,16 +1028,15 @@ const MODES_VEILLE = ['blessure', 'nouvelles', 'reprise'];
 
 /* L'action du moment : matin avant 15 h, soir après 15 h, bilan santé le week-end, puis ce qui reste à rattraper */
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
-function nextAction(){
+function nextAction(){                         // check-ins du jour uniquement (le bilan de la semaine a sa propre carte)
   if (S.veille) return null;                    // en veille : aucun check-in attendu
-  const h = new Date().getHours(), d = S.done || {}, o = S.ostrc && S.ostrc.due && !S.ostrc.done;
+  const h = new Date().getHours(), d = S.done || {};
   if (!d.matin && h < 15) return 'matin';
   if (!d.soir && h >= 15) return 'soir';
-  if (o && (d.matin || h >= 12)) return 'ostrc';
   if (!d.matin && h < 20) return 'matin';
-  if (o) return 'ostrc';
   return null;
 }
+const bilanAFaire = () => !S.veille && !!(S.ostrc && S.ostrc.due && !S.ostrc.done);
 
 /* ================= Mode sombre : automatique le soir (20 h – 6 h), ou forcé dans le profil ================= */
 document.body.classList.toggle('noel', new Date().getMonth() === 11);
@@ -1046,6 +1089,8 @@ const OTYPES = [{v:'Blessure', e:I2.band, d:'Muscle, tendon, articulation…'},{
 const SYMPT = ['Nez qui coule','Mal de gorge','Toux','Fièvre','Ventre, gastro','Maux de tête','Grosse fatigue','Autre'];
 const RPE_E = ['😴','😌','🙂','🙂','😐','😅','😓','😰','😫','🥵','🤯'];
 const RPE_T = ['Repos','Très très facile','Très facile','Facile','Modéré','Un peu dur','Dur','Dur +','Très dur','Très très dur','Maximal'];
+/* Repères concrets pour que tout le groupe note pareil (le coach compare les charges entre vous) */
+const RPE_EX = ['Aucun effort','Étirements, mobilité','Footing de récup','Footing, technique, gammes','Muscu légère, éducatifs','Séance classique sans être à fond','Fractionné, muscu','Fractionné dur, côtes','Lactique, muscu lourde','300 m à fond','À bloc : impossible de faire plus'];
 const ZONES = ['Ischios','Quadriceps','Mollet','Adducteurs','Hanche','Genou','Cheville, pied','Dos','Épaule','Autre'];
 const SEANCES = [{v:'Entraînement', e:I2.run, d:'Séance avec le groupe ou seul'},{v:'Compétition', e:I2.medal, d:'Meeting, championnat, interclubs'},{v:'Repos', e:I2.rest, d:'Pas de séance aujourd\'hui'}];
 const JOURS = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
@@ -1389,7 +1434,7 @@ function openApp(name, today, push, veille){
   initPush();
   ouvrirDepuisNotif();
   const now = new Date(), h = now.getHours();
-  const d = now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+  const d = now.toLocaleDateString('fr-FR', { weekday:'short', day:'numeric', month:'short' });   // court : laisse la place à la mascotte
   $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
   $('today').dataset.base = $('today').textContent;
   $('avatar').textContent = (first(name)[0] || '?').toUpperCase();
@@ -1422,7 +1467,7 @@ function loadHist(){
     // une déclaration ou une reprise encore en file d'attente hors ligne garde la main sur l'état local
     if (res && 'veille' in res && !/"mode":"(blessure|reprise)"/.test(store('sqa_queue') || '')) { S.veille = res.veille; saveVeille(); }
     const days = res.days || res;
-    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
+    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
     store('sqa_cache', JSON.stringify({ day: new Date().toDateString(), days: days, coach: S.coach }));
     render();
@@ -1451,16 +1496,15 @@ function renderHome(){
   const st = streak(), nx = nextAction(), m0 = H[0] && H[0].matin, s0 = H[0] && H[0].soir;
 
   /* --- Ta journée : la ligne de piste --- */
-  const modes = ['matin', 'soir'].concat(S.ostrc && (S.ostrc.due || S.ostrc.done) ? ['ostrc'] : []);
+  const modes = ['matin', 'soir'];
   const val = { matin: m0 ? m0.total + '/25' : '', soir: s0 ? (s0.seance === 'Repos' ? 'Repos' : 'RPE ' + s0.rpe) : '', ostrc: 'Fait' };
   const nb = modes.filter(m => S.done[m]).length, tout = nb === modes.length;
   let lane = '';
   modes.forEach((m, i) => {
     const d = !!S.done[m], cls = d ? 'done' : m === nx ? 'next' : '';
     if (i) lane += '<span class="seg' + (d ? ' done' : '') + '"></span>';
-    lane += '<button class="cp press ' + cls + '" data-go="' + m + '" aria-label="' + MODES[m].t + '"><span class="dot">' + (d ? IC.check : IC[MODES[m].ic]) + '</span><b>' + (m === 'ostrc' ? 'Bilan' : cap(m)) + '</b><small class="tab">' + (d ? esc(val[m]) : m === nx ? 'maintenant' : 'à faire') + '</small></button>';
+    lane += '<button class="cp press ' + cls + '" data-go="' + m + '" aria-label="' + MODES[m].t + '"><span class="dot">' + (d ? IC.check : IC[MODES[m].ic]) + '</span><b>' + cap(m) + '</b><small class="tab">' + (d ? esc(val[m]) : m === nx ? 'maintenant' : 'à faire') + '</small></button>';
   });
-  lane += '<span class="seg' + (tout ? ' done' : '') + '"></span><div class="cp flag' + (tout ? ' done' : '') + '"><span class="dot">' + I2.flag + '</span><b>Arrivée</b><small>' + (tout ? 'bouclée' : '') + '</small></div>';
   const rattrape = nx === 'matin' && new Date().getHours() >= 15;
   let h = (store('sqa_queue') ? '<div class="offline">' + IC.wifi + ' Réponse en attente : elle partira dès que tu auras du réseau.</div>' : '') +
     '<section class="day"><div class="day-h"><div><span class="k">Ta journée</span><b class="ft tab">' + (tout ? 'Tout est fait' : nb + ' sur ' + modes.length + ' check-in' + (modes.length > 1 ? 's' : '')) + '</b></div>' +
@@ -1476,11 +1520,9 @@ function renderHome(){
   const sem = H.slice(0, 7), nbSea = sem.filter(d => d.soir && d.soir.seance && d.soir.seance !== 'Repos').length;
   const minSem = sem.reduce((a, d) => a + (d.soir && d.soir.seance !== 'Repos' ? Number(d.soir.duree) || 0 : 0), 0);
   const kpi = (n, v, u) => '<div class="kpi"><span>' + n + '</span><b class="ft tab">' + v + (u ? '<small>' + u + '</small>' : '') + '</b></div>';
-  h += '<div class="hero neutre" id="hero"><div class="txt"><div class="k">Ton point du jour</div>' +
-    '<div class="d">Réponds franchement : c\'est ton coach qui lit tes réponses et adapte la séance.</div></div>' +
-    '<div class="kpis">' + kpi('Forme', m0 ? esc(m0.total) : '–', m0 ? '/25' : '') + kpi('Sommeil', m0 && m0.heures ? fmtH(Number(m0.heures)).replace(/ h (\d\d)$/, 'h$1') : '–', '') +
-    kpi('Séances 7 j', nbSea, minSem ? ' · ' + (minSem >= 60 ? Math.floor(minSem / 60) + ' h' + (minSem % 60 ? String(minSem % 60).padStart(2, '0') : '') : minSem + ' min') : '') + '</div></div>';
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
+  if (bilanAFaire()) h += '<button class="card bilanc press" data-go="ostrc"><span class="bi">' + IC[MODES.ostrc.ic] + '</span><span class="bt"><b>Bilan santé de la semaine</b><span>4 questions, 30 secondes. À faire avant dimanche soir.</span></span><span class="ga">' + IC.arrow + '</span></button>';
+  if (S.reprise) h += '<div class="card coach repc"><div class="av">' + S.reprise.etape + '</div><div><b>Ta reprise, étape ' + S.reprise.etape + ' sur ' + S.reprise.total + ' : ' + esc(S.reprise.nom) + '</b><p>' + esc(S.reprise.contenu || '') + '</p><p class="rpn">Le coach valide le passage à l\'étape suivante.</p></div></div>';
   h += pushCard();
   // douleur forte aujourd'hui : on propose la mise en veille
   const pmax = Math.max(m0 && m0.douleur === 'Oui' ? painMax(m0.zones) : 0, s0 && s0.douleur === 'Oui' ? painMax(s0.zones) : 0);
@@ -1617,6 +1659,7 @@ function renderVeille(v){
     '<button class="go2 press" data-go="nouvelles">' + I2.pulse + 'Donner des nouvelles au coach</button>' +
     '</section>';
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
+  if (S.reprise) h += '<div class="card coach repc"><div class="av">' + S.reprise.etape + '</div><div><b>Ta reprise, étape ' + S.reprise.etape + ' sur ' + S.reprise.total + ' : ' + esc(S.reprise.nom) + '</b><p>' + esc(S.reprise.contenu || '') + '</p><p class="rpn">Le coach valide le passage à l\'étape suivante.</p></div></div>';
   h += '<div class="card vtips"><b>Pendant ta blessure</b><ul><li>Suis le protocole du médecin ou du kiné, même quand ça va mieux.</li><li>Donne des nouvelles au coach tous les 2 ou 3 jours.</li><li>Garde le lien avec le groupe : passe à l\'entraînement si tu peux.</li><li>Dors bien et mange bien : ça aussi, ça soigne.</li></ul></div>';
   h += pushCard();
   v.innerHTML = h;
@@ -2029,6 +2072,7 @@ function steps(){
     }
     return s.concat(['recap']);
   }
+  if (F.mode === 'matin' && F.grille) return ['grille'].concat(F.d.courbatures && F.d.courbatures < 5 ? ['courbZones'] : [], F.d.douleur === 'Oui' ? ['douleur'] : [], ['recap']);
   if (F.mode === 'matin') return ['sommeil','sommeilH','energie','courbatures'].concat(F.d.courbatures && F.d.courbatures < 5 ? ['courbZones'] : [], ['stress','humeur','douleur','recap']);
   const s = ['seance'];
   if (F.d.seance && F.d.seance !== 'Repos') s.push('rpe', 'duree', 'sensations');
@@ -2038,13 +2082,22 @@ function steps(){
 function openFlow(mode, prefill){
   buzz();
   F.mode = mode; F.i = 0; F.back = null; F.d = { mode: mode, zones: [] }; F.voix = !!prefill; F.habitude = false;
+  F.grille = mode === 'matin' && !prefill && store('sqa_grille') !== '0';      // check-in du matin sur un seul écran (par défaut)
+  F.t0 = Date.now(); F.ecrans = 0; F.envoye = false; F.mesure = false;
   if (prefill) { prefill(F.d); syncZones(); if (mode === 'matin') syncCourb(); }
   $('flow').classList.remove('hide'); $('flow').style.animation = 'none'; $('flow').offsetWidth; $('flow').style.animation = '';
   showStepF(prefill ? prochaineQuestion() : 0);
 }
 /* Première question sans réponse (sinon le récap) */
 function prochaineQuestion(){ const st = steps(), m = st.findIndex(k => k !== 'recap' && !answered(k)); return m >= 0 ? m : st.indexOf('recap'); }
-function closeFlow(){ $('flow').classList.add('hide'); }
+function closeFlow(){ $('flow').classList.add('hide'); mesurer(F.envoye ? 'Envoyé' : 'Abandonné'); }
+/* Mesure d'usage : durée du check-in et étape où il a été abandonné (une ligne par check-in ouvert, rien d'autre) */
+function mesurer(res){
+  if (F.mesure || !F.mode || !S.token || !F.t0) return; F.mesure = true;
+  const st = steps(), k = st[F.i] || '';
+  call('mesure', { token: S.token, m: { mode: F.mode, saisie: F.habitude ? 'Comme d\'habitude' : F.voix ? 'Voix' : F.grille ? 'Grille' : 'Questions', resultat: res,
+    duree: Math.round((Date.now() - F.t0) / 1000), ecrans: F.ecrans, etape: res === 'Abandonné' ? k : '' } }, () => {}, () => {});
+}
 $('fclose').onclick = () => { buzz(); closeFlow(); };
 $('fback').onclick = () => { buzz(); if (F.back != null) { const b = F.back; F.back = null; showStepF(b, -1); } else if (F.i > 0) showStepF(F.i - 1, -1); };
 $('fnext').onclick = () => next();
@@ -2071,6 +2124,7 @@ function answered(k){
   if (k === 'oZones') return Object.keys(d.ozone || {}).length > 0;
   if (k === 'oSympt') return (d.sympt || []).length > 0;
   if (k === 'recap') return true;
+  if (k === 'grille') return ['sommeil','energie','courbatures','stress','humeur'].every(x => d[x] >= 1) && d.sommeilH != null && !!d.douleur;
   return d[k] != null && d[k] !== '';
 }
 
@@ -2086,8 +2140,10 @@ function showStepF(i, dir){
   const micOk = F.i === 0 && !F.voix && (F.mode === 'matin' || F.mode === 'soir');
   el.innerHTML = micOk ? '<div class="krow"><div class="kick">' + kick + '</div><button class="kmic press" id="kmic">' + MIC + 'Dicter</button></div>' : '<div class="kick">' + kick + '</div>';
   $('fstage').innerHTML = ''; $('fstage').appendChild(el);
-  if (micOk) $('kmic').onclick = () => { const m = F.mode; closeFlow(); openVoix(m); };
-  if (Q[k]) stepScale(el, k);
+  if (micOk) $('kmic').onclick = () => { const m = F.mode; mesurer('Passé à la voix'); closeFlow(); openVoix(m); };
+  F.ecrans++;
+  if (k === 'grille') stepGrille(el);
+  else if (Q[k]) stepScale(el, k);
   else if (k === 'rpe') stepRpe(el);
   else if (k === 'sommeilH') stepHeures(el);
   else if (k === 'duree') stepDuree(el);
@@ -2148,10 +2204,57 @@ function stepScale(el, k){
     emo: v => q.e[v - 1], label: v => q.l[v - 1], color: v => LEVEL[v - 1], ticks: q.e, ends: [q.l[0], q.l[4]] });
 }
 
+
+/* ---------- Check-in du matin sur un seul écran : 5 lignes de visages, la nuit, la douleur ---------- */
+function stepGrille(el){
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">Ton matin</div><div class="qsub">Touche une réponse par ligne.</div>');
+  const d = F.d, hab = habitudes() || {}, box = document.createElement('div'); box.className = 'stage grille';
+  const ligne = k => '<div class="gl" data-k="' + k + '"><div class="gh"><b>' + Q[k].n + '</b><span class="gv" id="gv-' + k + '">' + (d[k] ? Q[k].l[d[k] - 1] : '') + '</span></div><div class="gf">' +
+    [1,2,3,4,5].map(i => '<button class="press' + (d[k] === i ? ' on' : '') + '" data-v="' + i + '" aria-label="' + Q[k].l[i - 1] + '" style="--c:' + LVL5[i - 1] + '">' + face(i, LVL5[i - 1]) + '</button>').join('') + '</div></div>';
+  const c0 = d.coucher || hab.coucher || '22:30', l0 = d.lever || hab.lever || '07:00', nuitOk = d.sommeilH != null && !!d.coucher;
+  box.innerHTML = ligne('sommeil') +
+    '<div class="gl nuit2' + (nuitOk ? ' ok' : '') + '" id="gnuit"><div class="gh"><b>Ta nuit</b><span class="gv" id="gdur"></span></div><div class="gn">' +
+      '<label>' + I2.bed + '<input type="time" id="gcou" value="' + c0 + '" step="300" aria-label="Couché à"></label><span class="ar">→</span>' +
+      '<label>☀️<input type="time" id="glev" value="' + l0 + '" step="300" aria-label="Levé à"></label>' +
+      '<button class="press gok" id="gok">' + (nuitOk ? '✓' : 'C\'est ça') + '</button></div></div>' +
+    ligne('energie') + ligne('courbatures') + ligne('stress') + ligne('humeur') +
+    '<div class="gl"><div class="gh"><b>Une douleur ou une gêne ?</b></div><div class="gd">' +
+      '<button class="press' + (d.douleur === 'Non' ? ' on' : '') + '" data-dl="Non">' + I2.shield + ' Non</button>' +
+      '<button class="press red' + (d.douleur === 'Oui' ? ' on' : '') + '" data-dl="Oui">' + I2.band + ' Oui</button></div></div>' +
+    '<button class="lien1 press" id="gune">Je préfère une question à la fois</button>';
+  el.appendChild(box);
+  box.querySelectorAll('.gl[data-k]').forEach(row => row.querySelectorAll('.gf button').forEach(b => b.onclick = () => {
+    const k = row.dataset.k, v = Number(b.dataset.v); d[k] = v; buzz(6);
+    row.querySelectorAll('.gf button').forEach(x => x.classList.toggle('on', x === b));
+    box.querySelector('#gv-' + k).textContent = Q[k].l[v - 1];
+    if (k === 'courbatures' && v === 5) { d.courb = {}; syncCourb(); }
+    progression(); updNext();
+  }));
+  const cou = box.querySelector('#gcou'), lev = box.querySelector('#glev');
+  const maj = commit => {
+    const du = dureeNuit(cou.value, lev.value);
+    box.querySelector('#gdur').textContent = du == null ? 'Vérifie les heures' : fmtH(du / 60);
+    if (commit && du != null) { d.coucher = cou.value; d.lever = lev.value; d.sommeilH = Math.round(du / 15) / 4; box.querySelector('#gnuit').classList.add('ok'); box.querySelector('#gok').textContent = '✓'; buzz(6); }
+    if (commit && du == null) { delete d.sommeilH; box.querySelector('#gnuit').classList.remove('ok'); box.querySelector('#gok').textContent = 'C\'est ça'; }
+    progression(); updNext();
+  };
+  [cou, lev].forEach(x => { x.addEventListener('input', () => maj(false)); x.addEventListener('change', () => maj(true)); });
+  box.querySelector('#gok').onclick = () => maj(true);
+  box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => {
+    d.douleur = b.dataset.dl; buzz(6);
+    box.querySelectorAll('[data-dl]').forEach(x => x.classList.toggle('on', x === b));
+    if (d.douleur === 'Non') { d.pain = {}; syncZones(); }
+    progression(); updNext();
+  });
+  box.querySelector('#gune').onclick = () => { store('sqa_grille', '0'); F.grille = false; buzz(); $('fprog').innerHTML = ''; showStepF(0, 1); };
+  function progression(){ const st = steps(); if ($('fprog').children.length !== st.length) $('fprog').innerHTML = st.map(() => '<i></i>').join(''); [...$('fprog').children].forEach((x, j) => x.classList.toggle('on', j <= F.i)); }
+  maj(false);
+}
+
 function stepRpe(el){
   el.insertAdjacentHTML('beforeend', '<div class="qtitle">C\'était dur comment ?</div>');
   sliderStage(el, { k:'rpe', name:'Difficulté', min:0, max:10, step:1, start:5, auto:false,
-    emo: v => '<span class="bignum tab">' + v + '<small>/10</small></span>', label: v => RPE_T[v], sub: () => 'Échelle RPE de Borg', color: rpeColor,
+    emo: v => '<span class="bignum tab">' + v + '<small>/10</small></span>', label: v => RPE_T[v], sub: v => 'Comme : ' + RPE_EX[v].charAt(0).toLowerCase() + RPE_EX[v].slice(1), color: rpeColor,
     ticks: [0,1,2,3,4,5,6,7,8,9,10].map(String), ends: ['Repos', 'Effort maximal'] });
 }
 
@@ -2245,6 +2348,22 @@ const BODY = {
   ]
 };
 const zoneLabel = z => z.n + (z.s ? ' ' + z.s : '');
+/* Zones douloureuses des 7 derniers jours (la plus récente d'abord) : un toucher pour la redonner */
+function zonesRecentes(){
+  const out = [], vu = {}, all = BODY.face.concat(BODY.dos);
+  (S.hist || []).slice(0, 8).forEach(d => [d.matin, d.soir].forEach(x => {
+    if (!x || x.douleur !== 'Oui') return;
+    String(x.zones || '').split(/,\s*(?![^()]*\))/).forEach(t => {
+      const m = t.trim().match(/^(.+?)\s*\((\d+)\/10\)$/), lab = m ? m[1].trim() : t.trim();
+      const z = all.find(y => zoneLabel(y) === lab); if (!z || vu[z.id]) return;
+      vu[z.id] = 1; out.push({ id: z.id, v: m ? Number(m[2]) : 5, label: lab });
+    });
+  }));
+  return out.slice(0, 4);
+}
+const recentesHtml = () => { const r = zonesRecentes(); return r.length ? '<div class="rec"><span>Comme les jours d\'avant :</span>' + r.map(z => '<button class="press" data-id="' + z.id + '" data-v="' + z.v + '">' + esc(z.label) + '</button>').join('') + '</div>' : ''; };
+/* Vue de dos d'emblée si ses dernières douleurs étaient derrière (ischios, mollets, lombaires…) */
+function vueParDefaut(){ const r = zonesRecentes(); return r.length && BODY.dos.some(z => z.id === r[0].id) && !BODY.face.some(z => z.id === r[0].id) ? 'dos' : 'face'; }
 function zoneById(id){ return BODY.face.concat(BODY.dos).find(z => z.id === id); }
 function syncZones(){ F.d.zones = Object.keys(F.d.pain || {}).map(id => zoneLabel(zoneById(id)) + ' (' + F.d.pain[id] + '/10)'); }
 
@@ -2263,7 +2382,10 @@ function bodySvg(view, opt){
     const v = P[z.id], col = v ? 'rgba(' + rgb + ',' + (opt.flat ? 0.9 : 0.35 + v * 0.065).toFixed(2) + ')' : '';
     s += shape(z, 'z' + (v ? ' on' : ''), ' data-id="' + z.id + '"' + (v ? ' style="' + (z.l ? 'stroke:' : 'fill:') + col + '"' : ''));
   });
-  s += '<text class="side" x="36" y="26">' + (view === 'face' ? 'Droite' : 'Gauche') + '</text><text class="side" x="164" y="26" text-anchor="end">' + (view === 'face' ? 'Gauche' : 'Droite') + '</text></svg>';
+  // côtés écrits en gros près des jambes (de face, ta droite est à gauche de l'écran : comme quelqu'un en face de toi)
+  const g = view === 'face' ? ['D', 'G'] : ['G', 'D'];
+  s += '<text class="side" x="36" y="26">' + (view === 'face' ? 'Ta droite' : 'Ta gauche') + '</text><text class="side" x="164" y="26" text-anchor="end">' + (view === 'face' ? 'Ta gauche' : 'Ta droite') + '</text>' +
+    '<text class="sidel" x="40" y="330" text-anchor="middle">' + g[0] + '</text><text class="sidel" x="160" y="330" text-anchor="middle">' + g[1] + '</text></svg>';
   return s;
 }
 
@@ -2274,11 +2396,13 @@ function stepDouleur(el){
   box.innerHTML = '<div class="choices" style="flex-direction:row">' +
     '<button class="choice press' + (F.d.douleur === 'Non' ? ' on' : '') + '" data-v="Non" style="flex:1;padding:14px"><span class="e">' + I2.shield + '</span><span><b>Non</b></span></button>' +
     '<button class="choice red press' + (F.d.douleur === 'Oui' ? ' on' : '') + '" data-v="Oui" style="flex:1;padding:14px"><span class="e">' + I2.band + '</span><span><b>Oui</b></span></button></div>' +
-    '<div id="bmwrap" class="' + (F.d.douleur === 'Oui' ? '' : 'hide') + '" style="width:100%">' +
-    '<div class="bm-tog"><button class="on" data-view="face">De face</button><button data-view="dos">De dos</button></div>' +
+    '<div id="bmwrap" class="' + (F.d.douleur === 'Oui' ? '' : 'hide') + '" style="width:100%">' + recentesHtml() +
+    '<div class="bm-tog"><button data-view="face">De face</button><button data-view="dos">De dos</button></div>' +
     '<div class="bm" id="bm"></div><div class="sel" id="bmsel"></div></div>';
   el.appendChild(box);
-  let view = 'face';
+  let view = vueParDefaut();
+  box.querySelectorAll('.bm-tog button').forEach(x => x.classList.toggle('on', x.dataset.view === view));
+  box.querySelectorAll('.rec button').forEach(b => b.onclick = () => openPain(b.dataset.id, Number(b.dataset.v)));
   const draw = () => {
     $('bm').innerHTML = bodySvg(view);
     $('bm').querySelectorAll('.z').forEach(z => z.addEventListener('click', () => openPain(z.dataset.id)));
@@ -2299,9 +2423,9 @@ function stepDouleur(el){
   });
   draw();
 
-  function openPain(id){
+  function openPain(id, prec){
     buzz();
-    const z = zoneById(id), cur = F.d.pain[id] || 5;
+    const z = zoneById(id), cur = F.d.pain[id] || prec || 5;
     const scrim = document.createElement('div'); scrim.className = 'scrim';
     const sh = document.createElement('div'); sh.className = 'sheet';
     const em = v => face(v <= 2 ? 4 : v <= 4 ? 3 : v <= 6 ? 2 : 1, v <= 2 ? '#4b78d8' : v <= 4 ? '#ef8a4a' : '#e14628');
@@ -2434,6 +2558,16 @@ function stepRecap(el){
   st.forEach((k, idx) => {
     if (k === 'recap') return;
     let e, n, v;
+    if (k === 'grille') {          // une ligne par réponse de la grille, toutes renvoient à la grille
+      ['sommeil','sommeilH','energie','courbatures','stress','humeur'].forEach(q => {
+        const du = q === 'sommeilH' && d.coucher && d.lever ? dureeNuit(d.coucher, d.lever) : null;
+        const ee = q === 'sommeilH' ? I2.bed : face(d[q], LVL5[d[q] - 1]), nn = q === 'sommeilH' ? 'Nuit' : Q[q].n;
+        const vv = q === 'sommeilH' ? (du != null ? d.coucher.replace(':', ' h ') + ' → ' + d.lever.replace(':', ' h ') + ' · ' + fmtH(du / 60) : fmtH(d.sommeilH)) : Q[q].l[d[q] - 1];
+        rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + ee + '</span><span class="n">' + nn + '</span><span class="v">' + esc(vv) + '</span>' + CHEV + '</button>');
+      });
+      if (d.douleur === 'Non') rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + I2.shield + '</span><span class="n">Douleur</span><span class="v">Aucune</span>' + CHEV + '</button>');
+      return;
+    }
     if (Q[k]) { e = face(d[k], LVL5[d[k] - 1]); n = Q[k].n; v = Q[k].l[d[k] - 1]; }
     else if (k === 'rpe') { e = RCHIP(d.rpe); n = 'Difficulté'; v = d.rpe + '/10'; }
     else if (k === 'duree') { e = I2.timer; n = 'Durée'; v = fmtMin(d.duree); }
@@ -2450,6 +2584,17 @@ function stepRecap(el){
     rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + e + '</span><span class="n">' + n + '</span><span class="v">' + esc(v) + '</span>' + CHEV + '</button>');
   });
   const box = document.createElement('div'); box.className = 'recap card'; box.innerHTML = rows.join('');
+  // RPE peu crédible pour la durée : on lui demande de vérifier (sans bloquer l'envoi)
+  const rpeDoute = F.mode === 'soir' && d.seance === 'Entraînement' && d.rpe != null && d.duree != null && !F.rpeVu &&
+    ((d.rpe <= 2 && d.duree >= 60) || (d.rpe >= 10 && d.duree >= 90));
+  if (rpeDoute) {
+    const chk = document.createElement('div'); chk.className = 'rpechk';
+    chk.innerHTML = '<b>Vérifie ta difficulté</b>' + d.rpe + '/10 pour ' + fmtMin(d.duree) + ', c\'est « ' + RPE_T[d.rpe].toLowerCase() + ' » : ' + RPE_EX[d.rpe].toLowerCase() + '. Repères : footing = 2 à 3, 300 m à fond = 9 à 10.' +
+      '<div class="row"><button class="press" id="rpeFix">Corriger</button><button class="press" id="rpeOk">Oui, c\'est ça</button></div>';
+    el.appendChild(chk);
+    chk.querySelector('#rpeOk').onclick = () => { F.rpeVu = true; buzz(); chk.remove(); };
+    chk.querySelector('#rpeFix').onclick = () => { buzz(); F.rpeVu = true; F.back = F.i; showStepF(st.indexOf('rpe'), -1); F.back = steps().indexOf('recap'); updNext(); $('fback').classList.remove('ghost'); };
+  }
   el.appendChild(box);
   const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 500; ta.placeholder = 'Un mot pour le coach (facultatif)'; ta.value = d.comment || '';
   ta.oninput = () => d.comment = ta.value;
@@ -2461,7 +2606,7 @@ function stepRecap(el){
 function send(){
   const btn = $('fnext'); btn.disabled = true; btn.textContent = 'Envoi…';
   const mode = F.mode, data = Object.assign({}, F.d);
-  data.saisie = F.habitude ? 'Comme d\'habitude' : F.voix ? 'Voix' : 'Questions';
+  data.saisie = F.habitude ? 'Comme d\'habitude' : F.voix ? 'Voix' : F.grille ? 'Grille' : 'Questions';
   delete data.pain; delete data.courb; delete data.ozone;
   if (mode === 'matin' && !(data.courbatures < 5)) data.zonesCourb = [];
   const n0 = new Date(); data.jour = n0.getFullYear() + '-' + String(n0.getMonth() + 1).padStart(2, '0') + '-' + String(n0.getDate()).padStart(2, '0');
@@ -2498,10 +2643,11 @@ function send(){
     setView('home');
     setTimeout(() => { $('done').classList.add('hide'); render(); if (!offline) loadHist(); }, veilleMode ? 3000 : 2200);
   };
+  F.envoye = true;
   call('submit', { token: S.token, data }, res => ok(false, res), err => {
     if (/connexion/i.test(err.message)) {                       // hors ligne : on garde et on renverra
       const q = JSON.parse(store('sqa_queue') || '[]'); q.push(data); store('sqa_queue', JSON.stringify(q)); ok(true);
-    } else { updNext(); alert('Pas envoyé : ' + err.message); }
+    } else { F.envoye = false; updNext(); alert('Pas envoyé : ' + err.message); }
   });
 }
 
