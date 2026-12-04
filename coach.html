@@ -789,14 +789,14 @@ function decisionUI(sd, r, ath){
   const draw = () => {
     const prefill = { 'Ajusté': r.seance, 'Allégé': r.proposition || r.seance, 'Remplacé': '' };
     box.innerHTML = '<div class="lb">Ta décision' + (dec0 ? ' · déjà enregistrée : ' + esc(dec0.decision.toLowerCase()) : '') + '</div>' +
-      (calme && !st.open ? '<div class="ok3">✓ Pas d\'alerte : séance maintenue.</div><div class="mini"><button class="press dopen">Changer la séance quand même</button></div>' :
+      (calme && !st.open ? '<div class="ok3">✓ Pas d\'alerte : séance maintenue.</div><div class="mini"><button class="press dsendp">📨 Envoyer la séance prévue</button><button class="press dopen">Changer la séance quand même</button></div>' :
       '<div class="segd">' + DECS.map(x => '<button class="press' + (st.decision === x ? ' on' : '') + '" data-d="' + x + '">' + x + '</button>').join('') + '</div>' +
       (st.decision === 'Remplacé' && D.remplacements && D.remplacements.length ? '<div class="mini">' + D.remplacements.map((x, i) => '<button class="press rpl" data-i="' + i + '">' + esc(x.filiere) + (x.zone !== 'Toutes' ? ' · ' + esc(x.zone) : '') + (x.valide ? '' : '<span class="av2">à valider</span>') + '<br><small>' + esc(x.texte) + '</small></button>').join('') + '</div>' : '') +
       (st.decision && st.decision !== 'Maintenu' ? '<textarea rows="4" class="prop" placeholder="Séance que tu donnes à la place">' + esc(st.donnee || prefill[st.decision] || '') + '</textarea>' : '') +
       (st.decision === 'Remplacé' && D.filieres && D.filieres.length ? '<div class="why2">Filières prévues : touche pour dire ce que le remplacement garde (sert au calcul de la dette).</div><div class="gch">' +
         D.filieres.map(f => { const g = st.garde[f] || 'Perdue'; return '<button class="press ' + GCL[g] + '" data-f="' + esc(f) + '">' + esc(f) + ' : ' + g.toLowerCase() + '</button>'; }).join('') + '</div>' : '') +
       (st.resultat ? '<div class="why2">Test : ' + esc(st.test) + ', ' + st.resultat.toLowerCase() + '</div>' : '') +
-      (st.decision ? '<div class="row2"><button class="cancel press dsave">Enregistrer</button>' + (st.decision !== 'Maintenu' ? '<button class="send press dprep">Enregistrer et envoyer à ' + esc(first(ath.name)) + '</button>' : '') + '</div>' : '') +
+      (st.decision ? '<div class="row2"><button class="cancel press dsave">Enregistrer</button><button class="send press dprep">' + (st.decision === 'Maintenu' ? 'Enregistrer et envoyer la séance prévue' : 'Enregistrer et envoyer à ' + esc(first(ath.name))) + '</button></div>' : '') +
       (dec0 && dec0.envoye ? '<div class="ok3">✓ Séance envoyée à ' + esc(dec0.envoye) + '</div>' : ''));
     const ta = box.querySelector('.prop'); if (ta) ta.oninput = () => st.donnee = ta.value;
     const op = box.querySelector('.dopen'); if (op) op.onclick = () => { st.open = true; draw(); };
@@ -816,7 +816,8 @@ function decisionUI(sd, r, ath){
       }, e => { box.querySelectorAll('button').forEach(x => x.disabled = false); toast(e); });
     };
     const sv = box.querySelector('.dsave'); if (sv) sv.onclick = () => save();
-    const pr = box.querySelector('.dprep'); if (pr) pr.onclick = () => save(() => confirmer(box, ath, st.donnee, () => draw()));
+    const pr = box.querySelector('.dprep'); if (pr) pr.onclick = () => save(() => confirmer(box, ath, st.decision === 'Maintenu' ? r.seance : st.donnee, () => draw()));
+    const sp = box.querySelector('.dsendp'); if (sp) sp.onclick = () => confirmer(box, ath, r.seance, () => draw());   // séance prévue telle quelle, sans décision à enregistrer
   };
   zone.querySelectorAll('.tneg').forEach(b => b.onclick = () => { const t = D.tests[b.dataset.i]; st.test = 'Test ' + t.zone; st.resultat = 'Négatif'; st.decision = 'Maintenu'; st.open = true; draw(); box.scrollIntoView({ behavior:'smooth', block:'center' }); });
   zone.querySelectorAll('.tpos').forEach(b => b.onclick = () => { const t = D.tests[b.dataset.i]; st.test = 'Test ' + t.zone; st.resultat = 'Positif'; st.decision = 'Remplacé'; st.donnee = ''; st.open = true; draw(); box.scrollIntoView({ behavior:'smooth', block:'center' }); });
