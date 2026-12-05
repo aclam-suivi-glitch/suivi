@@ -266,7 +266,7 @@
   .reps .rc{font-size:13px;font-style:italic;color:var(--navy);background:#f3f6fd;border-radius:10px;padding:6px 10px;margin-top:6px}
 
   .cyc{margin-top:10px;border-radius:14px;padding:10px 12px;background:#fbf3f8;border:1.5px solid #ecd3e3;font-size:14px;color:#5b2a4a}
-  .cyc b{display:block;margin-bottom:2px}.cyc .sm{color:var(--soft);font-size:13px}
+  .cyc b{display:block;margin-bottom:2px}.cyc .sig{font-weight:600}.cyc div{margin-top:2px}.cyc .sm{color:var(--soft);font-size:13px}
   .cyc.o{background:#fff4e5;border-color:#f0c58a;color:#7a4a00}.cyc.r{background:#fde8e3;border-color:#f3b4a6;color:var(--red)}
 </style>
 </head>
@@ -372,7 +372,7 @@ function render(){
     const sub = a.veille ? '<span class="vl">🩹 En veille · J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') + '</span>' : a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
               : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
     const tags = (a.decision ? '<span class="tag d">' + esc(a.decision.decision) + (a.decision.envoye ? ' · envoyée' : '') + '</span>' : a.lvl >= 1 && !a.veille ? '<span class="tag q">à décider</span>' : '') +
-      (a.cycle && a.cycle.niveau ? '<span class="tag ' + (a.cycle.niveau >= 2 ? 'q' : 't') + '" title="Suivi du cycle">🌸</span>' : '') +
+      (a.cycle && (a.cycle.niveau || (a.cycle.detail && a.cycle.detail.court) || a.cycle.info) ? '<span class="tag ' + (a.cycle.niveau >= 2 ? 'q' : a.cycle.niveau ? 't' : 'r') + '" title="Suivi du cycle">🌸' + (a.cycle.detail && a.cycle.detail.court ? ' ' + esc(a.cycle.detail.court) : '') + '</span>' : '') +
       (a.reprise ? '<span class="tag r">reprise ' + a.reprise.etape + '/' + a.reprise.total + '</span>' : '') + (a.dette && a.dette.length ? '<span class="tag t">dette ' + esc(a.dette.map(x => x.replace(' lactique', ' lact.').toLowerCase()).join(', ')) + '</span>' : '');
     const os = a.ostrc ? '<span class="os' + (a.ostrc.important ? ' bad' : '') + '">🩺 ' + a.ostrc.score + '</span>' : (C.data.ostrcSemaine ? '<span class="os wait">🩺 –</span>' : '');
     return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓', '-2': '+' }[a.lvl] || '–') + '</i></div>' +
@@ -1002,9 +1002,13 @@ function reponsesHtml(ath){
 /* ---------- Suivi du cycle : signaux seulement (jamais les dates) ---------- */
 function cycleHtml(ath){
   const c = ath.cycle; if (!c) return '';
-  const st = { attente: 'proposé, en attente de sa réponse', 'refusé': 'elle a refusé', 'arrêté': 'elle l\'a arrêté (ses données sont effacées)', actif: 'actif' }[c.statut] || c.statut;
-  return '<div class="cyc' + (c.niveau >= 2 ? ' r' : c.niveau ? ' o' : '') + '"><b>🌸 Suivi du cycle : ' + esc(st) + '</b>' +
-    (c.signaux && c.signaux.length ? c.signaux.map(s => '<div>' + esc(s) + '</div>').join('') : c.statut === 'actif' ? '<div class="sm">Rien à signaler.</div>' : '') + '</div>';
+  const st = { attente: 'proposé, en attente de sa réponse', 'refusé': 'elle a refusé', 'arrêté': 'elle l\'a arrêté (ses données sont effacées)', actif: c.partage === 'détail' ? 'elle partage le détail' : 'elle partage seulement les signaux' }[c.statut] || c.statut;
+  const d = c.detail || {}, L = [d.regles, d.symptomes, d.phase, d.prochaines, d.compet ? '🏁 ' + d.compet : '', d.spm].filter(Boolean);
+  return '<div class="cyc' + (c.niveau >= 2 ? ' r' : c.niveau ? ' o' : '') + '"><b>🌸 Cycle : ' + esc(st) + '</b>' +
+    (c.signaux || []).map(s => '<div class="sig">⚠️ ' + esc(s) + '</div>').join('') +
+    L.map(x => '<div>' + esc(x) + '</div>').join('') +
+    (!L.length && !(c.signaux || []).length && c.statut === 'actif' ? '<div class="sm">Rien à signaler.</div>' : '') +
+    (d.phase ? '<div class="sm">Phase estimée d\'après son calendrier, à titre indicatif. Adapte d\'abord à ce qu\'elle ressent.</div>' : '') + '</div>';
 }
 
 if (C.token) openApp(); else showLogin();
