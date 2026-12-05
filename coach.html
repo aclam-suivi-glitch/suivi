@@ -254,6 +254,20 @@
   .grp .li:last-child{border-bottom:0}
   .grp .li small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
   @media print{.fiche .grp{break-inside:avoid}}
+
+  /* ---------- Résumé des réponses ---------- */
+  .reps{margin-top:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:6px 12px 10px}
+  .reps .rh{font-weight:800;color:var(--navy);font-size:14px;margin-top:8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .reps .rh small{font-weight:500;color:var(--soft);font-size:12px}
+  .reps .rl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}
+  .reps .rl span{color:var(--soft)}.reps .rl b{text-align:right;color:var(--ink,#14213d);font-weight:600}
+  .reps .rl.bad b{color:var(--red)}
+  .reps .rz{font-size:12px;color:var(--soft);margin:-2px 0 2px;text-align:right}
+  .reps .rc{font-size:13px;font-style:italic;color:var(--navy);background:#f3f6fd;border-radius:10px;padding:6px 10px;margin-top:6px}
+
+  .cyc{margin-top:10px;border-radius:14px;padding:10px 12px;background:#fbf3f8;border:1.5px solid #ecd3e3;font-size:14px;color:#5b2a4a}
+  .cyc b{display:block;margin-bottom:2px}.cyc .sm{color:var(--soft);font-size:13px}
+  .cyc.o{background:#fff4e5;border-color:#f0c58a;color:#7a4a00}.cyc.r{background:#fde8e3;border-color:#f3b4a6;color:var(--red)}
 </style>
 </head>
 <body>
@@ -358,6 +372,7 @@ function render(){
     const sub = a.veille ? '<span class="vl">🩹 En veille · J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') + '</span>' : a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
               : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
     const tags = (a.decision ? '<span class="tag d">' + esc(a.decision.decision) + (a.decision.envoye ? ' · envoyée' : '') + '</span>' : a.lvl >= 1 && !a.veille ? '<span class="tag q">à décider</span>' : '') +
+      (a.cycle && a.cycle.niveau ? '<span class="tag ' + (a.cycle.niveau >= 2 ? 'q' : 't') + '" title="Suivi du cycle">🌸</span>' : '') +
       (a.reprise ? '<span class="tag r">reprise ' + a.reprise.etape + '/' + a.reprise.total + '</span>' : '') + (a.dette && a.dette.length ? '<span class="tag t">dette ' + esc(a.dette.map(x => x.replace(' lactique', ' lact.').toLowerCase()).join(', ')) + '</span>' : '');
     const os = a.ostrc ? '<span class="os' + (a.ostrc.important ? ' bad' : '') + '">🩺 ' + a.ostrc.score + '</span>' : (C.data.ostrcSemaine ? '<span class="os wait">🩺 –</span>' : '');
     return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓', '-2': '+' }[a.lvl] || '–') + '</i></div>' +
@@ -410,6 +425,7 @@ function compose(to, label, push, preset, ath){
         (ath.veille.news ? '<br>Nouvelles du ' + esc(ath.veille.news.label) + ' : ' + esc(ath.veille.news.douleur) + '/10, ' + esc(String(ath.veille.news.evol).toLowerCase()) : '<br>Pas encore de nouvelles.') +
         '<button class="finv press">Mettre fin à la veille (il reprend)</button>' + (ath.veille.jours >= 7 ? '<button class="finv2 press parb">✉️ Brouillon de message aux parents</button>' : '') + '</div>'
         : ath.alerts.length ? '<ul class="alist">' + ath.alerts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      reponsesHtml(ath) + cycleHtml(ath) +
       (ath.ostrc ? '<ul class="alist"><li><b>🩺 Bilan santé : ' + ath.ostrc.score + '/100' + (ath.ostrc.important ? ' · problème important' : '') + '</b><br>' +
         esc(ath.ostrc.rep.join(' · ')) + (ath.ostrc.type ? '<br>' + esc(ath.ostrc.type + (ath.ostrc.detail ? ' : ' + ath.ostrc.detail : '')) : '') + '</li></ul>' : '') +
       ((ath.matin || ath.soir) ? '<div class="remo">' + ['matin', 'soir'].filter(q => ath[q]).map(q => '<div class="lb">Ta réaction à son check-in ' + (q === 'soir' ? 'du soir' : 'du matin') + '</div><div class="em" data-q="' + q + '">' +
@@ -942,6 +958,53 @@ function pushCoachInit(){
       b.onclick = async () => { try { if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') await Notification.requestPermission(); await OS.User.PushSubscription.optIn(); } catch (e) {} maj(); toast(OS.User.PushSubscription.optedIn ? '🔔 Point du jour activé sur ce téléphone' : 'Notifications pas autorisées'); };
     } catch (e) { console.log('OneSignal coach', e); }
   });
+}
+
+
+/* ---------- Résumé de ses réponses (fiche de l'athlète) ---------- */
+const QL = {
+  sommeil: ['Sommeil', ['Très mal', 'Mal', 'Moyen', 'Bien', 'Super bien']], energie: ['Énergie', ['Épuisé', 'Fatigué', 'Normal', 'En forme', 'Au top']],
+  courbatures: ['Courbatures', ['Très fortes', 'Fortes', 'Moyennes', 'Légères', 'Aucune']], stress: ['Stress', ['Très stressé', 'Stressé', 'Normal', 'Détendu', 'Zen']],
+  humeur: ['Motivation', ['Très basse', 'Basse', 'Normale', 'Bonne', 'À fond']], sensations: ['Sensations', ['Très mauvaises', 'Mauvaises', 'Moyennes', 'Bonnes', 'Excellentes']] };
+const RPE_L = ['Repos', 'Très très facile', 'Très facile', 'Facile', 'Modéré', 'Un peu dur', 'Dur', 'Dur +', 'Très dur', 'Très très dur', 'Maximal'];
+const hTxt = x => { if (x == null) return ''; const hh = Math.floor(x), mm = Math.round((x - hh) * 60); return hh + ' h' + (mm ? ' ' + String(mm).padStart(2, '0') : ''); };
+const mTxt = m => m == null ? '' : m >= 60 ? hTxt(m / 60) : m + ' min';
+function repLigne(nom, val, mauvais){ return '<div class="rl' + (mauvais ? ' bad' : '') + '"><span>' + nom + '</span><b>' + val + '</b></div>'; }
+function reponsesHtml(ath){
+  const R = ath.rep; if (!R || (!R.matin && !R.soir && !R.soirHier)) return '';
+  const echelle = (k, v) => v == null ? '' : repLigne(QL[k][0], v + '/5 · ' + esc(QL[k][1][v - 1] || ''), v <= 2);
+  let h = '<div class="reps">';
+  const m = R.matin;
+  if (m) {
+    h += '<div class="rh">☀️ Matin <small>' + esc(m.h) + (m.saisie ? ' · ' + esc(m.saisie.toLowerCase()) : '') + (m.total != null ? ' · forme ' + m.total + '/25' : '') + '</small></div>' +
+      echelle('sommeil', m.sommeil) +
+      (m.heures != null ? repLigne('Nuit', (m.coucher && m.lever ? esc(m.coucher.replace(':', ' h ')) + ' → ' + esc(m.lever.replace(':', ' h ')) + ' · ' : '') + hTxt(m.heures), m.heures < 7) : '') +
+      echelle('energie', m.energie) +
+      echelle('courbatures', m.courbatures) + (m.zonesCourb ? '<div class="rz">' + esc(m.zonesCourb) + '</div>' : '') +
+      echelle('stress', m.stress) + echelle('humeur', m.humeur) +
+      repLigne('Douleur', m.douleur === 'Oui' ? esc(m.zones || 'oui') : 'Aucune', m.douleur === 'Oui') +
+      (m.com ? '<div class="rc">« ' + esc(m.com) + ' »</div>' : '');
+  } else h += '<div class="rh">☀️ Matin <small>pas encore rempli</small></div>';
+  const soir = (s, titre) => '<div class="rh">' + titre + ' <small>' + esc(s.h) + (s.saisie ? ' · ' + esc(s.saisie.toLowerCase()) : '') + '</small></div>' +
+    repLigne('Séance', esc(s.seance), false) +
+    (s.seance !== 'Repos' && s.rpe != null ? repLigne('Difficulté', s.rpe + '/10 · ' + esc(RPE_L[s.rpe] || ''), false) : '') +
+    (s.seance !== 'Repos' && s.duree != null ? repLigne('Durée', mTxt(s.duree) + (s.charge != null ? ' · charge ' + s.charge : ''), false) : '') +
+    (s.sensations != null ? echelle('sensations', s.sensations) : '') +
+    repLigne('Douleur', s.douleur === 'Oui' ? esc(s.zones || 'oui') : 'Aucune', s.douleur === 'Oui') +
+    (s.com ? '<div class="rc">« ' + esc(s.com) + ' »</div>' : '');
+  if (R.soir) h += soir(R.soir, '🌙 Soir');
+  else if (R.soirHier) h += soir(R.soirHier, '🌙 Hier soir');
+  else h += '<div class="rh">🌙 Soir <small>pas encore rempli</small></div>';
+  return h + '</div>';
+}
+
+
+/* ---------- Suivi du cycle : signaux seulement (jamais les dates) ---------- */
+function cycleHtml(ath){
+  const c = ath.cycle; if (!c) return '';
+  const st = { attente: 'proposé, en attente de sa réponse', 'refusé': 'elle a refusé', 'arrêté': 'elle l\'a arrêté (ses données sont effacées)', actif: 'actif' }[c.statut] || c.statut;
+  return '<div class="cyc' + (c.niveau >= 2 ? ' r' : c.niveau ? ' o' : '') + '"><b>🌸 Suivi du cycle : ' + esc(st) + '</b>' +
+    (c.signaux && c.signaux.length ? c.signaux.map(s => '<div>' + esc(s) + '</div>').join('') : c.statut === 'actif' ? '<div class="sm">Rien à signaler.</div>' : '') + '</div>';
 }
 
 if (C.token) openApp(); else showLogin();
