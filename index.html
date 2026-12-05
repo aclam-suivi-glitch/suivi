@@ -828,6 +828,27 @@
   .masc{right:54px!important;top:-64px!important;width:80px!important;height:80px!important}
   .top h1.big{margin:0;font-size:28px;line-height:1.1}
   .top .date{display:block;margin-top:3px}
+
+  /* ---------- Suivi du cycle ---------- */
+  #view-cycle{padding-bottom:110px}
+  .cyc0{padding:18px}.cyc0 h2{margin:0 0 6px;font-size:22px;color:var(--ink)}.cyc0 p{margin:6px 0;color:var(--soft);font-size:15px;line-height:1.4}
+  .cyg{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:12px}
+  .cyg button{height:40px;border-radius:10px;background:var(--track);font-weight:800;font-size:14px;color:var(--ink);border:2px solid transparent}
+  .cyg button.on{background:hsl(var(--h),70%,45%);color:#fff;transform:scale(1.08)}
+  .cylab{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:4px}
+  .cydate{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--soft)}
+  .cydate input{flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--line,#dde3f0);font:inherit;color:var(--ink);background:var(--sheet)}
+  .cyrow{display:flex;gap:8px;margin-top:14px}
+  .cyrow button{flex:1;padding:13px;border-radius:14px;font-weight:700;font-size:15px;background:var(--track);color:var(--ink)}
+  .cyrow .cyok{background:var(--btn);color:#fff}.cyrow button:disabled{opacity:.45}
+  .cyh{margin-top:12px;padding:14px 18px}.cyh b{color:var(--ink)}
+  .cyl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line,#eef1f7);color:var(--ink)}
+  .cyl:last-child{border-bottom:0}.cyl span:last-child{color:var(--soft)}
+  .cysm{font-size:13px!important;color:var(--soft)}
+  .cyinfo{margin-top:12px;padding:14px 18px;font-size:14px;color:var(--soft)}.cyinfo b{color:var(--ink)}.cyinfo p{margin:6px 0;line-height:1.4}
+  .cystop{display:block;margin:16px auto 0;background:none;color:#c0392b;font-size:14px;text-decoration:underline}
+  .cyc1 .bi{background:#fbe7f1!important;font-size:20px}
+  .cytoast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 </head>
@@ -866,6 +887,7 @@
     <div class="top"><div><h1 class="big" id="hello"></h1><span class="date" id="today"></span></div><span class="avatar" id="avatar"></span></div>
     <div id="view-home"></div>
     <div id="view-hist" class="hide"></div>
+    <div id="view-cycle" class="hide"></div>
   </div>
 </div>
 
@@ -873,6 +895,7 @@
 <nav class="tabbar hide" id="tabbar">
   <button data-v="home" class="on"><span class="pill2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Aujourd'hui</button>
   <button data-v="hist"><span class="pill2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>Historique</button>
+  <button data-v="cycle" class="hide" id="tabcycle"><span class="pill2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16" fill="currentColor" opacity=".35"/></svg></span>Cycle</button>
 </nav>
 
 <!-- ======================= CHECK-IN ======================= -->
@@ -1451,9 +1474,10 @@ function setView(v){
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('view-home').classList.toggle('hide', v !== 'home');
   $('view-hist').classList.toggle('hide', v !== 'hist');
+  $('view-cycle').classList.toggle('hide', v !== 'cycle');
   document.body.classList.toggle('v-hist', v === 'hist');
   const cur = $('view-' + v); cur.classList.remove('enter'); void cur.offsetWidth; cur.classList.add('enter');
-  $('navbar').textContent = v === 'home' ? 'Aujourd\'hui' : 'Historique';
+  $('navbar').textContent = v === 'home' ? 'Aujourd\'hui' : v === 'cycle' ? 'Cycle' : 'Historique';
   window.scrollTo(0, 0);
   render();
 }
@@ -1467,7 +1491,7 @@ function loadHist(){
     // une déclaration ou une reprise encore en file d'attente hors ligne garde la main sur l'état local
     if (res && 'veille' in res && !/"mode":"(blessure|reprise)"/.test(store('sqa_queue') || '')) { S.veille = res.veille; saveVeille(); }
     const days = res.days || res;
-    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
+    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
     store('sqa_cache', JSON.stringify({ day: new Date().toDateString(), days: days, coach: S.coach }));
     render();
@@ -1485,7 +1509,7 @@ function streak(){
   return n;
 }
 
-function render(){ if (S.view === 'home') renderHome(); else renderHist(); }
+function render(){ if (S.view === 'home') renderHome(); else if (S.view === 'cycle') renderCycle(); else renderHist(); }
 
 function renderHome(){
   const v = $('view-home'), H = S.hist;
@@ -1521,6 +1545,8 @@ function renderHome(){
   const minSem = sem.reduce((a, d) => a + (d.soir && d.soir.seance !== 'Repos' ? Number(d.soir.duree) || 0 : 0), 0);
   const kpi = (n, v, u) => '<div class="kpi"><span>' + n + '</span><b class="ft tab">' + v + (u ? '<small>' + u + '</small>' : '') + '</b></div>';
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
+  if (S.cycle && S.cycle.accord === 'oui' && S.cycle.enCours && S.cycle.geneAuj == null) h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Gêne aujourd\'hui ?</b><span>Jour ' + S.cycle.jour + ' de tes règles. Une note de 0 à 10.</span></span><span class="ga">' + IC.arrow + '</span></button>';
+  if (S.cycle && S.cycle.accord === 'attente') h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Suivi de ton cycle</b><span>Ton coach te le propose. Lis et choisis.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (bilanAFaire()) h += '<button class="card bilanc press" data-go="ostrc"><span class="bi">' + IC[MODES.ostrc.ic] + '</span><span class="bt"><b>Bilan santé de la semaine</b><span>4 questions, 30 secondes. À faire avant dimanche soir.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.reprise) h += '<div class="card coach repc"><div class="av">' + S.reprise.etape + '</div><div><b>Ta reprise, étape ' + S.reprise.etape + ' sur ' + S.reprise.total + ' : ' + esc(S.reprise.nom) + '</b><p>' + esc(S.reprise.contenu || '') + '</p><p class="rpn">Le coach valide le passage à l\'étape suivante.</p></div></div>';
   h += pushCard();
@@ -1538,6 +1564,7 @@ function renderHome(){
   h += '<button class="vlink press" data-go="blessure">' + I2.band + 'Blessé ? Mets l\'appli en veille</button>';
   v.innerHTML = h;
   v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => openFlow(b.dataset.go));
+  v.querySelectorAll('[data-cyc]').forEach(b => b.onclick = () => { buzz(); setView('cycle'); });
   v.querySelectorAll('[data-voix]').forEach(b => b.onclick = () => openVoix(b.dataset.voix));
   v.querySelectorAll('[data-hab]').forEach(b => b.onclick = commeDHabitude);
   poserMascotte(v);
@@ -1749,6 +1776,50 @@ function trendCard(){
   svg += '</svg>';
   return '<h2 class="sec">Bien-être <small>28 jours</small></h2><div class="card chart trend">' + svg +
     '<div class="legend"><span><i style="background:#16286e"></i>Ton score du matin (sur 25)</span></div></div>';
+}
+
+
+/* =================== SUIVI DU CYCLE (seulement si le coach le propose, et avec son accord) =================== */
+const kLoc = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const kFr = k => { const p = k.split('-'); return p[2] + '/' + p[1]; };
+let CYG = null;   // gêne choisie avant d'enregistrer
+function renderCycle(){
+  const el = $('view-cycle'), c = S.cycle;
+  if (!c) { el.innerHTML = ''; return; }
+  const qui = '<div class="card cyinfo"><b>Qui voit quoi ?</b><p>Toi : tout ce que tu notes. Ton coach : seulement deux signaux, jamais tes dates. Une gêne forte le jour même (6/10 ou plus), pour adapter ta séance. Et l\'absence de règles notées depuis ' + c.seuils.sans + ' jours, parce que ça peut être un signal de santé à vérifier.</p><p>Rien n\'apparaît dans tes plans ni ailleurs. Tu peux arrêter quand tu veux : tout ce que tu as noté est alors effacé.</p></div>';
+  if (c.accord !== 'oui') {
+    el.innerHTML = '<div class="card cyc0"><h2>Suivi de ton cycle</h2><p>Ton coach te propose de noter tes règles : le premier jour, puis la gêne pour t\'entraîner (de 0 à 10) chaque jour de règles, et la fin. 10 secondes par jour, seulement ces jours-là.</p><p>À quoi ça sert : adapter une séance quand c\'est vraiment gênant, et repérer si tes règles s\'arrêtent, ce qui peut être un signal de fatigue ou de manque d\'énergie à prendre au sérieux.</p>' +
+      (c.accord === 'refusé' ? '<p class="cysm">Tu as refusé. Tu peux changer d\'avis.</p>' : c.accord === 'arrêté' ? '<p class="cysm">Tu l\'as arrêté et tes données ont été effacées.</p>' : '') +
+      '<div class="cyrow"><button class="press cyno">Non merci</button><button class="press cyok">J\'accepte</button></div></div>' + qui;
+    el.querySelector('.cyok').onclick = () => cyCall('cycleAccord', { oui: true }, 'Suivi activé');
+    el.querySelector('.cyno').onclick = () => cyCall('cycleAccord', { oui: false }, 'D\'accord, rien ne sera noté');
+    return;
+  }
+  const chips = sel => '<div class="cyg">' + [0,1,2,3,4,5,6,7,8,9,10].map(v => '<button class="press' + (sel === v ? ' on' : '') + '" data-g="' + v + '" style="--h:' + (120 - v * 12) + '">' + v + '</button>').join('') + '</div><div class="cylab"><span>Aucune gêne</span><span>Impossible de s\'entraîner</span></div>';
+  let top;
+  if (c.enCours) top = '<div class="card cyc0"><h2>Jour ' + c.jour + ' de tes règles</h2><p>Ta gêne pour t\'entraîner aujourd\'hui ?</p>' + chips(c.geneAuj != null ? c.geneAuj : CYG) +
+    '<div class="cyrow"><button class="press cyfin">Elles sont finies</button><button class="press cyok" ' + (c.geneAuj == null && CYG == null ? 'disabled' : '') + '>' + (c.geneAuj != null ? 'Modifier' : 'Enregistrer') + '</button></div></div>';
+  else top = '<div class="card cyc0"><h2>Tes règles commencent ?</h2><p>Note-le le premier jour, avec ta gêne pour t\'entraîner.</p>' + chips(CYG) +
+    '<label class="cydate">Elles ont commencé le <input type="date" id="cyd" value="' + kLoc(new Date()) + '" max="' + kLoc(new Date()) + '" min="' + kLoc(new Date(Date.now() - 10 * 864e5)) + '"></label>' +
+    '<div class="cyrow"><button class="press cyok" ' + (CYG == null ? 'disabled' : '') + '>Elles ont commencé</button></div></div>';
+  const lens = c.hist.map(x => x.longueur).filter(Boolean), moy = lens.length ? Math.round(lens.reduce((a, b) => a + b, 0) / lens.length) : null;
+  const hist = c.hist.length ? '<div class="card cyh"><b>Tes derniers cycles</b>' + (moy ? '<p class="cysm">Durée moyenne d\'un cycle : ' + moy + ' jours</p>' : '') +
+    c.hist.map(x => '<div class="cyl"><span>Début ' + kFr(x.debut) + '</span><span>' + x.duree + ' j de règles' + (x.geneMax != null ? ' · gêne max ' + x.geneMax + '/10' : '') + '</span></div>').join('') + '</div>' : '';
+  el.innerHTML = top + hist + qui + '<button class="press cystop">Arrêter le suivi et effacer mes données</button>';
+  el.querySelectorAll('.cyg button').forEach(b => b.onclick = () => { CYG = Number(b.dataset.g); buzz(6); el.querySelectorAll('.cyg button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('.cyok').disabled = false; });
+  el.querySelector('.cyok').onclick = () => {
+    const g = CYG != null ? CYG : c.geneAuj; if (g == null) return;
+    if (c.enCours) cyCall('cycleNote', { evt: 'jour', gene: g }, 'Noté');
+    else cyCall('cycleNote', { evt: 'debut', gene: g, date: $('cyd') ? $('cyd').value : '' }, 'Noté');
+  };
+  const fin = el.querySelector('.cyfin'); if (fin) fin.onclick = () => cyCall('cycleNote', { evt: 'fin' }, 'Noté : règles finies');
+  el.querySelector('.cystop').onclick = () => { if (confirm('Arrêter le suivi de ton cycle ? Tout ce que tu as noté sera effacé.')) cyCall('cycleStop', {}, 'Suivi arrêté, données effacées'); };
+}
+function cyToast(t){ document.querySelectorAll('.cytoast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'cytoast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function cyCall(action, extra, msg){
+  document.querySelectorAll('#view-cycle button').forEach(b => b.disabled = true);
+  call(action, Object.assign({ token: S.token }, extra), res => { S.cycle = res; CYG = null; buzz(); cyToast(msg); renderCycle(); if (S.view !== 'cycle') render(); },
+    err => { document.querySelectorAll('#view-cycle button').forEach(b => b.disabled = false); alert(err.message); });
 }
 
 function renderHist(){
