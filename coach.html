@@ -1002,7 +1002,7 @@ function reponsesHtml(ath){
 /* ---------- Suivi du cycle : signaux seulement (jamais les dates) ---------- */
 function cycleHtml(ath){
   const c = ath.cycle; if (!c) return '';
-  const st = { attente: 'proposé, en attente de sa réponse', 'refusé': 'elle a refusé', 'arrêté': 'elle l\'a arrêté (ses données sont effacées)', actif: c.partage === 'détail' ? 'elle partage le détail' : 'elle partage seulement les signaux' }[c.statut] || c.statut;
+  const st = { attente: 'proposé, en attente de sa réponse', 'refusé': 'elle a refusé', 'arrêté': 'elle l\'a arrêté (ses données sont effacées)', actif: c.partage === 'plan' ? 'elle partage le détail, avec repères dans son plan' : c.partage === 'détail' ? 'elle partage le détail' : 'elle partage seulement les signaux' }[c.statut] || c.statut;
   const d = c.detail || {}, L = [d.regles, d.symptomes, d.phase, d.prochaines, d.compet ? '🏁 ' + d.compet : '', d.spm].filter(Boolean);
   return '<div class="cyc' + (c.niveau >= 2 ? ' r' : c.niveau ? ' o' : '') + '"><b>🌸 Cycle : ' + esc(st) + '</b>' +
     (c.signaux || []).map(s => '<div class="sig">⚠️ ' + esc(s) + '</div>').join('') +
