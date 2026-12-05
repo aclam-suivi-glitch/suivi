@@ -883,7 +883,8 @@
   .cychoix{display:flex;flex-direction:column;gap:8px;margin-top:14px}
   .cychoix button{text-align:left;padding:13px 14px;border-radius:14px;background:var(--track);color:var(--ink)}
   .cychoix button b{display:block;font-size:15px}.cychoix button span{display:block;font-size:13px;color:var(--soft);margin-top:3px;line-height:1.35}
-  .cychoix .cyok,.cychoix .cyok2{border:2px solid var(--btn)}   /* les deux choix au même niveau : pas de choix poussé */
+  .cychoix .cyok,.cychoix .cyok2,.cychoix .cyok3{border:2px solid var(--btn)}
+  .cyseg.c3{grid-template-columns:1fr 1fr 1fr}.cyseg.c3 button{font-size:13px;padding:11px 4px}   /* les deux choix au même niveau : pas de choix poussé */
   .cychoix .cyno{text-align:center;font-weight:700}
   .cyseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
   .cyseg button{padding:11px 8px;border-radius:12px;background:var(--track);color:var(--ink);font-weight:700;font-size:14px;border:2px solid transparent}
@@ -1948,16 +1949,19 @@ function renderCycle(){
   if (!c) { el.innerHTML = ''; return; }
   const DETAIL = 'tes règles en cours (le jour), ta gêne et tes symptômes du jour, ta phase estimée, la date prévue de tes prochaines règles, et les symptômes qui reviennent avant tes règles. Pour adapter tes séances à ce que tu ressens';
   const SIGNAUX = 'seulement une gêne forte le jour même (6/10 ou plus) et l\'absence de règles notées depuis ' + c.seuils.sans + ' jours (un signal de santé à vérifier)';
-  const qui = '<div class="card cyinfo"><b>Qui voit quoi ?</b><p>Toi : tout ce que tu notes, ton calendrier et tes prévisions.</p><p>Ton coach : ' + (c.partage === 'détail' ? DETAIL + '. Plus les deux signaux d\'alerte.' : SIGNAUX + '.') + ' Jamais l\'historique de tes dates.</p><p>Rien n\'apparaît dans tes plans ni ailleurs. Tu peux arrêter quand tu veux : tout ce que tu as noté est alors effacé.</p><p class="cysm">Cette appli ne prévoit ni l\'ovulation ni la fertilité, et ne sert pas de contraception.</p></div>';
-  const partage = c.accord === 'oui' ? '<div class="card cyh"><b>Ce que voit ton coach</b><div class="cyseg"><button class="press' + (c.partage === 'détail' ? ' on' : '') + '" data-p="détail">Le détail</button><button class="press' + (c.partage !== 'détail' ? ' on' : '') + '" data-p="signaux">Seulement les signaux</button></div><p class="cysm">Tu peux changer quand tu veux.</p></div>' : '';
+  const PLAN = 'le même détail, plus des repères dans ton plan d\'entraînement (jours de règles, gêne, symptômes, règles prévues) pour qu\'il programme en tenant compte de ton cycle. Attention : toute personne qui a accès à ton plan les verra aussi';
+  const qui = '<div class="card cyinfo"><b>Qui voit quoi ?</b><p>Toi : tout ce que tu notes, ton calendrier et tes prévisions.</p><p>Ton coach : ' + (c.partage === 'plan' ? PLAN + '. Plus les deux signaux d\'alerte.' : c.partage === 'détail' ? DETAIL + '. Plus les deux signaux d\'alerte.' : SIGNAUX + '.') + '</p><p>' + (c.partage === 'plan' ? 'Rien ailleurs que dans ton plan.' : 'Rien n\'apparaît dans tes plans ni ailleurs.') + ' Tu peux arrêter quand tu veux : tout ce que tu as noté est alors effacé.</p><p class="cysm">Cette appli ne prévoit ni l\'ovulation ni la fertilité, et ne sert pas de contraception.</p></div>';
+  const partage = c.accord === 'oui' ? '<div class="card cyh"><b>Ce que voit ton coach</b><div class="cyseg c3"><button class="press' + (c.partage === 'plan' ? ' on' : '') + '" data-p="plan">Détail + plan</button><button class="press' + (c.partage === 'détail' ? ' on' : '') + '" data-p="détail">Le détail</button><button class="press' + (c.partage === 'signaux' ? ' on' : '') + '" data-p="signaux">Signaux</button></div><p class="cysm">Tu peux changer quand tu veux.</p></div>' : '';
   if (c.accord !== 'oui') {
     el.innerHTML = '<div class="card cyc0"><h2>Suivi de ton cycle</h2><p>Ton coach te propose de noter tes règles : le premier jour, puis chaque jour de règles ta gêne pour t\'entraîner (de 0 à 10) et tes symptômes, et la fin. Et, si tu en as, tes symptômes avant les règles (fatigue, ventre, humeur…). Quelques secondes, seulement ces jours-là.</p><p>En échange : ton cycle en un coup d\'œil, un calendrier, et la date prévue de tes prochaines règles (utile pour anticiper une compétition).</p><p>Ça sert à adapter tes séances à ce que tu ressens, et à repérer si tes règles s\'arrêtent, ce qui peut être un signal de fatigue ou de manque d\'énergie à prendre au sérieux.</p>' +
       (c.accord === 'refusé' ? '<p class="cysm">Tu as refusé. Tu peux changer d\'avis.</p>' : c.accord === 'arrêté' ? '<p class="cysm">Tu l\'as arrêté et tes données ont été effacées.</p>' : '') +
-      '<div class="cychoix"><button class="press cyok" data-p="détail"><b>J\'accepte et je partage le détail</b><span>Ton coach voit ' + DETAIL + '.</span></button>' +
+      '<div class="cychoix"><button class="press cyok3" data-p="plan"><b>J\'accepte : détail + repères dans mon plan</b><span>Ton coach voit ' + PLAN + '.</span></button>' +
+      '<button class="press cyok" data-p="détail"><b>J\'accepte et je partage le détail</b><span>Ton coach voit ' + DETAIL + '. Rien dans ton plan.</span></button>' +
       '<button class="press cyok2" data-p="signaux"><b>J\'accepte, seulement les signaux</b><span>Ton coach voit ' + SIGNAUX + '.</span></button>' +
       '<button class="press cyno">Non merci</button></div></div>' + '<div class="card cyinfo"><p>Jamais l\'historique de tes dates. Rien dans tes plans ni ailleurs. Tu peux changer ou arrêter quand tu veux : tout ce que tu as noté est alors effacé.</p><p class="cysm">Cette appli ne prévoit ni l\'ovulation ni la fertilité, et ne sert pas de contraception.</p></div>';
     el.querySelector('.cyok').onclick = () => cyCall('cycleAccord', { oui: true, partage: 'détail' }, 'Suivi activé');
     el.querySelector('.cyok2').onclick = () => cyCall('cycleAccord', { oui: true, partage: 'signaux' }, 'Suivi activé');
+    el.querySelector('.cyok3').onclick = () => cyCall('cycleAccord', { oui: true, partage: 'plan' }, 'Suivi activé');
     el.querySelector('.cyno').onclick = () => cyCall('cycleAccord', { oui: false }, 'D\'accord, rien ne sera noté');
     return;
   }
@@ -1984,7 +1988,7 @@ function renderCycle(){
   el.querySelectorAll('.cysy button').forEach(b => b.onclick = () => { const x = b.dataset.s, i = CYS.indexOf(x); if (i >= 0) CYS.splice(i, 1); else CYS.push(x); buzz(6);
     el.querySelectorAll('.cysy button[data-s="' + x + '"]').forEach(y => y.classList.toggle('on', i < 0)); const so = el.querySelector('.cysok'); if (so) so.disabled = !CYS.length; });
   const so = el.querySelector('.cysok'); if (so) so.onclick = () => cyCall('cycleNote', { evt: 'symptomes', symptomes: CYS }, 'Noté');
-  el.querySelectorAll('.cyseg button').forEach(b => b.onclick = () => { if (b.classList.contains('on')) return; cyCall('cyclePartage', { partage: b.dataset.p }, b.dataset.p === 'détail' ? 'Ton coach voit le détail' : 'Ton coach ne voit plus que les signaux'); });
+  el.querySelectorAll('.cyseg button').forEach(b => b.onclick = () => { if (b.classList.contains('on')) return; cyCall('cyclePartage', { partage: b.dataset.p }, { plan: 'Détail + repères dans ton plan', 'détail': 'Ton coach voit le détail (plus rien dans ton plan)', signaux: 'Ton coach ne voit plus que les signaux' }[b.dataset.p]); });
   el.querySelectorAll('.cyg button').forEach(b => b.onclick = () => { CYG = Number(b.dataset.g); buzz(6); el.querySelectorAll('.cyg button').forEach(x => x.classList.toggle('on', x === b)); el.querySelector('.cyok').disabled = false; });
   el.querySelector('.cyok').onclick = () => {
     const g = CYG != null ? CYG : c.geneAuj; if (g == null) return;
