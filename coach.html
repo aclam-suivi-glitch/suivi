@@ -222,7 +222,8 @@
   .ban{background:#fff4e5;color:#7a4a00;border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35}
   .ban.b{background:#eef3ff;color:var(--navy)}
   .tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
-  .tools button{background:var(--card);border-radius:14px;padding:12px 6px;font-weight:700;font-size:13px;color:var(--navy);line-height:1.2}
+  .tools .tVid{grid-column:1/-1;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+  .tools button,.tools .tVid{background:var(--card);border-radius:14px;padding:12px 6px;font-weight:700;font-size:13px;color:var(--navy);line-height:1.2}
   .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:4px;vertical-align:1px}
   .tag.d{background:#e3f4ea;color:#17683f}.tag.q{background:#fde8e3;color:var(--red)}.tag.t{background:#fff1dc;color:#9a5b00}.tag.r{background:#e8f6ee;color:#17683f}
   .dz{margin-top:10px}
@@ -288,7 +289,7 @@
   </div>
   <div class="sum" id="sum"></div>
   <div class="bans" id="bans"></div>
-  <div class="tools"><button class="press" id="tJour">🗂<br>Séance du jour</button><button class="press" id="tSem">📅<br>Semaine à venir</button><button class="press" id="tCont">📚<br>Remplacements, tests</button><button class="press" id="tUsage">📱<br>Usage de l'appli</button></div>
+  <div class="tools"><button class="press" id="tJour">🗂<br>Séance du jour</button><button class="press" id="tSem">📅<br>Semaine à venir</button><button class="press" id="tCont">📚<br>Remplacements, tests</button><button class="press" id="tUsage">📱<br>Usage de l'appli</button><a class="press tVid" id="tVid" href="sprint.html">🎥 Analyse sprint vidéo</a></div>
   <h2>Athlètes <small id="at"></small></h2>
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
   <div class="legend"><span><b style="color:#e14628">!</b> Alerte</span><span><b style="color:#c77700">?</b> À surveiller</span><span><b style="color:#22a06b">✓</b> RAS</span><span><b style="color:#a9b2cb">–</b> Pas rempli</span><span>Comparé à l'habitude de chaque athlète</span></div>
