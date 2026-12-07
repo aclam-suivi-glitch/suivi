@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analyse sprint vidéo</title>
+<style>
+/* VOICE : outil de terrain, net comme un tableau d'affichage de stade.
+   IDEA : la piste bleue intérieure, ses lignes blanches et ses repères de distance.
+   PICTURE : la vidéo elle-même, avec le couloir, les repères tous les 5 m et le coureur suivi, puis la courbe de vitesse.
+   COLOUR and TYPE : bleu piste, blanc des lignes, rouge ACLAM en accent ; Barlow Condensed pour les chiffres, Barlow pour le texte.
+   LAYOUT : une colonne pour le téléphone, étapes numérotées dans l'ordre du travail. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6fc,#0b1330);--card:light-dark(#fff,#14204a);--ink:light-dark(#0d1a45,#eef2ff);--soft:light-dark(#5b678d,#9eabd6);--line:light-dark(#dde4f3,#25336a);--piste:#1d4fd8;--rouge:#e3402a;--ok:#14965a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-stretch:condensed;letter-spacing:.2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--piste);color:#fff;padding:18px max(4vw,16px) 22px;position:relative;overflow:hidden}
+.top h1{margin:0;font-size:34px;line-height:1.05;font-weight:800}
+.top p{margin:6px 0 0;opacity:.9;max-width:60ch}
+.top svg{position:absolute;right:-10px;bottom:-6px;width:220px;height:90px;opacity:.35}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(3vw,12px) 80px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(10,20,60,.08)}
+.card h2{margin:0 0 8px;font-size:24px;display:flex;align-items:center;gap:10px}
+.card h2 i{font-style:normal;background:var(--piste);color:#fff;border-radius:10px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.card.off{opacity:.45;pointer-events:none}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:14px;color:var(--soft)}
+input,select{width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;min-height:44px;cursor:pointer;background:var(--line);color:var(--ink)}
+button.p{background:var(--piste);color:#fff}button.r{background:var(--rouge);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.warn{background:light-dark(#fff3e6,#3a2508);color:light-dark(#8a4b00,#ffd29a);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.okb{background:light-dark(#e6f6ee,#0b3a24);color:light-dark(#0e6b40,#9ef0c4);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+</style>
+<header class="top">
+  <h1>Analyse sprint vidéo</h1>
+  <p>Une vidéo filmée au téléphone, des repères au sol, et l'appli sort la courbe de vitesse, les temps de passage tous les 5 m et le profil force-vitesse.</p>
+  <svg viewBox="0 0 220 90" aria-hidden="true"><g stroke="#fff" stroke-width="3"><line x1="0" y1="20" x2="220" y2="8"/><line x1="0" y1="50" x2="220" y2="34"/><line x1="0" y1="84" x2="220" y2="62"/></g></svg>
+</header>
+<main class="wrap">
+
+<section class="card" id="s1">
+  <h2><i>1</i>La vidéo</h2>
+  <input type="file" id="file" accept="video/*" aria-label="Choisir ou filmer la vidéo">
+  <div class="g2" style="margin-top:10px">
+    <label>Athlète<input id="nom" placeholder="Nom"></label>
+    <label>Ralenti
+      <select id="ralenti"><option value="1">Temps réel</option><option value="4">Ralenti ×4 (120 i/s)</option><option value="8">Ralenti ×8 (240 i/s)</option></select></label>
+    <label>Masse (kg)<input id="masse" type="number" inputmode="decimal" step="0.1" placeholder="pour le profil F-V"></label>
+    <label>Taille (m)<input id="taille" type="number" inputmode="decimal" step="0.01" placeholder="1,80"></label>
+    <label>Espacement des plots (m)<input id="esp" type="number" inputmode="decimal" value="10" step="0.5"></label>
+    <label>Écart entre les 2 plots d'une porte (m)<input id="larg" type="number" inputmode="decimal" value="1.22" step="0.01"></label>
+    <label>Départ chronométré
+      <select id="depart"><option value="mvt">Premier mouvement</option><option value="son">Signal sonore (sifflet, clap)</option><option value="man">Je le place à la main</option></select></label>
+    <label>Température (°C)<input id="temp" type="number" inputmode="decimal" value="18"></label>
+  </div>
+  <details>
+    <summary>Comment filmer pour que ça marche</summary>
+    <ul>
+      <li>Téléphone <b>fixe</b> (trépied, posé, scotché) en paysage. Pas de zoom ni de mouvement pendant la course.</li>
+      <li>Toute la distance dans l'image. De côté ou en biais depuis la tribune, les deux marchent.</li>
+      <li><b>Plots d'une couleur vive des deux côtés du couloir</b>, à 0 m puis tous les 10 m (ou 5 m). Minimum : 2 plots au départ et 2 à l'arrivée.</li>
+      <li>Ralenti du téléphone si possible (120 ou 240 i/s) : les temps sont beaucoup plus précis. Indique-le ci-dessus.</li>
+      <li>Lance la vidéo 1 à 2 s avant le départ, coupe après l'arrivée. Personne qui traverse le couloir pendant la course.</li>
+    </ul>
+  </details>
+  <video id="vid" playsinline muted preload="auto" style="position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none"></video>
+  <p class="note" id="vinfo"></p>
+</section>
+
+<style>
+.stage{position:relative;margin-top:10px;border-radius:14px;overflow:hidden;background:#000;touch-action:manipulation}
+.stage canvas{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:8px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+#scrub{width:100%;margin-top:10px;padding:0}
+</style>
+<section class="card off" id="s2">
+  <h2><i>2</i>Les repères</h2>
+  <p class="note" id="s2msg">Touche un plot sur l'image pour que l'appli apprenne sa couleur, puis « Trouver les plots ».</p>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="legend"><span><b style="background:#ffb000"></b>plots trouvés</span><span><b style="background:#fff"></b>couloir et repères tous les 5 m</span><span><b style="background:var(--rouge)"></b>coureur suivi</span></div>
+  <div class="row">
+    <button class="p" id="bPlots">Trouver les plots</button>
+    <button id="bInv">Inverser le sens</button>
+    <button id="bMan">Placer 4 points à la main</button>
+  </div>
+  <div id="manBox" class="note" hidden></div>
+  <div id="repMsg"></div>
+</section>
+
+<style>
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--rouge);transition:width .2s}
+</style>
+<section class="card off" id="s3">
+  <h2><i>3</i>L'analyse</h2>
+  <div class="row"><button class="r" id="bGo">Analyser la course</button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="note" id="pmsg">Le traitement lit la vidéo au ralenti : compte environ la durée de la vidéo ×2.</p>
+  <div id="manStart" hidden>
+    <p class="note">Avance jusqu'à l'image du départ, puis valide.</p>
+    <div class="row"><button class="p" id="bStartHere">Le départ est ici</button></div>
+  </div>
+  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Parcourir la vidéo" hidden>
+  <p class="note" id="scrubInfo"></p>
+</section>
+
+<style>
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}
+.big .k{font-size:14px;color:var(--soft)}
+.big .v{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(40px,11vw,64px);line-height:1;color:var(--rouge)}
+.big .v2{font-family:"Barlow Condensed";font-weight:800;font-size:clamp(30px,8vw,42px);line-height:1}
+.big small{font-size:15px;color:var(--soft);font-family:Barlow}
+.fig{position:relative;height:300px;margin-top:12px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}
+.save{margin-top:16px;padding:14px;border-radius:14px;background:var(--bg)}.save h3{margin:0 0 6px}
+.btnl{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--line);color:var(--ink);font-weight:600;text-decoration:none}
+.ctl{align-items:center}.chk{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px}.chk input{width:22px;height:22px;margin:0}
+#pscrub{width:100%;margin-top:8px;padding:0;accent-color:var(--rouge)}
+#chart{cursor:pointer;touch-action:none}#curT{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.kv div{background:var(--bg);border-radius:12px;padding:8px 10px}.kv span{display:block;font-size:13px;color:var(--soft)}.kv b{font-family:"Barlow Condensed";font-size:24px}
+textarea{width:100%;min-height:120px;margin-top:8px;font:13px/1.4 ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+</style>
+<section class="card off" id="s4">
+  <h2><i>4</i>Les résultats</h2>
+  <div class="big" id="bigs"></div>
+  <div class="stage" id="pstage"><canvas id="pv"></canvas></div>
+  <div class="row ctl">
+    <button class="p" id="bPlay">▶ Lire</button>
+    <select id="vitL" aria-label="Vitesse de lecture" style="width:auto;margin:0"><option value="0.25">Lecture ×1/4</option><option value="0.5">Lecture ×1/2</option><option value="1" selected>Lecture normale</option><option value="reel">Vitesse réelle</option></select>
+    <label class="chk"><input type="checkbox" id="zoom" checked> Suivre l'athlète (zoom)</label>
+  </div>
+  <input type="range" id="pscrub" min="0" max="1000" value="0" aria-label="Position dans la course">
+  <div class="fig"><svg id="chart" role="img" aria-label="Vitesse en fonction du temps, curseur synchronisé avec la vidéo"></svg></div>
+  <p class="note">Touche la courbe pour aller à ce moment de la vidéo.</p>
+  <div class="legend"><span><b style="background:#5aa0ff"></b>mesures vidéo</span><span><b style="background:var(--rouge)"></b>modèle</span></div>
+  <h3>Temps de passage</h3>
+  <div class="scroll"><table id="splits"></table></div>
+  <h3>Modèle et profil force-vitesse</h3>
+  <div class="kv" id="kv"></div>
+  <div id="qual"></div>
+  <div class="row"><button class="p" id="bCopy">Copier le résumé</button><button id="bCsv">Copier les mesures (CSV)</button><button id="bDl">Télécharger le CSV</button></div>
+  <textarea id="out" readonly aria-label="Résumé à copier"></textarea>
+  <div class="save" id="saveBox">
+    <h3>Enregistrer dans le classeur des tests</h3>
+    <div id="loginBox" hidden>
+      <p class="note">Réservé au coach : tape ton code coach (le même que sur la page coach). Tu restes connecté 90 jours.</p>
+      <div class="row"><input id="ccode" type="password" autocomplete="current-password" aria-label="Code coach" style="flex:1;margin:0"><button class="p" id="bLogin">Se connecter</button></div>
+    </div>
+    <div class="g2">
+      <label>Athlète<input id="nomS" list="listeAth" autocomplete="off" placeholder="Nom comme dans l'appli"></label>
+      <label>Date du test<input type="date" id="dTest"></label>
+      <label>Remarque<input id="rem" placeholder="essai 2, pointes, salle…"></label>
+    </div>
+    <datalist id="listeAth"></datalist>
+    <div class="row"><button class="r" id="bSave">Enregistrer le test</button><a id="lienSS" class="btnl" target="_blank" rel="noopener" hidden>Ouvrir le classeur</a></div>
+    <p class="note" id="saveMsg"></p>
+  </div>
+  <h3>Historique sur ce téléphone</h3>
+  <div class="scroll"><table id="hist"></table></div>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const vid = $('vid'), cv = $('cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+const WW = 360;                                    // largeur de travail pour le suivi (vitesse sur téléphone)
+const S = { pts: [], gates: null, H: null, Hi: null, flip: false, color: null, samples: [], res: null, manual: null, tStart: null };
+const fmt = (x, d = 2) => x == null || !isFinite(x) ? '–' : x.toFixed(d).replace('.', ',');
+const num = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) ? v : null; };
+const on = (id, b = true) => $(id).classList.toggle('off', !b);
+
+/* ---------- Algèbre : homographie piste (X le long, Y en travers, mètres) → image (u, v normalisés 0..1) ---------- */
+function solve(A, b) {               // Gauss avec pivot
+  const n = b.length; A = A.map((r, i) => r.concat([b[i]]));
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; }
+  }
+  return A.map((r, i) => r[n] / r[i]);
+}
+function norme(P) { const mx = P.reduce((s, p) => s + p[0], 0) / P.length, my = P.reduce((s, p) => s + p[1], 0) / P.length;
+  const d = P.reduce((s, p) => s + Math.hypot(p[0] - mx, p[1] - my), 0) / P.length || 1, k = Math.SQRT2 / d;
+  return [[k, 0, -k * mx], [0, k, -k * my], [0, 0, 1]]; }
+const mul = (A, B) => A.map((r, i) => B[0].map((_, j) => r.reduce((s, x, k) => s + x * B[k][j], 0)));
+const ap = (H, x, y) => { const w = H[2][0] * x + H[2][1] * y + H[2][2]; return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w, (H[1][0] * x + H[1][1] * y + H[1][2]) / w]; };
+function inv3(m) { const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2], A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, -(a * f - c * d) / det], [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]]; }
+function homographie(src, dst) {    // moindres carrés (DLT normalisée, h33 = 1)
+  const Ts = norme(src), Td = norme(dst), s = src.map(p => ap(Ts, p[0], p[1])), d = dst.map(p => ap(Td, p[0], p[1]));
+  const M = [], b = [];
+  s.forEach((p, i) => { const [x, y] = p, [u, v] = d[i]; M.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); M.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); });
+  const At = M[0].map((_, j) => M.map(r => r[j])), AtA = At.map(r => At.map(c => r.reduce((s, x, k) => s + x * c[k], 0))), Atb = At.map(r => r.reduce((s, x, k) => s + x * b[k], 0));
+  const h = solve(AtA, Atb); if (!h) return null;
+  const Hn = [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+  return mul(inv3(Td), mul(Hn, Ts));
+}
+
+/* ---------- Vidéo ---------- */
+let VW = 0, VH = 0, WH = 0;
+const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
+const seek = t => new Promise(res => { const done = () => { vid.removeEventListener('seeked', done); requestAnimationFrame(() => res()); }; vid.addEventListener('seeked', done); vid.currentTime = Math.min(Math.max(0, t), vid.duration - 0.001); });
+$('file').onchange = async () => {
+  const f = $('file').files[0]; if (!f) return;
+  S.file = f; vid.src = URL.createObjectURL(f);
+  await new Promise((res, rej) => { vid.onloadeddata = res; vid.onerror = () => rej(new Error('Vidéo illisible')); }).catch(e => { $('vinfo').textContent = e.message + ' : essaie un MP4 (H.264).'; throw e; });
+  VW = vid.videoWidth; VH = vid.videoHeight; WH = Math.round(WW * VH / VW);
+  work.width = WW; work.height = WH; cv.width = Math.min(VW, 1280); cv.height = Math.round(cv.width * VH / VW);
+  const fac = +$('ralenti').value;
+  $('vinfo').textContent = 'Vidéo ' + VW + ' × ' + VH + ', ' + fmt(vid.duration, 1) + ' s' + (fac > 1 ? ' (soit ' + fmt(vid.duration / fac, 1) + ' s réelles en ralenti ×' + fac + ')' : '') + '.';
+  S.pts = []; S.gates = null; S.H = null; S.samples = []; S.res = null; S.manual = null; S.fondIm = null; S.color = null;
+  await seek(Math.min(0.2, vid.duration / 10)); dessine();
+  on('s2'); on('s3', false); on('s4', false);
+  $('s2').scrollIntoView({ behavior: 'smooth' });
+};
+
+/* ---------- Dessin de l'image + repères ---------- */
+function dessine(over) {
+  ctx.drawImage(vid, 0, 0, cv.width, cv.height);
+  const U = (p) => [p[0] * cv.width, p[1] * cv.height], k = cv.width / 640;
+  if (S.H) {
+    const Dm = S.dmax, L = S.larg;
+    const seg = (a, b, w, c) => { const p = U(ap(S.H, a[0], a[1])), q = U(ap(S.H, b[0], b[1])); ctx.strokeStyle = c; ctx.lineWidth = w * k; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); };
+    seg([0, 0], [Dm, 0], 2, 'rgba(255,255,255,.9)'); seg([0, L], [Dm, L], 2, 'rgba(255,255,255,.9)');
+    for (let d = 0; d <= Dm + 1e-6; d += 5) {
+      seg([d, -0.25], [d, L + 0.25], d % 10 === 0 ? 3 : 1.5, d % 10 === 0 ? '#fff' : 'rgba(255,255,255,.75)');
+      const p = U(ap(S.H, d, -0.55)); ctx.font = 'bold ' + Math.round(15 * k) + 'px Barlow, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3 * k; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(d + ' m', p[0], p[1] + 12 * k); ctx.fillStyle = '#fff'; ctx.fillText(d + ' m', p[0], p[1] + 12 * k);
+    }
+  }
+  S.pts.forEach((p, i) => { const q = U(p); ctx.fillStyle = '#ffb000'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(q[0], q[1], 6 * k, 0, 7); ctx.fill(); ctx.stroke(); });
+  if (S.gates) S.gates.forEach((g, i) => { const q = U(g.near); ctx.fillStyle = '#ffb000'; ctx.font = 'bold ' + Math.round(13 * k) + 'px Barlow'; ctx.fillText(fmt(g.d, 0) + ' m', q[0], q[1] + 22 * k); });
+  if (over) { const q = U(over.p); ctx.strokeStyle = '#e3402a'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(q[0], q[1], 9 * k, 0, 7); ctx.stroke();
+    if (over.box) { ctx.strokeRect(over.box[0] * cv.width, over.box[1] * cv.height, (over.box[2] - over.box[0]) * cv.width, (over.box[3] - over.box[1]) * cv.height); }
+    if (over.txt) { ctx.font = 'bold ' + Math.round(18 * k) + 'px Barlow'; ctx.lineWidth = 4 * k; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(over.txt, q[0], q[1] - 16 * k); ctx.fillStyle = '#fff'; ctx.fillText(over.txt, q[0], q[1] - 16 * k); } }
+}
+
+/* ---------- Plots : couleur apprise par un toucher, puis détection ---------- */
+function hsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return [h, mx ? d / mx : 0, mx]; }
+function composantes(mask, w, h, minA) {   // composantes 8-connexes : [{n, sx, sy, x0, y0, x1, y1, bottom: [xs à la ligne du bas]}]
+  const lab = new Int32Array(w * h), out = []; let id = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (!mask[i] || lab[i]) continue; id++; const st = [i]; lab[i] = id;
+    const c = { n: 0, sx: 0, sy: 0, x0: w, y0: h, x1: 0, y1: 0, px: [] };
+    while (st.length) { const j = st.pop(), x = j % w, y = (j / w) | 0; c.n++; c.sx += x; c.sy += y; c.px.push(j);
+      if (x < c.x0) c.x0 = x; if (x > c.x1) c.x1 = x; if (y < c.y0) c.y0 = y; if (y > c.y1) c.y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const k = yy * w + xx; if (mask[k] && !lab[k]) { lab[k] = id; st.push(k); } } }
+    if (c.n >= minA) out.push(c);
+  }
+  return out;
+}
+cv.addEventListener('click', ev => {
+  const r = cv.getBoundingClientRect(), u = (ev.clientX - r.left) / r.width, v = (ev.clientY - r.top) / r.height;
+  if (S.manual) return manuelPoint(u, v);
+  if (S.attenteDepart) return;
+  const x = Math.round(u * cv.width), y = Math.round(v * cv.height), d = ctx.getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data;
+  let r0 = 0, g0 = 0, b0 = 0; for (let i = 0; i < d.length; i += 4) { r0 += d[i]; g0 += d[i + 1]; b0 += d[i + 2]; }
+  S.color = hsv(r0 / 25, g0 / 25, b0 / 25);
+  $('s2msg').textContent = 'Couleur du plot apprise. Touche « Trouver les plots ».';
+  dessine(); ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 3; ctx.strokeRect(x - 10, y - 10, 20, 20);
+});
+/* Image de fond (médiane de 21 images) : les personnes qui bougent disparaissent, les plots restent */
+async function fondImage() {
+  if (S.fondIm) return S.fondIm;
+  const w = cv.width, h = cv.height, n = w * h, K = 21, st = [new Uint8Array(K * n), new Uint8Array(K * n), new Uint8Array(K * n)];
+  for (let k = 0; k < K; k++) { await seek(vid.duration * (k + 0.5) / K); ctx.drawImage(vid, 0, 0, w, h); const d = ctx.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < n; i++) { st[0][k * n + i] = d[4 * i]; st[1][k * n + i] = d[4 * i + 1]; st[2][k * n + i] = d[4 * i + 2]; }
+    $('s2msg').textContent = 'Lecture de la scène… ' + Math.round((k + 1) / K * 100) + ' %'; }
+  const im = ctx.createImageData(w, h), t = new Uint8Array(K);
+  for (let c = 0; c < 3; c++) for (let i = 0; i < n; i++) { for (let k = 0; k < K; k++) t[k] = st[c][k * n + i]; t.sort(); im.data[4 * i + c] = t[K >> 1]; }
+  for (let i = 0; i < n; i++) im.data[4 * i + 3] = 255;
+  S.fondIm = im; return im;
+}
+async function trouverPlots() {
+  $('bPlots').disabled = true;
+  const w = cv.width, h = cv.height, im = (await fondImage()).data, m = new Uint8Array(w * h);
+  $('bPlots').disabled = false; $('s2msg').textContent = 'Plots cherchés sur l\'image de fond (sans les coureurs).';
+  const C = S.color || [25, 0.75, 0.9];        // par défaut : orange
+  const dh = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+  for (let i = 0, j = 0; i < im.length; i += 4, j++) { const [hh, ss, vv] = hsv(im[i], im[i + 1], im[i + 2]); m[j] = dh(hh, C[0]) < 14 && ss > Math.max(0.4, C[1] * 0.7) && vv > Math.max(0.3, C[2] * 0.5) ? 1 : 0; }
+  const bl = composantes(m, w, h, Math.max(4, Math.round(w * h * 0.000004))).filter(c => c.n < w * h * 0.01);
+  // un plot coupé en morceaux par la compression : on regroupe les morceaux proches
+  const G = []; bl.forEach(c => { const g = G.find(z => Math.abs((z.x0 + z.x1) / 2 - (c.x0 + c.x1) / 2) < w * 0.012 && Math.abs(z.y1 - c.y1) < h * 0.03);
+    if (g) { g.x0 = Math.min(g.x0, c.x0); g.x1 = Math.max(g.x1, c.x1); g.y1 = Math.max(g.y1, c.y1); g.n += c.n; } else G.push({ x0: c.x0, x1: c.x1, y1: c.y1, n: c.n }); });
+  S.pts = G.map(c => [((c.x0 + c.x1) / 2) / w, (c.y1 + 0.5) / h]);    // le pied du plot : bas du blob
+  rangerPlots(); dessine();
+}
+/* Range les plots en portes (paires) le long de l'axe principal ; dans une porte, le plus bas dans l'image est le côté proche */
+function rangerPlots() {
+  const P = S.pts, msg = $('repMsg'); S.gates = null; S.H = null;
+  if (P.length < 4 || P.length % 2) { msg.innerHTML = '<div class="warn">' + P.length + ' plot(s) trouvé(s). Il en faut un nombre pair, au moins 4 (2 au départ, 2 à l\'arrivée). Touche un plot pour réapprendre sa couleur, ou place 4 points à la main.</div>'; return; }
+  const mx = P.reduce((s, p) => s + p[0], 0) / P.length, my = P.reduce((s, p) => s + p[1], 0) / P.length;
+  let sxx = 0, sxy = 0, syy = 0; P.forEach(p => { const a = p[0] - mx, b = p[1] - my; sxx += a * a; sxy += a * b; syy += b * b; });
+  const th = 0.5 * Math.atan2(2 * sxy, sxx - syy); let e = [Math.cos(th), Math.sin(th)]; if (e[0] < 0) e = [-e[0], -e[1]];
+  const Q = P.map(p => ({ p, s: (p[0] - mx) * e[0] + (p[1] - my) * e[1] })).sort((a, b) => a.s - b.s);
+  const G = []; for (let i = 0; i < Q.length; i += 2) { const a = Q[i].p, b = Q[i + 1].p; G.push(a[1] > b[1] ? { near: a, far: b } : { near: b, far: a }); }
+  const intra = Math.max(...G.map((g, i) => Math.abs(Q[2 * i + 1].s - Q[2 * i].s))), inter = Math.min(...G.slice(1).map((g, i) => Q[2 * i + 2].s - Q[2 * i + 1].s));
+  if (G.length > 1 && intra > inter * 0.9) msg.innerHTML = '<div class="warn">Les plots ne se rangent pas clairement par paires. Vérifie les distances affichées sur l\'image, sinon place 4 points à la main.</div>';
+  else msg.innerHTML = '';
+  S.gatesRaw = G; appliquerPortes();
+}
+function appliquerPortes() {
+  const esp = num('esp') || 10, L = num('larg') || 1.22, G = S.flip ? S.gatesRaw.slice().reverse() : S.gatesRaw;
+  S.gates = G.map((g, i) => ({ near: g.near, far: g.far, d: i * esp })); S.larg = L; S.dmax = (G.length - 1) * esp;
+  const src = [], dst = []; S.gates.forEach(g => { src.push([g.d, 0]); dst.push(g.near); src.push([g.d, L]); dst.push(g.far); });
+  S.H = homographie(src, dst); S.Hi = S.H && inv3(S.H);
+  // contrôle : erreur de reprojection des plots (en m)
+  let err = 0; S.gates.forEach(g => { const a = ap(S.Hi, g.near[0], g.near[1]); err = Math.max(err, Math.abs(a[0] - g.d)); });
+  $('repMsg').innerHTML += '<div class="' + (err < 0.5 ? 'okb' : 'warn') + '">' + S.gates.length + ' portes : ' + S.gates.map(g => fmt(g.d, 0) + ' m').join(', ') + '. Écart des plots au modèle de la piste : ' + fmt(err, 2) + ' m.' +
+    ' Vérifie que les repères blancs tombent juste sur la piste, et que 0 m est bien au départ (sinon « Inverser le sens »).</div>';
+  dessine(); on('s3');
+}
+$('bPlots').onclick = () => { S.flip = false; trouverPlots().catch(e => $('repMsg').innerHTML = '<div class="warn">' + e.message + '</div>'); };
+$('bInv').onclick = () => { if (!S.gatesRaw) return; S.flip = !S.flip; $('repMsg').innerHTML = ''; appliquerPortes(); };
+$('esp').onchange = $('larg').onchange = () => { if (S.gatesRaw) { $('repMsg').innerHTML = ''; appliquerPortes(); } };
+/* Mode manuel : 4 points (départ proche, départ loin, arrivée proche, arrivée loin) */
+const ETAPES = ['départ, côté proche de toi', 'départ, côté loin', 'repère d\'arrivée, côté proche', 'repère d\'arrivée, côté loin'];
+$('bMan').onclick = () => { S.manual = []; S.pts = []; S.gates = null; S.H = null; dessine(); $('manBox').hidden = false; $('repMsg').innerHTML = '';
+  $('manBox').innerHTML = 'Touche le point : <b>' + ETAPES[0] + '</b>. Les deux côtés = les bords du couloir (ou deux plots).'; };
+function manuelPoint(u, v) {
+  S.manual.push([u, v]); S.pts = S.manual.slice(); dessine();
+  if (S.manual.length < 4) { $('manBox').innerHTML = 'Touche le point : <b>' + ETAPES[S.manual.length] + '</b>.'; return; }
+  $('manBox').innerHTML = '<label>Distance entre le départ et ce repère (m)<input id="dman" type="number" inputmode="decimal" value="30"></label><div class="row"><button class="p" id="okMan">Valider</button></div>';
+  $('okMan').onclick = () => { const d = parseFloat(String($('dman').value).replace(',', '.')) || 30;
+    S.gatesRaw = [{ near: S.manual[0], far: S.manual[1] }, { near: S.manual[2], far: S.manual[3] }];
+    S.manual = null; $('manBox').hidden = true; S.flip = false; $('esp').value = d; appliquerPortes(); };
+}
+
+/* ---------- Analyse : fond médian, suivi du coureur dans le couloir, position projetée sur la piste ---------- */
+let BG = null;
+async function fond() {
+  const K = 25, n = WW * WH, stack = [new Uint8Array(K * n), new Uint8Array(K * n), new Uint8Array(K * n)];
+  for (let k = 0; k < K; k++) {
+    await seek(vid.duration * (k + 0.5) / K); wctx.drawImage(vid, 0, 0, WW, WH);
+    const d = wctx.getImageData(0, 0, WW, WH).data; for (let i = 0; i < n; i++) { stack[0][k * n + i] = d[4 * i]; stack[1][k * n + i] = d[4 * i + 1]; stack[2][k * n + i] = d[4 * i + 2]; }
+    $('prog').style.width = (k / K * 25) + '%';
+  }
+  const bg = [new Uint8Array(n), new Uint8Array(n), new Uint8Array(n)], tmp = new Uint8Array(K);
+  for (let c = 0; c < 3; c++) for (let i = 0; i < n; i++) { for (let k = 0; k < K; k++) tmp[k] = stack[c][k * n + i]; tmp.sort(); bg[c][i] = tmp[K >> 1]; }
+  return bg;
+}
+function laneMask() {      // couloir au sol (avec marge) en coordonnées de travail
+  const L = S.larg, Dm = S.dmax, poly = [[-3, -0.4], [Dm + 6, -0.4], [Dm + 6, L + 0.4], [-3, L + 0.4]].map(p => { const q = ap(S.H, p[0], p[1]); return [q[0] * WW, q[1] * WH]; });
+  return (x, y) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+}
+function traiteImage(t, inLane, prev) {
+  wctx.drawImage(vid, 0, 0, WW, WH);
+  const d = wctx.getImageData(0, 0, WW, WH).data, n = WW * WH, m = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = d[4 * i], g = d[4 * i + 1], b = d[4 * i + 2], R = BG[0][i], G = BG[1][i], B = BG[2][i];
+    const diff = Math.abs(r - R) + Math.abs(g - G) + Math.abs(b - B);
+    if (diff < 54) continue;
+    const l = r + g + b + 1, L = R + G + B + 1, q = l / L;                 // ombre : plus sombre mais même teinte
+    if (q > 0.45 && q < 0.95 && Math.abs(r / l - R / L) + Math.abs(g / l - G / L) < 0.06) continue;
+    m[i] = 1;
+  }
+  const m2 = new Uint8Array(n);                                            // fermeture légère (dilatation 3×3)
+  for (let y = 1; y < WH - 1; y++) for (let x = 1; x < WW - 1; x++) { const i = y * WW + x; if (m[i] || m[i - 1] || m[i + 1] || m[i - WW] || m[i + WW]) m2[i] = 1; }
+  const blobs = composantes(m2, WW, WH, 12);
+  let best = null, bs = -1e9;
+  blobs.forEach(c => {
+    const fx = c.sx / c.n, fy = c.y1;                                       // colonne du centre du corps, au niveau des pieds
+    if (!inLane(fx, fy)) return;
+    const T = ap(S.Hi, fx / WW, fy / WH);
+    if (T[1] < -0.6 || T[1] > S.larg + 0.6) return;
+    const hgt = c.y1 - c.y0 + 1, wid = c.x1 - c.x0 + 1; if (hgt < 6 || wid > hgt * 3) return;
+    let score = c.n; if (prev) score -= Math.abs(T[0] - prev.X) * 40;
+    if (score > bs) { bs = score; best = { t, X: T[0], Y: T[1], n: c.n, box: [c.x0 / WW, c.y0 / WH, (c.x1 + 1) / WW, (c.y1 + 1) / WH], p: [fx / WW, fy / WH] }; }
+  });
+  return best;
+}
+async function analyser() {
+  pause(); $('bGo').disabled = true; S.samples = []; S.res = null; on('s4', false); $('scrub').hidden = true;
+  $('pmsg').textContent = 'Fond de la scène…';
+  BG = await fond();
+  const inLane = laneMask(), fac = +$('ralenti').value, out = [];
+  $('pmsg').textContent = 'Suivi du coureur…';
+  await seek(0);
+  let prev = null;
+  const step = (t) => { const r = traiteImage(t / fac, inLane, prev); if (r && (!prev || Math.abs(r.X - prev.X) < 2.5)) { out.push(r); prev = r; } else out.push({ t: t / fac, miss: true }); $('prog').style.width = (25 + 75 * t / vid.duration) + '%'; };
+  if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+    await new Promise(res => {
+      vid.playbackRate = 0.5; vid.muted = true;
+      const cb = (now, meta) => { step(meta.mediaTime); if (vid.ended || vid.currentTime >= vid.duration - 0.01) return res(); vid.requestVideoFrameCallback(cb); };
+      vid.requestVideoFrameCallback(cb); vid.onended = () => res(); vid.play().catch(res);
+    });
+    vid.pause();
+  } else { for (let t = 0; t < vid.duration; t += 1 / 30) { await seek(t); step(t); } }
+  S.samples = out.filter(s => !s.miss);
+  $('prog').style.width = '100%';
+  if (S.samples.length < 8) { $('pmsg').innerHTML = '<span class="warn" style="display:block">Coureur trop peu détecté (' + S.samples.length + ' images). Vérifie que la caméra ne bouge pas et que le couloir des repères est bien celui du coureur.</span>'; $('bGo').disabled = false; return; }
+  const miss = out.length - S.samples.length; S.couverture = S.samples.length / out.length;
+  $('pmsg').textContent = S.samples.length + ' positions mesurées sur ' + out.length + ' images' + (miss ? ' (' + miss + ' sans coureur net)' : '') + '.';
+  if ($('depart').value === 'man') { S.attenteDepart = true; $('manStart').hidden = false; $('scrub').hidden = false; await scrubTo(0); $('bGo').disabled = false; return; }
+  let tSig = null;
+  if ($('depart').value === 'son') { tSig = await onsetSon(fac); if (tSig == null) $('pmsg').textContent += ' Signal sonore non trouvé : départ au premier mouvement.'; }
+  calculer(tSig); $('bGo').disabled = false;
+}
+$('bGo').onclick = () => analyser().catch(e => { $('pmsg').textContent = 'Erreur : ' + e.message; $('bGo').disabled = false; });
+
+/* Signal sonore : premier pic d'énergie net dans la piste audio */
+async function onsetSon(fac) {
+  try {
+    const buf = await S.file.arrayBuffer(), ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100), au = await ac.decodeAudioData(buf);
+    const x = au.getChannelData(0), sr = au.sampleRate, w = Math.round(sr * 0.01), E = [];
+    for (let i = 0; i + w < x.length; i += w) { let s = 0; for (let k = i; k < i + w; k++) s += x[k] * x[k]; E.push(s / w); }
+    const med = E.slice().sort((a, b) => a - b)[E.length >> 1] + 1e-9;
+    for (let i = 3; i < E.length; i++) if (E[i] > med * 40 && E[i] > 4 * Math.max(E[i - 1], E[i - 2], E[i - 3])) return i * 0.01 / fac;
+  } catch (e) {}
+  return null;
+}
+
+/* ---------- Modèle : x(t) = X0 + Vmax·(t' + τ·e^(−t'/τ) − τ), t' = t − t0 (Samozino, Morin et al.) ---------- */
+const xm = (t, p) => { const s = t - p.t0; return s <= 0 ? p.X0 : p.X0 + p.v * (s + p.tau * Math.exp(-s / p.tau) - p.tau); };
+const vm = (t, p) => { const s = t - p.t0; return s <= 0 ? 0 : p.v * (1 - Math.exp(-s / p.tau)); };
+function nelder(f, x0, steps, it = 600) {
+  let P = [x0].concat(x0.map((_, i) => x0.map((v, j) => j === i ? v + steps[i] : v))).map(x => ({ x, f: f(x) }));
+  for (let k = 0; k < it; k++) {
+    P.sort((a, b) => a.f - b.f); const n = x0.length, c = P[0].x.map((_, j) => P.slice(0, n).reduce((s, p) => s + p.x[j], 0) / n);
+    const tr = a => c.map((v, j) => v + a * (P[n].x[j] - v)), r = tr(-1), fr = f(r);
+    if (fr < P[0].f) { const e = tr(-2), fe = f(e); P[n] = fe < fr ? { x: e, f: fe } : { x: r, f: fr }; }
+    else if (fr < P[n - 1].f) P[n] = { x: r, f: fr };
+    else { const k2 = tr(0.5), fk = f(k2); if (fk < P[n].f) P[n] = { x: k2, f: fk }; else P = P.map((p, i) => i ? { x: p.x.map((v, j) => P[0].x[j] + 0.5 * (v - P[0].x[j])), f: 0 } : p).map((p, i) => i ? { x: p.x, f: f(p.x) } : p); }
+  }
+  P.sort((a, b) => a.f - b.f); return P[0].x;
+}
+function calculer(tSig, tMan) {
+  const D = S.samples;
+  // position de départ : médiane des premières positions immobiles ; premier mouvement : on dépasse X0 + 0,25 m durablement
+  let debut = D.filter(s => s.t <= D[0].t + 0.5); if (debut.length < 5) debut = D.slice(0, 5);
+  const X0 = debut.map(s => s.X).sort((a, b) => a - b)[debut.length >> 1];
+  let iM = D.findIndex((s, i) => s.X > X0 + 0.25 && D.slice(i, i + 4).every(z => z.X > X0 + 0.2));
+  if (iM < 0) iM = 0;
+  const tM = D[iM].t, tRef = tMan != null ? tMan : tSig != null ? tSig : null;
+  let pts = D.filter(s => s.t >= tM - 0.6);
+  const sse = p => { if (p[0] < 3 || p[0] > 13.5 || p[1] < 0.4 || p[1] > 3) return 1e9; const q = { v: p[0], tau: p[1], t0: p[2], X0 };
+    return pts.reduce((s, z) => { const r = z.X - xm(z.t, q); return s + Math.min(r * r, 4); }, 0); };
+  let best = nelder(sse, [9, 1.2, tM - 0.15], [1, 0.3, 0.1]);
+  // deuxième passe sans les points aberrants (> 3 écarts médians)
+  const res = pts.map(z => Math.abs(z.X - xm(z.t, { v: best[0], tau: best[1], t0: best[2], X0 })));
+  const mad = res.slice().sort((a, b) => a - b)[res.length >> 1] * 1.4826 + 0.02;
+  const out0 = pts.length; pts = pts.filter((z, i) => res[i] < 3 * mad + 0.1);
+  best = nelder(sse, best, [0.5, 0.15, 0.05]);
+  const p = { v: best[0], tau: best[1], t0: best[2], X0 };
+  const rmse = Math.sqrt(pts.reduce((s, z) => s + (z.X - xm(z.t, p)) ** 2, 0) / pts.length);
+  const t0c = tRef != null ? tRef : p.t0;                           // origine du chrono
+  const tAt = d => { let lo = p.t0, hi = p.t0 + 30; for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2; if (xm(m, p) < d) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const xMax = Math.max(...D.map(s => s.X)), dFin = Math.min(S.dmax, Math.floor(xMax));
+  // vitesses mesurées : pente locale sur ±0,1 s
+  const vit = D.map((z, i) => { const W = D.filter(s => Math.abs(s.t - z.t) <= 0.1); if (W.length < 3) return null;
+    const mt = W.reduce((s, a) => s + a.t, 0) / W.length, mxx = W.reduce((s, a) => s + a.X, 0) / W.length;
+    const sl = W.reduce((s, a) => s + (a.t - mt) * (a.X - mxx), 0) / (W.reduce((s, a) => s + (a.t - mt) ** 2, 0) || 1); return { t: z.t - t0c, v: sl }; }).filter(Boolean);
+  const splits = []; for (let d = 5; d <= dFin + 1e-6; d += 5) { const t = tAt(d); const cr = D.findIndex(s => s.X >= d);
+    let tMes = null; if (cr > 0) { const a = D[cr - 1], b = D[cr]; tMes = a.t + (d - a.X) / ((b.X - a.X) || 1e-6) * (b.t - a.t); }
+    splits.push({ d, t: t - t0c, v: vm(t, p), tMes: tMes != null ? tMes - t0c : null }); }
+  S.res = { p, rmse, splits, vit, t0c, tM, tSig, tMan, dFin, xMax, out: out0 - pts.length, n: pts.length, fv: profilFV(p) };
+  resultats();
+}
+/* Profil force-vitesse (méthode Samozino et al. 2016, aérodynamique incluse) */
+function profilFV(p) {
+  const m = num('masse'), h = num('taille'); if (!m || !h) return null;
+  const T = num('temp') ?? 18, rho = 1.293 * (760 / 760) * (273 / (273 + T)), Af = 0.2025 * Math.pow(h, 0.725) * Math.pow(m, 0.425) * 0.266, k = 0.5 * rho * Af * 0.9, g = 9.81;
+  const F = [], V = [], RF = [], VR = []; let rf10 = null;
+  for (let s = 0.01; s < 6 * p.tau; s += 0.01) { const v = p.v * (1 - Math.exp(-s / p.tau)), a = p.v / p.tau * Math.exp(-s / p.tau), fh = m * a + k * v * v;
+    F.push(fh); V.push(v); if (s >= 0.3) { RF.push(fh / Math.hypot(fh, m * g)); VR.push(v); }
+    if (rf10 == null && xm(p.t0 + s, p) - p.X0 >= 10) rf10 = fh / Math.hypot(fh, m * g); }
+  const reg = (X, Y) => { const n = X.length, mx = X.reduce((a, b) => a + b, 0) / n, my = Y.reduce((a, b) => a + b, 0) / n, b = X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / X.reduce((s, x) => s + (x - mx) ** 2, 0); return [my - b * mx, b]; };
+  const [F0, sl] = reg(V, F), V0 = -F0 / sl, [, drf] = reg(VR, RF);
+  return { F0: F0 / m, V0, Pmax: F0 * V0 / 4 / m, RFmax: RF[0], DRF: drf, RF10: rf10, Sfv: sl / m };
+}
+
+/* ---------- Résultats ---------- */
+function resultats() {
+  const R = S.res, p = R.p, last = R.splits[R.splits.length - 1];
+  const tDep = R.tMan != null ? 'départ placé à la main' : R.tSig != null ? 'depuis le signal sonore' : 'depuis le premier mouvement';
+  $('bigs').innerHTML = '<div><div class="k">Chrono ' + (last ? last.d + ' m' : '') + ' (' + tDep + ')</div><div class="v">' + fmt(last && last.t, 2) + '<small> s</small></div></div>' +
+    '<div><div class="k">Vitesse max (modèle)</div><div class="v2">' + fmt(p.v, 2) + '<small> m/s · ' + fmt(p.v * 3.6, 1) + ' km/h</small></div></div>';
+  $('splits').innerHTML = '<tr><th>Distance</th><th>Temps</th><th>Vitesse</th><th>Partiel 5 m</th><th>Mesuré (sans modèle)</th></tr>' +
+    R.splits.map((s, i) => '<tr><td>' + s.d + ' m</td><td><b>' + fmt(s.t, 2) + ' s</b></td><td>' + fmt(s.v, 1) + ' m/s</td><td>' + fmt(i ? s.t - R.splits[i - 1].t : s.t, 2) + ' s</td><td>' + fmt(s.tMes, 2) + ' s</td></tr>').join('');
+  const fv = R.fv, cell = (k, v, u) => '<div><span>' + k + '</span><b>' + v + '</b>' + (u ? ' ' + u : '') + '</div>';
+  $('kv').innerHTML = cell('Vmax', fmt(p.v, 2), 'm/s') + cell('τ (constante d\'accélération)', fmt(p.tau, 2), 's') + cell('Accélération initiale', fmt(p.v / p.tau, 1), 'm/s²') +
+    cell('Position au départ', fmt(p.X0, 2), 'm') + (R.tSig != null ? cell('Réaction (signal → mouvement)', fmt(p.t0 - R.tSig, 2), 's') : '') +
+    (fv ? cell('F0', fmt(fv.F0, 2), 'N/kg') + cell('V0', fmt(fv.V0, 2), 'm/s') + cell('Pmax', fmt(fv.Pmax, 1), 'W/kg') + cell('RFmax', fmt(fv.RFmax * 100, 1), '%') + cell('RF à 10 m', fmt(fv.RF10 * 100, 1), '%') + cell('DRF', fmt(fv.DRF * 100, 1), '% par m/s') + cell('Pente F-V', fmt(fv.Sfv, 2), 'N/kg par m/s')
+      : '<div><span>Profil force-vitesse</span>Indique la masse et la taille, puis relance l\'analyse.</div>');
+  const q = [];
+  if (R.rmse > 0.25) q.push('Les positions s\'écartent du modèle de ' + fmt(R.rmse, 2) + ' m en moyenne : vidéo difficile (caméra qui bouge, autres personnes, coureur caché). Prends les temps avec prudence.');
+  if (S.couverture < 0.6) q.push('Coureur détecté sur seulement ' + Math.round(S.couverture * 100) + ' % des images.');
+  if (R.xMax < S.dmax - 1) q.push('Le coureur n\'a été suivi que jusqu\'à ' + fmt(R.xMax, 1) + ' m : temps donnés jusqu\'à ' + R.dFin + ' m.');
+  if (+$('ralenti').value === 1) q.push('Vidéo en temps réel (≈ 30 i/s) : chaque mesure a une marge d\'environ ± 0,02 s ; le modèle lisse, mais le ralenti est plus précis.');
+  $('qual').innerHTML = '<div class="' + (R.rmse <= 0.25 && S.couverture >= 0.6 ? 'okb' : 'warn') + '">Qualité : écart moyen au modèle ' + fmt(R.rmse, 2) + ' m sur ' + R.n + ' positions' + (R.out ? ' (' + R.out + ' aberrantes écartées)' : '') + '.' + (q.length ? '<br>' + q.join('<br>') : '') + '</div>';
+  const nom = $('nom').value.trim() || 'Athlète';
+  $('out').value = [nom + ', ' + new Date().toLocaleDateString('fr-FR') + ' : sprint ' + R.dFin + ' m (vidéo, ' + tDep + ')',
+    'Temps de passage : ' + R.splits.map(s => s.d + ' m ' + fmt(s.t, 2)).join(' · '),
+    'Vmax ' + fmt(p.v, 2) + ' m/s (' + fmt(p.v * 3.6, 1) + ' km/h), τ ' + fmt(p.tau, 2) + ' s',
+    fv ? 'Profil F-V (' + num('masse') + ' kg, ' + num('taille') + ' m) : F0 ' + fmt(fv.F0, 2) + ' N/kg, V0 ' + fmt(fv.V0, 2) + ' m/s, Pmax ' + fmt(fv.Pmax, 1) + ' W/kg, RFmax ' + fmt(fv.RFmax * 100, 1) + ' %, DRF ' + fmt(fv.DRF * 100, 1) + ' %' : '',
+    'Qualité : écart au modèle ' + fmt(R.rmse, 2) + ' m'].filter(Boolean).join('\n');
+  S.csv = 'temps_s;distance_m;vitesse_mesuree_m_s\n' + S.samples.map(s => { const v = R.vit.find(z => Math.abs(z.t - (s.t - R.t0c)) < 1e-6); return fmt(s.t - R.t0c, 3) + ';' + fmt(s.X, 3) + ';' + (v ? fmt(v.v, 2) : ''); }).join('\n');
+  sauver(nom, R); histo();
+  R.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); R.enregistre = false;
+  if (!$('nomS').value) $('nomS').value = $('nom').value.trim(); $('saveMsg').textContent = ''; $('bSave').disabled = false; $('bSave').textContent = 'Enregistrer le test';
+  $('scrub').hidden = true; $('scrubInfo').textContent = '';
+  on('s4'); preparerLecture(); graph(); allerA(R.p.t0 - 0.3);
+  $('s4').scrollIntoView({ behavior: 'smooth' });
+}
+function graph() {
+  const s = $('chart'), R = S.res; if (!R) return;
+  const W = s.clientWidth, H = s.clientHeight, pad = { l: 36, r: 10, t: 22, b: 28 };
+  const tMax = Math.max(R.splits.length ? R.splits[R.splits.length - 1].t + 0.3 : 4, 1), vMax = Math.ceil(Math.max(R.p.v, ...R.vit.filter(z => z.t > 0 && z.t < tMax).map(z => z.v)) + 1);
+  const X = t => pad.l + (t / tMax) * (W - pad.l - pad.r), Y = v => H - pad.b - (v / vMax) * (H - pad.t - pad.b);
+  let g = '';
+  for (let v = 0; v <= vMax; v += 2) g += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="currentColor" opacity=".12"/><text x="' + (pad.l - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">' + v + '</text>';
+  for (let t = 0; t <= tMax; t += 1) g += '<text x="' + X(t) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">' + t + '</text>';
+  R.splits.filter(z => z.d % 10 === 0 || W > 520).forEach(z => { g += '<line x1="' + X(z.t) + '" x2="' + X(z.t) + '" y1="' + Y(z.v) + '" y2="' + (H - pad.b) + '" stroke="currentColor" stroke-dasharray="3 4" opacity=".35"/><text x="' + X(z.t) + '" y="' + (Y(z.v) - 8) + '" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">' + z.d + ' m</text>'; });
+  R.vit.filter(z => z.t > -0.3 && z.t < tMax).forEach(z => g += '<circle cx="' + X(Math.max(0, z.t)) + '" cy="' + Y(Math.max(0, z.v)) + '" r="3.2" fill="#5aa0ff"/>');
+  let d = ''; for (let t = 0; t <= tMax; t += tMax / 120) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(vm(t + R.t0c, R.p)).toFixed(1);
+  g += '<path d="' + d + '" fill="none" stroke="#e3402a" stroke-width="3"/>';
+  g += '<text x="' + pad.l + '" y="14" font-size="12" fill="currentColor" opacity=".6">m/s</text><text x="' + (W - pad.r) + '" y="' + (H - 8 - 14) + '" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">temps (s)</text>';
+  g += '<g id="cur" pointer-events="none"><line id="curL" y1="' + pad.t + '" y2="' + (H - pad.b) + '" stroke="#e3402a" stroke-width="2"/><circle id="curP" r="7" fill="#e3402a" stroke="#fff" stroke-width="2.5"/><text id="curT" font-size="14" font-weight="700" fill="currentColor"></text></g>';
+  s.innerHTML = g; S.gx = { X, Y, pad, W, H, tMax }; curseur(S.tCur);
+}
+const ro = new ResizeObserver(graph); ro.observe($('chart'));
+
+/* ---------- Lecture synchronisée : vidéo qui suit l'athlète + curseur sur la courbe ---------- */
+const pv = $('pv'), pctx = pv.getContext('2d');
+let LEC = null, enLecture = false;
+function preparerLecture() {
+  const D = S.samples, R = S.res;
+  // cadrage lissé (±0,15 s) autour du coureur, pour un zoom qui ne tremble pas
+  LEC = D.map((z, i) => { const W = D.filter(s => Math.abs(s.t - z.t) <= 0.15);
+    const m = f => W.reduce((a, s) => a + f(s), 0) / W.length;
+    return { t: z.t, cx: m(s => (s.box[0] + s.box[2]) / 2), cy: m(s => (s.box[1] + s.box[3]) / 2), h: m(s => s.box[3] - s.box[1]) }; });
+  const ar = VW / VH, w = Math.min(960, pv.parentElement.clientWidth * (devicePixelRatio || 1));
+  pv.width = Math.round(w); pv.height = Math.round(w / ar);
+  S.tDeb = Math.max(0, R.p.t0 - 0.5); S.tFin = Math.min(vid.duration / +$('ralenti').value, D[D.length - 1].t + 0.3);
+}
+function prochePas(t) {                    // échantillon le plus proche (recherche dichotomique)
+  const D = S.samples; let lo = 0, hi = D.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (D[m].t < t) lo = m; else hi = m; }
+  return Math.abs(D[lo].t - t) <= Math.abs(D[hi].t - t) ? lo : hi;
+}
+function cadre(t) {                        // interpolation du cadrage
+  const L = LEC; if (!L || !L.length) return null; if (t <= L[0].t) return L[0]; if (t >= L[L.length - 1].t) return L[L.length - 1];
+  let i = prochePas(t); if (L[i].t > t) i--; const a = L[i], b = L[i + 1] || a, k = b.t > a.t ? (t - a.t) / (b.t - a.t) : 0;
+  return { cx: a.cx + k * (b.cx - a.cx), cy: a.cy + k * (b.cy - a.cy), h: a.h + k * (b.h - a.h) };
+}
+function dessineLecture(t) {
+  const R = S.res; if (!R) return;
+  const Wc = pv.width, Hc = pv.height, k = Wc / 640;
+  let sx = 0, sy = 0, sw = VW, sh = VH;
+  const c = cadre(t);
+  if ($('zoom').checked && c) {
+    sh = Math.min(VH, Math.max(c.h * VH * 3, VH * 0.28)); sw = sh * VW / VH;
+    sx = Math.min(Math.max(c.cx * VW - sw / 2, 0), VW - sw); sy = Math.min(Math.max(c.cy * VH - sh * 0.55, 0), VH - sh);
+  }
+  pctx.drawImage(vid, sx, sy, sw, sh, 0, 0, Wc, Hc);
+  const U = p => [(p[0] * VW - sx) / sw * Wc, (p[1] * VH - sy) / sh * Hc], z = VW / sw;
+  // repères au sol
+  if (S.H) { const L = S.larg;
+    const seg = (a, b, w, col) => { const p = U(ap(S.H, a[0], a[1])), q = U(ap(S.H, b[0], b[1])); pctx.strokeStyle = col; pctx.lineWidth = w * k; pctx.beginPath(); pctx.moveTo(p[0], p[1]); pctx.lineTo(q[0], q[1]); pctx.stroke(); };
+    seg([0, 0], [S.dmax, 0], 1.5, 'rgba(255,255,255,.7)'); seg([0, L], [S.dmax, L], 1.5, 'rgba(255,255,255,.7)');
+    for (let d = 0; d <= S.dmax + 1e-6; d += 5) { seg([d, -0.2], [d, L + 0.2], d % 10 ? 1.5 : 3, '#fff');
+      const p = U(ap(S.H, d, -0.5)); pctx.font = 'bold ' + Math.round(14 * k) + 'px system-ui'; pctx.textAlign = 'center';
+      pctx.lineWidth = 3 * k; pctx.strokeStyle = 'rgba(0,0,0,.6)'; pctx.strokeText(d + ' m', p[0], p[1] + 12 * k); pctx.fillStyle = '#fff'; pctx.fillText(d + ' m', p[0], p[1] + 12 * k); } }
+  const i = prochePas(t), s = S.samples[i], vu = s && Math.abs(s.t - t) < 0.06;
+  // traînée des appuis sur 0,6 s
+  pctx.fillStyle = 'rgba(227,64,42,.55)';
+  for (let j = i; j >= 0 && S.samples[j].t > t - 0.6; j -= Math.max(1, Math.round(S.samples.length / 300))) { if (S.samples[j].t > t) continue; const q = U(S.samples[j].p); pctx.beginPath(); pctx.arc(q[0], q[1], 3 * k, 0, 7); pctx.fill(); }
+  const tc = t - R.t0c, v = tc > 0 ? vm(t, R.p) : 0;
+  if (vu) {
+    const a = U([s.box[0], s.box[1]]), b = U([s.box[2], s.box[3]]), m = 6 * k;
+    pctx.strokeStyle = '#e3402a'; pctx.lineWidth = 3 * k; pctx.lineJoin = 'round';
+    // cible : coins de cadre plutôt qu'un rectangle plein
+    const x0 = a[0] - m, y0 = a[1] - m, x1 = b[0] + m, y1 = b[1] + m, l = Math.min(x1 - x0, y1 - y0) * 0.3;
+    pctx.beginPath(); [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([x, y, dx, dy]) => { pctx.moveTo(x + dx * l, y); pctx.lineTo(x, y); pctx.lineTo(x, y + dy * l); }); pctx.stroke();
+    const txt = fmt(Math.max(0, tc > 0 ? xm(t, R.p) : s.X), 1) + ' m · ' + fmt(v, 1) + ' m/s';
+    pctx.font = 'bold ' + Math.round(16 * k) + 'px system-ui'; pctx.textAlign = 'center';
+    const tw = pctx.measureText(txt).width + 14 * k, tx = Math.min(Math.max((x0 + x1) / 2, tw / 2), Wc - tw / 2), ty = Math.max(y0 - 10 * k, 22 * k);
+    pctx.fillStyle = 'rgba(227,64,42,.92)'; pctx.fillRect(tx - tw / 2, ty - 18 * k, tw, 24 * k); pctx.fillStyle = '#fff'; pctx.fillText(txt, tx, ty);
+  }
+  // chrono en haut à gauche
+  pctx.textAlign = 'left'; pctx.font = '800 ' + Math.round(30 * k) + 'px "Barlow Condensed","Arial Narrow",system-ui';
+  const ch = tc < 0 ? '0,00 s' : fmt(tc, 2) + ' s'; const cw = pctx.measureText(ch).width + 18 * k;
+  pctx.fillStyle = 'rgba(11,19,48,.75)'; pctx.fillRect(8 * k, 8 * k, cw, 38 * k); pctx.fillStyle = '#fff'; pctx.fillText(ch, 17 * k, 37 * k);
+  S.tCur = t; curseur(t);
+  $('pscrub').value = Math.round(1000 * (t - S.tDeb) / ((S.tFin - S.tDeb) || 1));
+}
+function curseur(t) {
+  const G = S.gx, R = S.res; if (!G || !R || t == null || !$('curL')) return;
+  const tc = Math.min(Math.max(t - R.t0c, 0), G.tMax), x = G.X(tc), v = t - R.t0c > 0 ? vm(t, R.p) : 0, y = G.Y(v);
+  $('curL').setAttribute('x1', x); $('curL').setAttribute('x2', x); $('curP').setAttribute('cx', x); $('curP').setAttribute('cy', y);
+  const T = $('curT'); T.textContent = fmt(v, 1) + ' m/s · ' + fmt(Math.max(0, xm(t, R.p)), 1) + ' m';
+  const droite = x > G.W * 0.62; T.setAttribute('x', droite ? x - 10 : x + 10); T.setAttribute('y', Math.max(G.pad.t + 14, y - 12)); T.setAttribute('text-anchor', droite ? 'end' : 'start');
+}
+const attenteSeek = t => seek(t * +$('ralenti').value);
+async function allerA(t) { if (!S.res) return; pause(); t = Math.min(Math.max(t, S.tDeb), S.tFin); await attenteSeek(t); dessineLecture(t); }
+function pause() { if (enLecture) { enLecture = false; vid.pause(); $('bPlay').textContent = '▶ Lire'; } }
+function lire() {
+  const fac = +$('ralenti').value, r = $('vitL').value;
+  let t = vid.currentTime / fac; if (t >= S.tFin - 0.02 || t < S.tDeb) t = S.tDeb;
+  vid.currentTime = t * fac; vid.playbackRate = r === 'reel' ? Math.min(fac, 16) : +r; vid.muted = true;
+  enLecture = true; $('bPlay').textContent = '❚❚ Pause';
+  const tick = (now, meta) => { if (!enLecture) return; const tt = (meta ? meta.mediaTime : vid.currentTime) / fac;
+    dessineLecture(tt); if (tt >= S.tFin) { pause(); return; } boucle(); };
+  const boucle = () => 'requestVideoFrameCallback' in vid ? vid.requestVideoFrameCallback(tick) : requestAnimationFrame(() => tick());
+  vid.play().then(boucle, () => pause());
+}
+$('bPlay').onclick = () => enLecture ? pause() : lire();
+$('vitL').onchange = () => { if (enLecture) { pause(); lire(); } };
+$('zoom').onchange = () => { if (!enLecture && S.tCur != null) dessineLecture(S.tCur); };
+$('pscrub').oninput = () => allerA(S.tDeb + $('pscrub').value / 1000 * (S.tFin - S.tDeb));
+$('chart').addEventListener('pointerdown', e => { const G = S.gx; if (!G || !S.res) return;
+  const r = $('chart').getBoundingClientRect(), tc = ((e.clientX - r.left) - G.pad.l) / (G.W - G.pad.l - G.pad.r) * G.tMax;
+  allerA(tc + S.res.t0c); });
+vid.addEventListener('ended', pause);
+
+/* ---------- Relecture image par image, avec le coureur et sa distance ---------- */
+async function scrubTo(tReel) {
+  const fac = +$('ralenti').value; if (!vid.duration) return;
+  $('scrub').value = Math.round(1000 * tReel * fac / vid.duration);
+  await seek(tReel * fac);
+  const s = S.samples.reduce((b, z) => Math.abs(z.t - tReel) < Math.abs((b ? b.t : 1e9) - tReel) ? z : b, null);
+  const R = S.res, tc = R ? tReel - R.t0c : null;
+  dessine(s && Math.abs(s.t - tReel) < 0.05 ? { p: s.p, box: s.box, txt: fmt(s.X, 1) + ' m' + (R && tc > 0 ? ' · ' + fmt(vm(tReel, R.p), 1) + ' m/s' : '') } : null);
+  $('scrubInfo').textContent = 'Temps vidéo ' + fmt(tReel, 2) + ' s' + (R ? ' · chrono ' + fmt(tc, 2) + ' s' : '');
+  $('s2').scrollIntoView({ block: 'nearest' });
+}
+$('scrub').oninput = () => { const fac = +$('ralenti').value; scrubTo($('scrub').value / 1000 * vid.duration / fac); };
+$('bStartHere').onclick = () => { const fac = +$('ralenti').value, t = $('scrub').value / 1000 * vid.duration / fac; S.attenteDepart = false; $('manStart').hidden = true; calculer(null, t); };
+
+/* ---------- Copier, télécharger, historique ---------- */
+const copier = (txt, b) => { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copié ✓'; setTimeout(() => b.textContent = b.dataset.t, 1500); }, () => { $('out').value = txt; $('out').select(); }); };
+$('bCopy').dataset.t = $('bCopy').textContent; $('bCsv').dataset.t = $('bCsv').textContent;
+$('bCopy').onclick = () => copier($('out').value, $('bCopy'));
+$('bCsv').onclick = () => copier(S.csv || '', $('bCsv'));
+try { if (window.self !== window.top) $('bDl').hidden = true; } catch (e) { $('bDl').hidden = true; }
+$('bDl').onclick = () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.csv || ''], { type: 'text/csv' })); a.download = ($('nom').value || 'sprint') + '.csv'; a.click(); } catch (e) {} };
+function sauver(nom, R) { try { const H = JSON.parse(localStorage.getItem('sprintHist') || '[]'); H.unshift({ nom, date: new Date().toLocaleDateString('fr-FR'), d: R.dFin, t: R.splits.length ? R.splits[R.splits.length - 1].t : null, s10: (R.splits.find(z => z.d === 10) || {}).t, v: R.p.v, tau: R.p.tau, F0: R.fv && R.fv.F0, Pmax: R.fv && R.fv.Pmax });
+  localStorage.setItem('sprintHist', JSON.stringify(H.slice(0, 60))); } catch (e) {} }
+function histo() { let H = []; try { H = JSON.parse(localStorage.getItem('sprintHist') || '[]'); } catch (e) {}
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('hist').innerHTML = H.length ? '<tr><th>Athlète</th><th>Date</th><th>Distance</th><th>Temps</th><th>10 m</th><th>Vmax</th><th>F0</th><th>Pmax</th></tr>' + H.map(h => '<tr><td>' + esc(h.nom) + '</td><td>' + esc(h.date) + '</td><td>' + h.d + ' m</td><td>' + fmt(h.t, 2) + '</td><td>' + fmt(h.s10, 2) + '</td><td>' + fmt(h.v, 2) + '</td><td>' + fmt(h.F0, 2) + '</td><td>' + fmt(h.Pmax, 1) + '</td></tr>').join('') : '<tr><td>Aucune analyse enregistrée sur ce téléphone.</td></tr>'; }
+histo();
+
+/* ---------- Enregistrement dans le classeur (via le script de l'appli de suivi, session coach) ---------- */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwtVnrJY6CACjkgPizlrG82kc35Opf4WKPIf09dctZ6jpZU1VMam7Ztuwwue7VnvCqJzA/exec';
+const tok = (v) => { try { if (v === undefined) return localStorage.getItem('sqa_coach'); if (v === null) localStorage.removeItem('sqa_coach'); else localStorage.setItem('sqa_coach', v); } catch (e) { return null; } };
+function api(payload) {
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow',
+    body: JSON.stringify(Object.assign({ action: 'coach', token: tok() }, payload)) })
+    .then(r => r.json(), () => { throw new Error('RESEAU'); })
+    .then(res => { if (res.ok) return res.data; if (res.error === 'SESSION') { tok(null); majLogin(); throw new Error('Session coach terminée : retape ton code.'); } throw new Error(res.error); });
+}
+const msgS = (t, ok) => { $('saveMsg').innerHTML = t ? '<span class="' + (ok ? 'okb' : 'warn') + '" style="display:block">' + t + '</span>' : ''; };
+const errS = e => msgS(e.message === 'RESEAU' ? 'Pas de connexion avec le classeur. Hors ligne, ou page ouverte ailleurs que sur ta page GitHub (…/suivi/sprint.html) : l\'enregistrement ne marche que là.' : e.message);
+function majLogin() { $('loginBox').hidden = !!tok(); }
+function chargerListe() {
+  if (!tok()) return;
+  api({ op: 'sprintListe' }).then(d => {
+    $('listeAth').innerHTML = (d.athletes || []).map(n => '<option value="' + n.replace(/"/g, '&quot;') + '">').join('');
+    S.noms = d.athletes || [];
+    if (d.url) { $('lienSS').href = d.url; $('lienSS').hidden = false; }
+  }).catch(() => {});
+}
+$('bLogin').onclick = () => { const c = $('ccode').value.trim(); if (!c) return; $('bLogin').disabled = true;
+  api({ op: 'login', code: c }).then(d => { tok(d.token); $('ccode').value = ''; majLogin(); msgS('Connecté.', true); chargerListe(); }).catch(errS).finally(() => $('bLogin').disabled = false); };
+$('bSave').onclick = () => {
+  const R = S.res; if (!R) return;
+  if (!tok()) { majLogin(); msgS('Connecte-toi d\'abord avec ton code coach.'); return; }
+  const nom = $('nomS').value.trim(); if (!nom) { msgS('Indique le nom de l\'athlète.'); $('nomS').focus(); return; }
+  if (R.enregistre) { msgS('Ce test est déjà enregistré.', true); return; }
+  const nouveau = S.noms && S.noms.length && !S.noms.some(n => n.toLowerCase() === nom.toLowerCase());
+  if (nouveau && !$('bSave').dataset.ok) { $('bSave').dataset.ok = '1'; msgS('« ' + nom + ' » n\'est pas dans la liste des athlètes. Vérifie l\'orthographe (sinon l\'historique sera séparé), puis touche à nouveau « Enregistrer ».'); return; }
+  delete $('bSave').dataset.ok;
+  const sp = {}; R.splits.forEach(z => { if (z.d % 5 === 0 && z.d <= 30) sp[z.d] = +z.t.toFixed(3); });
+  const fv = R.fv || {};
+  const test = { id: R.id, nom, date: $('dTest').value, remarque: $('rem').value.trim(), masse: num('masse'), taille: num('taille'), temp: num('temp'),
+    splits: sp, vmax: R.p.v, tau: R.p.tau, fv: { F0: fv.F0, V0: fv.V0, Pmax: fv.Pmax, RFmax: fv.RFmax, DRF: fv.DRF, RF10: fv.RF10 },
+    distance: R.dFin, depart: R.tMan != null ? 'man' : R.tSig != null ? 'son' : 'mvt', ralenti: +$('ralenti').value, rmse: +R.rmse.toFixed(3), couverture: Math.round(S.couverture * 100),
+    mesures: S.samples.map(z => [z.t - R.t0c, z.X]) };
+  $('bSave').disabled = true; $('bSave').textContent = 'Enregistrement…'; msgS('');
+  api({ op: 'sprintSave', test }).then(d => {
+    R.enregistre = true; $('bSave').textContent = 'Enregistré ✓';
+    if (d.url) { $('lienSS').href = d.url; $('lienSS').hidden = false; }
+    msgS(d.deja ? 'Ce test était déjà dans le classeur.' : 'Test enregistré pour ' + nom + ' (ligne ' + d.ligne + ' du classeur).', true);
+  }).catch(e => { $('bSave').disabled = false; $('bSave').textContent = 'Enregistrer le test'; errS(e); });
+};
+$('dTest').value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+majLogin(); chargerListe();
+window.__S = S;
+}
+</script>
+</body>
+</html>
