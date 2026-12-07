@@ -92,12 +92,15 @@ details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:8px}
 .legend b{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
 #scrub{width:100%;margin-top:10px;padding:0}
+.frow{display:flex;align-items:center;gap:8px;margin-top:10px}.frow input{flex:1;margin:0;padding:0;accent-color:var(--piste);height:32px}.frow button{min-width:48px;padding:0 10px}
 </style>
 <section class="card off" id="s2">
   <p class="lock">🔒 Choisis d'abord la vidéo (étape 1).</p>
   <h2><i>2</i>Les repères</h2>
   <p class="note" id="s2msg">Touche un plot sur l'image pour que l'appli apprenne sa couleur, puis « Trouver les plots ».</p>
   <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="frow"><button id="fPrev" aria-label="Image précédente">◀</button><input type="range" id="repT" min="0" max="1000" value="0" aria-label="Choisir l'image de la vidéo"><button id="fNext" aria-label="Image suivante">▶</button></div>
+  <p class="note" id="repTxt">Fais glisser pour choisir l'image où les plots et les lignes se voient le mieux (personne devant), puis place tes repères.</p>
   <div class="legend"><span><b style="background:#ffb000"></b>plots trouvés</span><span><b style="background:#fff"></b>couloir et repères tous les 5 m</span><span><b style="background:var(--rouge)"></b>coureur suivi</span></div>
   <div class="row">
     <button class="p" id="bPlots">Trouver les plots</button>
@@ -266,7 +269,7 @@ $('file').onchange = async () => {
   $('vinfo').textContent = 'Vidéo ' + VW + ' × ' + VH + ', ' + fmt(vid.duration, 1) + ' s' + (fps ? ', ' + Math.round(fps) + ' images/s' : '') + (fac > 1 ? ' (soit ' + fmt(vid.duration / fac, 1) + ' s réelles en ralenti ×' + fac + ')' : '') + '.' +
     (S.autoRal ? ' Elle est enregistrée à ' + Math.round(fps) + ' images/s et lue en temps réel : réglage « Ralenti » remis sur « Temps réel ».' : fps && fps > 90 ? ' Haute fréquence : précision au top.' : '');
   S.pts = []; S.gates = null; S.H = null; S.samples = []; S.res = null; S.manual = null; S.fondIm = null; S.color = null;
-  await seek(Math.min(0.2, vid.duration / 10)); dessine();
+  S.tRep = S.tVise = Math.min(0.2, vid.duration / 10); await seek(S.tRep); dessine(); majRepT();
   on('s2'); on('s3', false); on('s4', false);
   $('s2').scrollIntoView({ behavior: 'smooth' });
 };
@@ -281,15 +284,23 @@ function dessine(over) {
     seg([0, 0], [Dm, 0], 2, 'rgba(255,255,255,.9)'); seg([0, L], [Dm, L], 2, 'rgba(255,255,255,.9)');
     for (let d = 0; d <= Dm + 1e-6; d += 5) {
       seg([d, -0.25], [d, L + 0.25], d % 10 === 0 ? 3 : 1.5, d % 10 === 0 ? '#fff' : 'rgba(255,255,255,.75)');
-      const p = U(ap(S.H, d, -0.55)); ctx.font = 'bold ' + Math.round(15 * k) + 'px Barlow, sans-serif'; ctx.textAlign = 'center';
+      const p = U(ap(S.H, d, -0.55)); ctx.font = 'bold ' + Math.round(15 * k) + 'px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.lineWidth = 3 * k; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(d + ' m', p[0], p[1] + 12 * k); ctx.fillStyle = '#fff'; ctx.fillText(d + ' m', p[0], p[1] + 12 * k);
     }
   }
   S.pts.forEach((p, i) => { const q = U(p); ctx.fillStyle = '#ffb000'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(q[0], q[1], 6 * k, 0, 7); ctx.fill(); ctx.stroke(); });
-  if (S.gates) S.gates.forEach((g, i) => { const q = U(g.near); ctx.fillStyle = '#ffb000'; ctx.font = 'bold ' + Math.round(13 * k) + 'px Barlow'; ctx.fillText(fmt(g.d, 0) + ' m', q[0], q[1] + 22 * k); });
+  if (S.manual) S.manual.forEach((p, i) => { const q = U(p); ctx.font = 'bold ' + Math.round(15 * k) + 'px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4 * k; ctx.strokeStyle = '#000'; ctx.strokeText(String(i + 1), q[0], q[1] - 12 * k); ctx.fillStyle = '#ffb000'; ctx.fillText(String(i + 1), q[0], q[1] - 12 * k); });
+  if (S.loupe) {                                          // loupe ×3 en haut, du côté opposé au doigt
+    const [lu, lv] = S.loupe, R = 70 * k, src = 26 * k * VW / cv.width, cx = lu < 0.5 ? cv.width - R - 10 * k : R + 10 * k, cy = R + 10 * k;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
+    ctx.drawImage(vid, lu * VW - src, lv * VH - src, src * 2, src * 2, cx - R, cy - R, R * 2, R * 2);
+    ctx.restore(); ctx.lineWidth = 3 * k; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#e3402a'; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(cx - 14 * k, cy); ctx.lineTo(cx + 14 * k, cy); ctx.moveTo(cx, cy - 14 * k); ctx.lineTo(cx, cy + 14 * k); ctx.stroke();
+    const q = U(S.loupe); ctx.strokeStyle = '#e3402a'; ctx.beginPath(); ctx.arc(q[0], q[1], 7 * k, 0, 7); ctx.stroke();
+  }
   if (over) { const q = U(over.p); ctx.strokeStyle = '#e3402a'; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(q[0], q[1], 9 * k, 0, 7); ctx.stroke();
     if (over.box) { ctx.strokeRect(over.box[0] * cv.width, over.box[1] * cv.height, (over.box[2] - over.box[0]) * cv.width, (over.box[3] - over.box[1]) * cv.height); }
-    if (over.txt) { ctx.font = 'bold ' + Math.round(18 * k) + 'px Barlow'; ctx.lineWidth = 4 * k; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(over.txt, q[0], q[1] - 16 * k); ctx.fillStyle = '#fff'; ctx.fillText(over.txt, q[0], q[1] - 16 * k); } }
+    if (over.txt) { ctx.font = 'bold ' + Math.round(18 * k) + 'px system-ui, sans-serif'; ctx.lineWidth = 4 * k; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(over.txt, q[0], q[1] - 16 * k); ctx.fillStyle = '#fff'; ctx.fillText(over.txt, q[0], q[1] - 16 * k); } }
 }
 
 /* ---------- Plots : couleur apprise par un toucher, puis détection ---------- */
@@ -307,16 +318,59 @@ function composantes(mask, w, h, minA) {   // composantes 8-connexes : [{n, sx, 
   }
   return out;
 }
-cv.addEventListener('click', ev => {
-  const r = cv.getBoundingClientRect(), u = (ev.clientX - r.left) / r.width, v = (ev.clientY - r.top) / r.height;
-  if (S.manual) return manuelPoint(u, v);
+/* Curseur : choisir l'image de la vidéo sur laquelle on place les repères */
+let enSeek = false, cible = null;
+async function voirImage(t) {
+  cible = S.tVise = Math.min(Math.max(0, t), vid.duration - 0.001); if (enSeek) return; enSeek = true;
+  while (cible != null) { const c = cible; cible = null; await seek(c); }
+  enSeek = false; S.tRep = vid.currentTime; dessine(); majRepT();
+}
+function majRepT() {
+  if (!vid.duration) return; const fac = +$('ralenti').value;
+  $('repT').value = Math.round(1000 * (S.tRep || 0) / vid.duration);
+  $('repTxt').textContent = 'Image à ' + fmt((S.tRep || 0) / fac, 2) + ' s' + (fac > 1 ? ' (temps réel)' : '') + '. Fais glisser pour choisir celle où les plots et les lignes se voient le mieux, puis place tes repères.';
+}
+const pasImage = () => 1 / (S.fps && S.fps > 1 ? S.fps : 30);
+$('repT').oninput = () => voirImage($('repT').value / 1000 * vid.duration);
+const ici = () => enSeek && S.tVise != null ? S.tVise : (S.tRep || 0);
+$('fPrev').onclick = () => voirImage(ici() - pasImage());
+$('fNext').onclick = () => voirImage(ici() + pasImage());
+
+/* Toucher l'image : placer un point (mode manuel), déplacer un repère existant (glisser), ou apprendre la couleur d'un plot */
+const posEv = ev => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))]; };
+let geste = null;
+function pointProche(u, v) {        // un repère sous le doigt (rayon ≈ 22 px à l'écran)
+  if (!S.gatesRaw) return null; const r = cv.getBoundingClientRect(); let best = null, bd = 22;
+  S.gatesRaw.forEach(g => ['near', 'far'].forEach(k => { const d = Math.hypot((g[k][0] - u) * r.width, (g[k][1] - v) * r.height); if (d < bd) { bd = d; best = g[k]; } }));
+  return best;
+}
+function majTactile() { cv.style.touchAction = S.manual || S.gatesRaw ? 'none' : 'auto'; }
+cv.addEventListener('pointerdown', ev => {
   if (S.attenteDepart) return;
-  const x = Math.round(u * cv.width), y = Math.round(v * cv.height), d = ctx.getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data;
+  const [u, v] = posEv(ev);
+  if (S.manual) { geste = { type: 'pose', p: [u, v] }; S.loupe = [u, v]; dessine(); }
+  else { const pt = pointProche(u, v); geste = pt ? { type: 'glisse', pt } : { type: 'tap', u, v }; if (pt) { S.loupe = pt.slice(); dessine(); } }
+  if (geste.type !== 'tap') { cv.setPointerCapture(ev.pointerId); ev.preventDefault(); }
+});
+cv.addEventListener('pointermove', ev => {
+  if (!geste || geste.type === 'tap') return; const [u, v] = posEv(ev);
+  if (geste.type === 'pose') { geste.p = [u, v]; S.loupe = [u, v]; dessine(); }
+  else { geste.pt[0] = u; geste.pt[1] = v; S.loupe = [u, v]; recalculH(); dessine(); }
+});
+const finGeste = ev => {
+  if (!geste) return; const g = geste; geste = null; S.loupe = null;
+  if (g.type === 'pose') return manuelPoint(g.p[0], g.p[1]);
+  if (g.type === 'glisse') { $('repMsg').innerHTML = ''; appliquerPortes(); return; }
+  // simple toucher : apprendre la couleur du plot
+  const x = Math.round(g.u * cv.width), y = Math.round(g.v * cv.height); dessine();
+  const d = ctx.getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data;
   let r0 = 0, g0 = 0, b0 = 0; for (let i = 0; i < d.length; i += 4) { r0 += d[i]; g0 += d[i + 1]; b0 += d[i + 2]; }
   S.color = hsv(r0 / 25, g0 / 25, b0 / 25);
   $('s2msg').textContent = 'Couleur du plot apprise. Touche « Trouver les plots ».';
-  dessine(); ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 3; ctx.strokeRect(x - 10, y - 10, 20, 20);
-});
+  ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 3; ctx.strokeRect(x - 10, y - 10, 20, 20);
+};
+cv.addEventListener('pointerup', finGeste);
+cv.addEventListener('pointercancel', () => { geste = null; S.loupe = null; dessine(); });
 /* Image de fond (médiane de 21 images) : les personnes qui bougent disparaissent, les plots restent */
 async function fondImage() {
   if (S.fondIm) return S.fondIm;
@@ -332,6 +386,7 @@ async function fondImage() {
 async function trouverPlots() {
   $('bPlots').disabled = true;
   const w = cv.width, h = cv.height, im = (await fondImage()).data, m = new Uint8Array(w * h);
+  await seek(S.tRep || 0);                                  // revient à l'image choisie avec le curseur
   $('bPlots').disabled = false; $('s2msg').textContent = 'Plots cherchés sur l\'image de fond (sans les coureurs).';
   const C = S.color || [25, 0.75, 0.9];        // par défaut : orange
   const dh = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
@@ -357,15 +412,18 @@ function rangerPlots() {
   else msg.innerHTML = '';
   S.gatesRaw = G; appliquerPortes();
 }
-function appliquerPortes() {
+function recalculH() {
   const esp = num('esp') || 10, L = num('larg') || 1.22, G = S.flip ? S.gatesRaw.slice().reverse() : S.gatesRaw;
   S.gates = G.map((g, i) => ({ near: g.near, far: g.far, d: i * esp })); S.larg = L; S.dmax = (G.length - 1) * esp;
   const src = [], dst = []; S.gates.forEach(g => { src.push([g.d, 0]); dst.push(g.near); src.push([g.d, L]); dst.push(g.far); });
   S.H = homographie(src, dst); S.Hi = S.H && inv3(S.H);
+}
+function appliquerPortes() {
+  recalculH(); majTactile(); S.res = null; on('s4', false);
   // contrôle : erreur de reprojection des plots (en m)
   let err = 0; S.gates.forEach(g => { const a = ap(S.Hi, g.near[0], g.near[1]); err = Math.max(err, Math.abs(a[0] - g.d)); });
   $('repMsg').innerHTML += '<div class="' + (err < 0.5 ? 'okb' : 'warn') + '">' + S.gates.length + ' portes : ' + S.gates.map(g => fmt(g.d, 0) + ' m').join(', ') + '. Écart des plots au modèle de la piste : ' + fmt(err, 2) + ' m.' +
-    ' Vérifie que les repères blancs tombent juste sur la piste, et que 0 m est bien au départ (sinon « Inverser le sens »).</div>';
+    ' Vérifie que les repères blancs tombent juste sur la piste, et que 0 m est bien au départ (sinon « Inverser le sens »).<br><b>Un point mal placé ? Fais-le glisser avec le doigt.</b></div>';
   dessine(); on('s3');
 }
 $('bPlots').onclick = () => { S.flip = false; trouverPlots().catch(e => $('repMsg').innerHTML = '<div class="warn">' + e.message + '</div>'); };
@@ -373,15 +431,30 @@ $('bInv').onclick = () => { if (!S.gatesRaw) return; S.flip = !S.flip; $('repMsg
 $('esp').onchange = $('larg').onchange = () => { if (S.gatesRaw) { $('repMsg').innerHTML = ''; appliquerPortes(); } };
 /* Mode manuel : 4 points (départ proche, départ loin, arrivée proche, arrivée loin) */
 const ETAPES = ['départ, côté proche de toi', 'départ, côté loin', 'repère d\'arrivée, côté proche', 'repère d\'arrivée, côté loin'];
-$('bMan').onclick = () => { S.manual = []; S.pts = []; S.gates = null; S.H = null; dessine(); $('manBox').hidden = false; $('repMsg').innerHTML = '';
-  $('manBox').innerHTML = 'Touche le point : <b>' + ETAPES[0] + '</b>. Les deux côtés = les bords du couloir (ou deux plots).'; };
-function manuelPoint(u, v) {
-  S.manual.push([u, v]); S.pts = S.manual.slice(); dessine();
-  if (S.manual.length < 4) { $('manBox').innerHTML = 'Touche le point : <b>' + ETAPES[S.manual.length] + '</b>.'; return; }
-  $('manBox').innerHTML = '<label>Distance entre le départ et ce repère (m)<input id="dman" type="number" inputmode="decimal" value="30"></label><div class="row"><button class="p" id="okMan">Valider</button></div>';
-  $('okMan').onclick = () => { const d = parseFloat(String($('dman').value).replace(',', '.')) || 30;
+let avantManuel = null;
+$('bMan').onclick = () => {
+  avantManuel = S.gatesRaw ? { g: S.gatesRaw, flip: S.flip, esp: $('esp').value } : null;
+  S.manual = []; S.pts = []; S.gates = null; S.gatesRaw = null; S.H = null; majTactile(); dessine(); $('manBox').hidden = false; $('repMsg').innerHTML = ''; on('s3', false); on('s4', false);
+  etapeManuel();
+};
+function etapeManuel() {
+  const n = S.manual.length;
+  $('manBox').innerHTML = (n < 4 ? 'Point ' + (n + 1) + ' sur 4 : touche <b>' + ETAPES[n] + '</b>. Garde le doigt appuyé et glisse pour viser avec la loupe, lâche pour poser.'
+      : '<label>Distance entre le départ et le repère d\'arrivée (m)<input id="dman" type="number" inputmode="decimal" value="' + (num('esp') && num('esp') >= 5 ? num('esp') * Math.max(1, (S.gatesRaw || []).length - 1) : 30) + '"></label>') +
+    '<div class="row">' + (n === 4 ? '<button class="p" id="okMan">Valider</button>' : '') +
+    '<button id="undoMan"' + (n ? '' : ' disabled') + '>↶ Annuler le dernier point</button><button id="resetMan"' + (n ? '' : ' disabled') + '>Recommencer</button><button id="quitMan">Quitter</button></div>';
+  $('undoMan').onclick = () => { S.manual.pop(); S.pts = S.manual.slice(); dessine(); etapeManuel(); };
+  $('resetMan').onclick = () => { S.manual = []; S.pts = []; dessine(); etapeManuel(); };
+  $('quitMan').onclick = () => { S.manual = null; S.pts = []; $('manBox').hidden = true;
+    if (avantManuel) { S.gatesRaw = avantManuel.g; S.flip = avantManuel.flip; $('esp').value = avantManuel.esp; appliquerPortes(); } else { majTactile(); dessine(); } };
+  if (n === 4) $('okMan').onclick = () => { const d = parseFloat(String($('dman').value).replace(',', '.'));
+    if (!(d >= 2 && d <= 120)) { $('dman').focus(); return; }
     S.gatesRaw = [{ near: S.manual[0], far: S.manual[1] }, { near: S.manual[2], far: S.manual[3] }];
-    S.manual = null; $('manBox').hidden = true; S.flip = false; $('esp').value = d; appliquerPortes(); };
+    S.manual = null; S.pts = []; $('manBox').hidden = true; S.flip = false; $('esp').value = d; appliquerPortes(); };
+}
+function manuelPoint(u, v) {
+  if (!S.manual || S.manual.length >= 4) return;
+  S.manual.push([u, v]); S.pts = S.manual.slice(); dessine(); etapeManuel();
 }
 
 /* ---------- Analyse : fond médian, suivi du coureur dans le couloir, position projetée sur la piste ---------- */
