@@ -542,7 +542,7 @@ function compose(to, label, push, preset, ath){
 
 
 /* ---------- Fiche détaillée d'un athlète (courbes, douleurs, bilans) + export PDF ---------- */
-const PERF = { 'CMJ':'cm', '30 m lancé':'s', '30 m départ':'s', '60 m':'s', '100 m':'s', '150 m':'s', '200 m':'s', '300 m':'s', '400 m':'s', 'Vmax':'m/s', 'F0':'N/kg', 'V0':'m/s', 'Pmax':'W/kg', 'RSI':'m/s', 'Squat 1RM':'kg', 'Lactate':'mmol/L', 'Autre':'' };
+const PERF = { 'CMJ':'cm', '30 m lancé':'s', '30 m départ':'s', '60 m':'s', '100 m':'s', '150 m':'s', '200 m':'s', '300 m':'s', '400 m':'s', '10 m vidéo':'s', '30 m vidéo':'s', 'Vmax':'m/s', 'F0':'N/kg', 'V0':'m/s', 'Pmax':'W/kg', 'RSI':'m/s', 'Squat 1RM':'kg', 'Lactate':'mmol/L', 'Autre':'' };
 const mieuxBas = t => PERF[t] === 's' || t === 'Lactate';
 const JR = ['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 const dFR = k => { const p = k.split('-'); return p[2] + '/' + p[1]; };
@@ -619,6 +619,48 @@ function ficheperf(r){
   return '<div class="fsec"><h3>Performance</h3><div class="note2">▲ vert : mieux que la mesure d\'avant (chrono plus bas, saut plus haut). Toutes les mesures, pas seulement la période.</div>' +
     '<table class="ftab"><tr><th>Test</th><th class="n">Dernière</th><th class="n">Évolution</th><th class="n">Meilleure</th><th class="hm">Mesures</th></tr>' + rows + '</table>' +
     '<div class="gt" style="margin-top:12px">Dernières mesures</div><table class="ftab"><tr><th>Date</th><th>Test</th><th class="n">Valeur</th><th class="hm">Contexte</th></tr>' + hist + '</table></div>';
+}
+
+/* Tests sprint vidéo (page sprint.html) : temps de passage, vitesse par tranche de 5 m, profil F-V */
+function sprintFiche(f, ath){
+  const perf = [...f.querySelectorAll('.fsec')].find(x => /^Performance/.test((x.querySelector('h3') || {}).textContent || ''));
+  const box = document.createElement('div'); box.className = 'fsec'; box.id = 'secSprint';
+  if (perf) perf.after(box); else (f.querySelector('.page') || f).appendChild(box);
+  const lien = 'sprint.html?nom=' + encodeURIComponent(ath.name);
+  api({ op:'sprintHisto', nom: ath.name }, d => {
+    const T = (d && d.tests) || [];
+    const c = (v, n) => v == null ? '–' : v.toFixed(n == null ? 2 : n).replace('.', ',');
+    let h = '<h3>Tests sprint vidéo</h3>';
+    if (!T.length) { box.innerHTML = h + '<div class="empty2">Aucun test vidéo enregistré. <a href="' + lien + '">🎥 Analyser une vidéo de ' + esc(ath.name.split(' ')[0]) + '</a></div>'; return; }
+    const evo = (a, b, bas) => a == null || b == null ? '' : ' <b style="color:' + ((bas ? b - a : a - b) >= 0 ? '#22a06b' : '#e14628') + '">' + ((bas ? b - a : a - b) >= 0 ? '▲' : '▼') + '</b>';
+    h += '<div class="note2">Chronos depuis le premier mouvement (pas comparables aux cellules). ▲ vert : mieux que le test d\'avant.</div>';
+    h += '<div style="overflow-x:auto"><table class="ftab"><tr><th>Date</th><th class="n">5 m</th><th class="n">10 m</th><th class="n">20 m</th><th class="n">30 m</th><th class="n">Vmax</th><th class="n">F0</th><th class="n">Pmax</th></tr>' +
+      T.map((t, i) => { const p = T[i + 1] || {}, S = t.splits, P = p.splits || [];
+        return '<tr' + (i ? '' : ' style="font-weight:700"') + '><td>' + dFR(t.date) + '</td><td class="n">' + c(S[0]) + '</td><td class="n">' + c(S[1]) + evo(S[1], P[1], true) + '</td><td class="n">' + c(S[3]) + '</td><td class="n">' + c(S[5]) + evo(S[5], P[5], true) +
+          '</td><td class="n">' + c(t.vmax) + evo(t.vmax, p.vmax) + '</td><td class="n">' + c(t.F0) + evo(t.F0, p.F0) + '</td><td class="n">' + c(t.Pmax, 1) + '</td></tr>'; }).join('') + '</table></div>';
+    h += '<div class="gt" style="margin-top:12px">Vitesse moyenne par tranche de 5 m (m/s)</div>' + svgTranches(T.slice(0, 3));
+    const t = T[0];
+    h += '<div class="note2" style="margin-top:6px">Dernier test : τ ' + c(t.tau) + ' s · V0 ' + c(t.V0) + ' m/s · RFmax ' + c(t.RFmax, 1) + ' % · DRF ' + c(t.DRF, 1) + ' %' + (t.rmse != null ? ' · écart au modèle ' + c(t.rmse) + ' m' : '') + (t.rem ? ' · ' + esc(t.rem) : '') + '</div>';
+    h += '<div style="margin-top:8px"><a href="' + lien + '">🎥 Nouveau test vidéo</a>' + (d.url ? ' · <a href="' + d.url + '" target="_blank" rel="noopener">Ouvrir le classeur des tests</a>' : '') + '</div>';
+    box.innerHTML = h;
+  }, () => box.remove());
+}
+function svgTranches(T){
+  const W = largeurGraph(), H = 170, L = 40, R = 10, Tp = 14, B = 24, cols = ['#e14628', '#285ac8', '#9aa6c4'];
+  const V = T.map(t => { const S = [0].concat(t.splits); return t.splits.map((x, i) => x == null || S[i] == null ? null : 5 / (x - S[i])); });
+  const all = [].concat(...V).filter(v => v != null); if (!all.length) return '';
+  const lo = Math.floor(Math.min(...all) - 0.5), hi = Math.ceil(Math.max(...all) + 0.3);
+  const x = i => L + (W - L - R) * (i + 0.5) / 6, y = v => Tp + (H - Tp - B) * (1 - (v - lo) / (hi - lo));
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Vitesse par tranche de 5 m">';
+  for (let v = lo; v <= hi; v++) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e4e8f1"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" font-size="11" fill="#6b7699" text-anchor="end">' + v + '</text>';
+  ['0-5', '5-10', '10-15', '15-20', '20-25', '25-30'].forEach((l, i) => s += '<text x="' + x(i) + '" y="' + (H - 7) + '" font-size="10" fill="#6b7699" text-anchor="middle">' + l + ' m</text>');
+  V.slice().reverse().forEach((vs, k) => { const j = V.length - 1 - k, col = cols[j];
+    const pts = vs.map((v, i) => v == null ? null : [x(i), y(v), v]).filter(Boolean);
+    s += '<path d="' + pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('') + '" fill="none" stroke="' + col + '" stroke-width="' + (j ? 2 : 3) + '"' + (j ? ' stroke-dasharray="5 4"' : '') + '/>';
+    pts.forEach(q => s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="' + (j ? 3 : 4) + '" fill="' + col + '"><title>' + q[2].toFixed(2) + ' m/s</title></circle>');
+    if (!j) pts.forEach(q => s += '<text x="' + q[0] + '" y="' + (q[1] - 8) + '" font-size="11" font-weight="700" fill="' + col + '" text-anchor="middle">' + q[2].toFixed(1).replace('.', ',') + '</text>'); });
+  s += '</svg><div class="note2">' + T.map((t, j) => '<span style="color:' + cols[j] + ';font-weight:700">' + (j ? '- - ' : '— ') + dFR(t.date) + '</span>').join(' &nbsp; ') + '</div>';
+  return s;
 }
 
 /* CMJ sur le même calendrier que la charge (points aux jours de test) */
@@ -760,6 +802,7 @@ function renderFiche(f, ath, r){
     '<div class="ffoot">Données de santé d\'un athlète, confidentielles : à transmettre seulement au médecin, au kiné ou aux parents.<br>Suivi Quotidien Athlète · Pôle Espoir Territorial de Chartres</div>' +
   '</div>';
   f.innerHTML = h; f.scrollTop = 0;
+  sprintFiche(f, ath);
   const rem = f.querySelector('.rem'), rk = 'rem_' + ath.email;
   try { rem.textContent = localStorage.getItem(rk) || ''; } catch (e) {}
   rem.oninput = () => { try { localStorage.setItem(rk, rem.textContent); } catch (e) {} };
