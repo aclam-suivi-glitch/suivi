@@ -700,9 +700,10 @@ $('bSave').onclick = () => {
   api({ op: 'sprintSave', test }).then(d => {
     R.enregistre = true; $('bSave').textContent = 'Enregistré ✓';
     if (d.url) { $('lienSS').href = d.url; $('lienSS').hidden = false; }
-    msgS(d.deja ? 'Ce test était déjà dans le classeur.' : 'Test enregistré pour ' + nom + ' (ligne ' + d.ligne + ' du classeur).', true);
+    msgS(d.deja ? 'Ce test était déjà dans le classeur.' : 'Test enregistré pour ' + nom + ' (ligne ' + d.ligne + ' du classeur). ' + (d.fiche ? 'Visible dans sa fiche sur la page coach : Performance et Tests sprint vidéo.' : 'Nom absent de l\'appli de suivi : le test est dans le classeur, mais pas dans une fiche coach.'), true);
   }).catch(e => { $('bSave').disabled = false; $('bSave').textContent = 'Enregistrer le test'; errS(e); });
 };
+try { const q = new URLSearchParams(location.search).get('nom'); if (q) { $('nom').value = q; $('nomS').value = q; } } catch (e) {}
 $('dTest').value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 majLogin(); chargerListe();
 window.__S = S;
