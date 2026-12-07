@@ -40,7 +40,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
 .warn{background:light-dark(#fff3e6,#3a2508);color:light-dark(#8a4b00,#ffd29a);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .okb{background:light-dark(#e6f6ee,#0b3a24);color:light-dark(#0e6b40,#9ef0c4);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
-details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+details{margin-top:10px}
+.pick{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--rouge);color:#fff;cursor:pointer;margin-bottom:6px}
+.pick .ic{font-size:30px;line-height:1}.pick b{display:block;font-size:19px}.pick small{display:block;opacity:.9;font-size:14px}
+.pick.ok{background:var(--ok)}.pick:focus-within{outline:3px solid var(--piste);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.lock{display:none;font-weight:600;color:var(--rouge);margin:0 0 6px}.card.off .lock{display:block}
+#vinfo.err{color:var(--rouge);font-weight:600}summary{cursor:pointer;font-weight:600}
 details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
 </style>
 <header class="top">
@@ -52,7 +58,8 @@ details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
 
 <section class="card" id="s1">
   <h2><i>1</i>La vidéo</h2>
-  <input type="file" id="file" accept="video/*" aria-label="Choisir ou filmer la vidéo">
+  <label class="pick" for="file"><span class="ic">🎥</span><span><b id="pickT">Choisir ou filmer la vidéo</b><small id="pickS">Commence par ici : le reste s'ouvre une fois la vidéo chargée.</small></span></label>
+  <input type="file" id="file" accept="video/*,.mov,.mp4" class="vh">
   <div class="g2" style="margin-top:10px">
     <label>Athlète<input id="nom" placeholder="Nom"></label>
     <label>Ralenti
@@ -87,6 +94,7 @@ details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
 #scrub{width:100%;margin-top:10px;padding:0}
 </style>
 <section class="card off" id="s2">
+  <p class="lock">🔒 Choisis d'abord la vidéo (étape 1).</p>
   <h2><i>2</i>Les repères</h2>
   <p class="note" id="s2msg">Touche un plot sur l'image pour que l'appli apprenne sa couleur, puis « Trouver les plots ».</p>
   <div class="stage"><canvas id="cv"></canvas></div>
@@ -105,6 +113,7 @@ details ul{margin:6px 0 0;padding-left:20px;font-size:15px}
 .bar i{display:block;height:100%;width:0;background:var(--rouge);transition:width .2s}
 </style>
 <section class="card off" id="s3">
+  <p class="lock">🔒 Choisis d'abord la vidéo (étape 1).</p>
   <h2><i>3</i>L'analyse</h2>
   <div class="row"><button class="r" id="bGo">Analyser la course</button></div>
   <div class="bar"><i id="prog"></i></div>
@@ -138,6 +147,7 @@ th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--soft
 textarea{width:100%;min-height:120px;margin-top:8px;font:13px/1.4 ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
 </style>
 <section class="card off" id="s4">
+  <p class="lock">🔒 Choisis d'abord la vidéo (étape 1).</p>
   <h2><i>4</i>Les résultats</h2>
   <div class="big" id="bigs"></div>
   <div class="stage" id="pstage"><canvas id="pv"></canvas></div>
@@ -217,15 +227,44 @@ function homographie(src, dst) {    // moindres carrés (DLT normalisée, h33 = 
 /* ---------- Vidéo ---------- */
 let VW = 0, VH = 0, WH = 0;
 const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
-const seek = t => new Promise(res => { const done = () => { vid.removeEventListener('seeked', done); requestAnimationFrame(() => res()); }; vid.addEventListener('seeked', done); vid.currentTime = Math.min(Math.max(0, t), vid.duration - 0.001); });
+const seek = t => new Promise(res => { let fini = false; const done = () => { if (fini) return; fini = true; vid.removeEventListener('seeked', done); requestAnimationFrame(() => res()); }; vid.addEventListener('seeked', done); setTimeout(done, 4000); vid.currentTime = Math.min(Math.max(0, t), vid.duration - 0.001); });
+const attendre = (ev, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('TEMPS')), ms);
+  vid.addEventListener(ev, () => { clearTimeout(t); res(); }, { once: true }); vid.addEventListener('error', () => { clearTimeout(t); rej(new Error('FORMAT')); }, { once: true }); });
+/* Cadence réelle du fichier : un ralenti iPhone choisi dans la photothèque arrive souvent en 240 i/s lu en temps réel */
+async function cadence() {
+  if (!('requestVideoFrameCallback' in vid)) return null;
+  const T = []; vid.currentTime = 0; vid.playbackRate = 0.1; vid.muted = true;
+  await new Promise(res => { const cb = (n, m) => { T.push(m.mediaTime); if (T.length >= 12) return res(); vid.requestVideoFrameCallback(cb); };
+    vid.requestVideoFrameCallback(cb); vid.play().catch(res); setTimeout(res, 2500); });
+  vid.pause(); vid.playbackRate = 1;
+  const d = T.slice(1).map((t, i) => t - T[i]).filter(x => x > 0).sort((a, b) => a - b);
+  return d.length >= 4 ? 1 / d[d.length >> 1] : null;
+}
 $('file').onchange = async () => {
   const f = $('file').files[0]; if (!f) return;
-  S.file = f; vid.src = URL.createObjectURL(f);
-  await new Promise((res, rej) => { vid.onloadeddata = res; vid.onerror = () => rej(new Error('Vidéo illisible')); }).catch(e => { $('vinfo').textContent = e.message + ' : essaie un MP4 (H.264).'; throw e; });
+  $('vinfo').className = 'note'; $('vinfo').textContent = 'Chargement de la vidéo…'; $('pickT').textContent = f.name; $('pickS').textContent = 'Chargement…';
+  S.file = f;
+  try {
+    vid.src = URL.createObjectURL(f); vid.load();
+    await attendre('loadedmetadata', 20000);
+    try { await vid.play(); vid.pause(); } catch (e) {}              // Safari iPhone : décode les images seulement après une lecture
+    if (!vid.videoWidth) await attendre('loadeddata', 10000);
+    if (!vid.videoWidth) throw new Error('FORMAT');
+  } catch (e) {
+    $('vinfo').className = 'note err'; $('pickT').textContent = 'Choisir une autre vidéo'; $('pickS').textContent = f.name;
+    $('vinfo').textContent = e.message === 'TEMPS' ? 'La vidéo met trop de temps à charger. Raccourcis-la (garde 2 s avant le départ et 1 s après l\'arrivée) puis réessaie.'
+      : 'Ce navigateur ne lit pas cette vidéo. Sur iPhone, ouvre la page dans Safari ; sur Android, filme en « H.264 » (réglage « vidéo compatible » / désactive HEVC).';
+    return;
+  }
+  const fps = await cadence().catch(() => null);
+  S.fps = fps;
+  if (fps && fps > 90 && $('ralenti').value !== '1') { $('ralenti').value = '1'; S.autoRal = true; } else S.autoRal = false;
+  $('pickT').textContent = '✓ ' + f.name; $('pickS').textContent = 'Toucher pour changer de vidéo'; $('file').closest('section').querySelector('.pick').classList.add('ok');
   VW = vid.videoWidth; VH = vid.videoHeight; WH = Math.round(WW * VH / VW);
   work.width = WW; work.height = WH; cv.width = Math.min(VW, 1280); cv.height = Math.round(cv.width * VH / VW);
   const fac = +$('ralenti').value;
-  $('vinfo').textContent = 'Vidéo ' + VW + ' × ' + VH + ', ' + fmt(vid.duration, 1) + ' s' + (fac > 1 ? ' (soit ' + fmt(vid.duration / fac, 1) + ' s réelles en ralenti ×' + fac + ')' : '') + '.';
+  $('vinfo').textContent = 'Vidéo ' + VW + ' × ' + VH + ', ' + fmt(vid.duration, 1) + ' s' + (fps ? ', ' + Math.round(fps) + ' images/s' : '') + (fac > 1 ? ' (soit ' + fmt(vid.duration / fac, 1) + ' s réelles en ralenti ×' + fac + ')' : '') + '.' +
+    (S.autoRal ? ' Elle est enregistrée à ' + Math.round(fps) + ' images/s et lue en temps réel : réglage « Ralenti » remis sur « Temps réel ».' : fps && fps > 90 ? ' Haute fréquence : précision au top.' : '');
   S.pts = []; S.gates = null; S.H = null; S.samples = []; S.res = null; S.manual = null; S.fondIm = null; S.color = null;
   await seek(Math.min(0.2, vid.duration / 10)); dessine();
   on('s2'); on('s3', false); on('s4', false);
@@ -399,7 +438,7 @@ async function analyser() {
   const step = (t) => { const r = traiteImage(t / fac, inLane, prev); if (r && (!prev || Math.abs(r.X - prev.X) < 2.5)) { out.push(r); prev = r; } else out.push({ t: t / fac, miss: true }); $('prog').style.width = (25 + 75 * t / vid.duration) + '%'; };
   if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
     await new Promise(res => {
-      vid.playbackRate = 0.5; vid.muted = true;
+      vid.playbackRate = S.fps ? Math.min(0.5, 30 / S.fps) : 0.5; vid.muted = true;   // toutes les images, même à 240 i/s
       const cb = (now, meta) => { step(meta.mediaTime); if (vid.ended || vid.currentTime >= vid.duration - 0.01) return res(); vid.requestVideoFrameCallback(cb); };
       vid.requestVideoFrameCallback(cb); vid.onended = () => res(); vid.play().catch(res);
     });
