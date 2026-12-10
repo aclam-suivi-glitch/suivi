@@ -104,9 +104,8 @@
 </div>
 <div id="app" class="hide"><div class="wrap">
   <header class="top"><div><h1>Espace kiné</h1><div class="sub" id="sub">Pôle Espoir de Chartres</div></div><button id="out">Se déconnecter</button></header>
-  <div class="seg" role="tablist"><button class="on" data-f="voir">À voir</button><button data-f="tous">Tout le groupe</button></div>
   <div id="list"><div class="empty">Chargement…</div></div>
-  <p class="note" style="font-size:12px;color:var(--soft);text-align:center;margin-top:16px">Données de l'appli Suivi quotidien remplie par les athlètes. Tes comptes rendus et restrictions sont visibles par le coach, pas par les athlètes.</p>
+  <p class="note" style="font-size:12px;color:var(--soft);text-align:center;margin-top:16px">Seuls apparaissent les athlètes qui ont déclaré une blessure ou qui sont en reprise. Quand tu valides la reprise, l'athlète sort de la liste. Tes comptes rendus et restrictions sont visibles par le coach, pas par les athlètes.</p>
 </div></div>
 <div id="fiche" class="hide"><div class="wrap" id="fbody"></div></div>
 <script>
@@ -136,26 +135,23 @@ $('go').onclick = () => { const code = $('code').value.trim(); if (!code) return
 $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
 function logout(msg){ if (K.token) { const t = K.token; K.token = null; fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ action:'kine', op:'logout', token:t }) }).catch(() => {}); } store('sqa_kine', null); showLogin(msg); }
 $('out').onclick = () => logout();
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { K.filtre = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); renderList(); });
 
 function openApp(){ $('login').classList.add('hide'); $('app').classList.remove('hide'); charger(); }
 function charger(){ api({ op:'board' }, d => { K.data = d; renderList(); }); }
 
 function renderList(){
-  const L = (K.data.athletes || []).filter(a => K.filtre === 'tous' || a.prio > 0);
-  $('sub').textContent = (K.data.athletes || []).filter(a => a.prio > 0).length + ' athlète(s) à voir · ' + (K.data.athletes || []).length + ' dans le groupe';
-  if (!L.length) { $('list').innerHTML = '<div class="empty">Personne à voir : aucune blessure, reprise, restriction ni douleur déclarée ces 14 derniers jours.</div>'; return; }
+  const L = K.data.athletes || [];
+  $('sub').textContent = L.length ? L.length + ' athlète' + (L.length > 1 ? 's' : '') + ' blessé' + (L.length > 1 ? 's' : '') + ' ou en reprise' : 'Pôle Espoir de Chartres';
+  if (!L.length) { $('list').innerHTML = '<div class="empty">Aucun athlète blessé ni en reprise en ce moment.</div>'; return; }
   $('list').innerHTML = L.map(a => {
-    const cls = a.blessure ? 'b' : a.reprise ? 'r' : a.nbDouleurs ? 'd' : '';
     const tags = [];
     if (a.blessure) tags.push('<span class="tag b">' + (a.blessure.jours ? 'Blessé depuis ' + a.blessure.jours + ' j · ' : 'Blessé aujourd\'hui · ') + esc(a.blessure.zones) + (a.blessure.douleur !== '' && a.blessure.douleur != null ? ' · ' + a.blessure.douleur + '/10' : '') + '</span>');
     if (a.reprise) tags.push('<span class="tag r">Reprise ' + esc(a.reprise.zone) + ' · étape ' + a.reprise.etape + '/' + a.reprise.total + '</span>');
     a.restrictions.forEach(r => tags.push('<span class="tag x">' + esc(r.quoi) + ' → ' + dFR(r.au) + '</span>'));
-    if (a.nbDouleurs) tags.push('<span class="tag d">' + a.nbDouleurs + ' douleur' + (a.nbDouleurs > 1 ? 's' : '') + ' en 14 j · max ' + a.maxDouleur + '/10</span>');
-    const dl = a.douleurs.slice(0, 3).map(x => '<div class="dl">' + jour(x.d) + ' ' + dFR(x.d) + ' <i>' + x.quand + '</i> · ' + esc(x.zones) + '</div>').join('');
-    return '<button class="ath press ' + cls + '" data-e="' + esc(a.email) + '"><div class="n"><b>' + esc(a.name) + '</b><span>' + (a.dernierCR ? 'Dernier compte rendu ' + dFR(a.dernierCR) : '') + '</span></div>' +
-      (tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '') + dl +
-      '<div class="mini"><div>Forme 7 j<b>' + nb(a.formeMoy, '/25') + '</b></div><div>Sommeil 7 j<b>' + nb(a.sommeilMoy, ' h') + '</b></div><div>Charge 7 j<b>' + nb(a.charge7) + '</b></div><div>Courb. fortes<b>' + a.courbFortes + ' j</b></div></div></button>';
+    const nv = a.blessure && a.blessure.news ? '<div class="dl">Dernières nouvelles le ' + esc(a.blessure.news.label) + ' : ' + esc(a.blessure.news.douleur) + '/10, ' + esc(String(a.blessure.news.evol).toLowerCase()) + '</div>' : '';
+    return '<button class="ath press ' + (a.blessure ? 'b' : 'r') + '" data-e="' + esc(a.email) + '"><div class="n"><b>' + esc(a.name) + '</b><span>' + (a.dernierCR ? 'Dernier compte rendu ' + dFR(a.dernierCR) : 'Pas encore vu') + '</span></div>' +
+      '<div class="tags">' + tags.join('') + '</div>' + nv +
+      '<div class="mini"><div>Forme 7 j<b>' + nb(a.formeMoy, '/25') + '</b></div><div>Sommeil 7 j<b>' + nb(a.sommeilMoy, ' h') + '</b></div><div>Charge 7 j<b>' + nb(a.charge7) + '</b></div><div>Restrictions<b>' + a.restrictions.length + '</b></div></div></button>';
   }).join('');
   document.querySelectorAll('.ath').forEach(b => b.onclick = () => ouvrirFiche(b.dataset.e));
 }
@@ -175,7 +171,6 @@ function graphe(J){
   [15, 25].forEach(v => s += '<text x="' + (W - R + 4) + '" y="' + (yf(v) + 4) + '" font-size="10" fill="#0f7a6e">' + v + '</text>');
   J.forEach((j, i) => { const x = L + i * bw;
     if (j.charge) s += '<rect x="' + (x + 1.5) + '" y="' + yc(j.charge) + '" width="' + Math.max(2, bw - 3) + '" height="' + (yc(0) - yc(j.charge)) + '" rx="2" fill="#c9d3ea"/>';
-    if (j.douleurM || j.douleurS) s += '<circle cx="' + (x + bw / 2) + '" cy="' + (H - B + 8) + '" r="3.5" fill="#e14628"/>';
     if (i % 7 === 0) s += '<text x="' + (x + bw / 2) + '" y="' + (H - 2) + '" font-size="10" fill="#6b7699" text-anchor="middle">' + dFR(j.d) + '</text>'; });
   const pts = J.map((j, i) => j.forme != null ? (L + i * bw + bw / 2) + ',' + yf(j.forme) : null).filter(Boolean);
   if (pts.length > 1) s += '<polyline fill="none" stroke="#0f7a6e" stroke-width="2.2" points="' + pts.join(' ') + '"/>';
@@ -271,7 +266,6 @@ function dicter(btn){
 function renderFiche(){
   const f = K.fiche, act = f.restrictions.filter(r => r.active), old = f.restrictions.filter(r => !r.active);
   const bl = f.blessures.find(b => b.statut === 'En cours');
-  const dl = f.jours.filter(j => j.douleurM || j.douleurS || (j.courb && j.courb <= 2)).slice().reverse();
   let h = '<div class="fbar"><button class="press" id="fx">← Retour</button><span class="sub" style="font-size:12px;color:var(--soft)">28 derniers jours</span></div>' +
     '<div class="fh"><h2>' + esc(f.name) + '</h2><div class="sub">Charge 7 j : ' + nb(f.charge7, ' UA') + ' · moyenne / sem. (28 j) : ' + nb(f.charge28, ' UA') + (f.acwr != null ? ' · ACWR ' + nb(f.acwr) : '') + '</div></div>';
   // situation
@@ -280,8 +274,10 @@ function renderFiche(){
     (f.suivi.length && bl ? '<div class="note">Dernières nouvelles : ' + f.suivi.slice(0, 3).map(s => dFR(s.d) + ' ' + s.douleur + '/10 ' + esc(s.evol)).join(' · ') + '</div>' : '') +
     (f.reprise ? '<div class="alert r"><b>Reprise ' + esc(f.reprise.zone) + ' : étape ' + f.reprise.etape + ' sur ' + f.reprise.total + '</b> (depuis le ' + dFR(f.reprise.depuis) + ')</div>' +
       '<ol class="steps">' + f.protocole.map(p => '<li class="' + (p.etape === f.reprise.etape ? 'on' : p.etape < f.reprise.etape ? 'ok' : '') + '"><b>' + p.etape + '</b><span><strong>' + esc(p.nom) + '</strong>' + (p.etape === f.reprise.etape && p.critere ? '<br>Critère pour passer : ' + esc(p.critere) : '') + '</span></li>').join('') + '</ol>' +
-      '<input id="fvRem" placeholder="Remarque (facultatif), ex. squat unipodal sans douleur" aria-label="Remarque du feu vert"><button class="btn press" id="fv">Feu vert : passer à l\'étape ' + (f.reprise.etape + 1 > f.reprise.total ? 'finale (reprise terminée)' : f.reprise.etape + 1) + '</button>' : '') +
-    (!bl && !f.reprise ? '<div class="note">Pas de blessure déclarée ni de reprise en cours.</div>' : '') + '</div>';
+      '<input id="fvRem" placeholder="Remarque (facultatif), ex. squat unipodal sans douleur" aria-label="Remarque du feu vert"><button class="btn press" id="fv">Étape suivante du protocole : ' + (f.reprise.etape + 1 > f.reprise.total ? 'finale (reprise terminée)' : f.reprise.etape + 1) + '</button>' : '') +
+    '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:10px"><label class="l" for="vRem">Valider la reprise : fin du suivi kiné</label>' +
+    '<input id="vRem" placeholder="Remarque pour le coach (facultatif)" aria-label="Remarque de validation"><button class="btn press" id="vGo" style="background:var(--navy)">Valider la reprise</button>' +
+    '<p class="note" style="margin-top:6px">La blessure est close, ' + (f.reprise ? 'le protocole se termine, ' : '') + 'le coach reçoit un mail et ' + esc(f.name.split(' ')[0]) + ' sort de ta liste. Ses restrictions en cours restent jusqu\'à leur date.</p></div></div>';
   // restrictions
   h += '<div class="sec"><h3>Restrictions</h3><p class="note">Affichées dans l\'espace du coach et dans ses alertes de séance. L\'athlète ne les voit pas : le coach lui transmet.</p>' +
     (act.length ? act.map(r => '<div class="rx"><span><b>' + esc(r.quoi) + '</b> jusqu\'au ' + dFR(r.au) + (r.note ? '<br><small style="color:var(--soft)">' + esc(r.note) + '</small>' : '') + '</span><button class="press" data-lever="' + r.row + '">Lever</button></div>').join('') : '<div class="note">Aucune restriction active.</div>') +
@@ -296,12 +292,8 @@ function renderFiche(){
     '<div class="row2"><div><label class="l" for="crD">Date de la séance</label><input type="date" id="crD" value="' + plusJours(0) + '"></div><div><label class="l" for="crR">Prochain RDV</label><input type="date" id="crR"></div></div>' +
     '<button class="btn press" id="crGo">Envoyer le compte rendu au coach</button>' +
     (f.cr.length ? f.cr.map(c => '<div class="cr"><div class="d">' + dFR(c.d) + (c.rdv ? ' · prochain RDV ' + dFR(c.rdv) : '') + '</div>' + (c.bilan ? '<div><b>Bilan :</b> ' + esc(c.bilan) + '</div>' : '') + (c.consignes ? '<div><b>Consignes :</b> ' + esc(c.consignes) + '</div>' : '') + '</div>').join('') : '') + '</div>';
-  // douleurs
-  h += '<div class="sec"><h3>Douleurs et courbatures fortes</h3>' + (dl.length ? '<table><tr><th>Jour</th><th>Matin</th><th>Soir</th><th>Courbatures fortes</th></tr>' +
-    dl.map(j => '<tr><td>' + jour(j.d) + ' ' + dFR(j.d) + '</td><td class="pain">' + esc(j.douleurM) + '</td><td class="pain">' + esc(j.douleurS) + '</td><td>' + (j.courb && j.courb <= 2 ? esc(j.zonesCourb || 'Oui') : '') + '</td></tr>').join('') + '</table>'
-    : '<div class="note">Aucune douleur déclarée sur 28 jours.</div>') + '</div>';
   // charge et forme
-  h += '<div class="sec"><h3>Charge et forme</h3><p class="note">Barres : charge de la séance (RPE × minutes). Ligne verte : forme du matin /25 (rouge sous 15). Points rouges : jour avec douleur.</p>' + graphe(f.jours) +
+  h += '<div class="sec"><h3>Charge et forme</h3><p class="note">Barres : charge de la séance (RPE × minutes). Ligne verte : forme du matin /25 (rouge sous 15).</p>' + graphe(f.jours) +
     '<table style="margin-top:8px"><tr><th>Jour</th><th>Séance</th><th class="n">RPE</th><th class="n">Min</th><th class="n">Forme</th><th class="n">Sommeil</th></tr>' +
     f.jours.filter(j => j.seance || j.forme != null).slice().reverse().slice(0, 14).map(j => '<tr><td>' + jour(j.d) + ' ' + dFR(j.d) + '</td><td>' + esc(j.seance) + '</td><td class="n">' + (j.rpe != null ? j.rpe : '') + '</td><td class="n">' + (j.duree || '') + '</td><td class="n"' + (j.forme != null && j.forme < 15 ? ' style="color:#e14628;font-weight:700"' : '') + '>' + nb(j.forme) + '</td><td class="n">' + (j.heures != null ? nb(j.heures, ' h') : '') + '</td></tr>').join('') + '</table></div>';
   // historique
@@ -309,7 +301,9 @@ function renderFiche(){
     f.blessures.map(b => '<tr><td>' + dFR(b.depuis) + '</td><td>' + esc(b.zones) + '</td><td class="n">' + (b.douleur !== '' ? b.douleur + '/10' : '') + '</td><td>' + esc(b.statut) + (b.duree ? ' · ' + b.duree + ' j' : '') + (b.feu ? '<br><small>' + esc(b.feu) + '</small>' : '') + '</td></tr>').join('') + '</table></div>';
   $('fbody').innerHTML = h;
   $('fx').onclick = () => { stopDictee(); fermerFiche(); };
-  const fv = $('fv'); if (fv) fv.onclick = () => { if (!confirm('Valider le passage à l\'étape suivante pour ' + f.name + ' ?')) return; fv.disabled = true; api({ op:'feuVert', to: f.email, remarque: $('fvRem').value.trim() }, r => { K.fiche = r; renderFiche(); toast('Feu vert enregistré, le coach le voit.'); }, e => { fv.disabled = false; toast(e); }); };
+  const fv = $('fv'); if (fv) fv.onclick = () => { if (!confirm('Valider le passage à l\'étape suivante pour ' + f.name + ' ?')) return; fv.disabled = true; api({ op:'feuVert', to: f.email, remarque: $('fvRem').value.trim() }, r => { if (r.fini) { toast('Protocole terminé : ' + f.name + ' sort de ta liste.'); return fermerFiche(); } K.fiche = r; renderFiche(); toast('Étape validée, le coach le voit.'); }, e => { fv.disabled = false; toast(e); }); };
+  $('vGo').onclick = () => { if (!confirm('Valider la reprise de ' + f.name + ' ? La blessure est close et il sort de ta liste.')) return; $('vGo').disabled = true;
+    api({ op:'valider', to: f.email, remarque: $('vRem').value.trim() }, d => { K.data = d; $('fiche').classList.add('hide'); renderList(); toast('Reprise validée : ' + f.name + ' sort de ta liste.'); }, e => { $('vGo').disabled = false; toast(e); }); };
   document.querySelectorAll('[data-lever]').forEach(b => b.onclick = () => { b.disabled = true; api({ op:'lever', to: f.email, row: Number(b.dataset.lever) }, r => { K.fiche = r; renderFiche(); toast('Restriction levée.'); }, e => { b.disabled = false; toast(e); }); });
   $('rGo').onclick = () => { const q = [...document.querySelectorAll('.chk input:checked')].map(x => x.value); if (!q.length) return toast('Coche au moins une restriction.');
     $('rGo').disabled = true; api({ op:'restriction', to: f.email, r: { quoi: q, au: $('rAu').value, note: $('rNote').value.trim() } }, r => { K.fiche = r; renderFiche(); toast('Restriction enregistrée.'); }, e => { $('rGo').disabled = false; toast(e); }); };
