@@ -450,6 +450,25 @@
   @keyframes shine{0%,100%{opacity:0}50%{opacity:1}}
 
   /* ---------- Mode sombre (le soir, ou selon le réglage) ---------- */
+  .stage.mental{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;margin-top:12px;width:100%}
+  .ml{width:100%;box-sizing:border-box;background:var(--card);border-radius:16px;padding:10px 14px 6px;box-shadow:0 1px 2px rgba(15,26,68,.06)}
+  .ml .mh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ml .mh b{display:block;font-size:15px;color:var(--txt)}
+  .ml .mh small{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+  .ml .mv{min-width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;background:var(--track);color:var(--soft)}
+  .ml.on .mv{background:var(--c);color:#fff}
+  .ml .rng{margin:6px 0 2px}
+  .mcard{padding:16px}
+  .mcard .mct b{font-size:16px;color:var(--txt)}
+  .mcard .mct span{display:block;font-size:13px;color:var(--soft);margin:2px 0 10px}
+  .mcard .mb{display:grid;grid-template-columns:42% 1fr 46px;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+  .mcard .mn{color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcard .mt{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+  .mcard .mt i{display:block;height:100%;border-radius:4px}
+  .mcard .mx{text-align:right;font-weight:700;color:var(--txt)}
+  .mcard .mx i{font-style:normal;font-size:10px;margin-left:3px;font-weight:600}
+  .mcard .mx .up{color:#e14628}.mcard .mx .dn{color:#3fa66b}.mcard .mx .eq{color:var(--faint)}
+  .mcard .mnote{font-size:12px;color:var(--soft);margin:10px 0 0}
   body.dark{--bg:#0b1230;--card:#151f45;--line:#24305e;--track:#26315c;--txt:#e9edfb;--soft:#9ba7cf;--faint:#68759f;--sky:#1d2b60;
     --ink:#eef2ff;--btn:#3a63d6;--sheet:#1a2552;--glass:rgba(16,24,58,.9);--sil:#232f5c;--silz:#34427a;color-scheme:dark}
   body.dark .card,body.dark .choice,body.dark .ticks button,body.dark .quick button,body.dark .zones button,body.dark .ibtn,body.dark .field,body.dark textarea{box-shadow:none}
@@ -1127,7 +1146,7 @@ const RCHIP = v => '<span class="rchip tab" style="background:' + rpeCol(v) + '"
 const MODES = {
   matin: { ic:'sun',   t:'Check-in du matin', s:'Sommeil, énergie, courbatures · 30 s', k:'Check-in du matin' },
   soir:  { ic:'moon',  t:'Check-in du soir',  s:'Ta séance du jour · 20 s',            k:'Check-in du soir' },
-  ostrc: { ic:'pulse', t:'Bilan santé',       s:'4 questions sur ta semaine · 30 s',    k:'Bilan santé de la semaine' },
+  ostrc: { ic:'pulse', t:'Bilan de la semaine', s:'Santé et charge mentale · 1 min',     k:'Bilan de la semaine' },
   blessure:  { ic:'band', t:'Déclarer une blessure', s:'3 questions · 30 s', k:'Blessure' },
   nouvelles: { ic:'pulse', t:'Donner des nouvelles', s:'2 questions · 15 s', k:'Nouvelles de ta blessure' },
   reprise:   { ic:'flag', t:'Je suis rétabli, je reprends', s:'Réactive les check-ins et les rappels', k:'Reprise' }
@@ -1193,6 +1212,17 @@ const OQ = {
   o4: { n:'Symptômes', t:'As-tu eu des douleurs ou des symptômes ?', s:'Ces 7 derniers jours.',
         c:[[DOT(OSC[0]),'Aucun'],[DOT(OSC[1]),'Légers'],[DOT(OSC[2]),'Moyens'],[DOT(OSC[3]),'Forts']] }
 };
+/* Charge mentale de la semaine : 7 dimensions, de 0 (rien) à 10 (énorme) */
+const MENTAL = [
+  { k:'m_entr',  n:'Entraînement',                s:'Fatigue, exigence des séances' },
+  { k:'m_cours', n:'Cours ou travail',            s:'Journées, rythme, retards' },
+  { k:'m_exam',  n:'Examens et devoirs',          s:'Contrôles, partiels, dossiers' },
+  { k:'m_press', n:'Pression des résultats',      s:'Compétitions, sélections, chronos' },
+  { k:'m_rel',   n:'Relations',                   s:'Famille, amis, groupe, tensions' },
+  { k:'m_orga',  n:'Organisation et trajets',     s:'Emploi du temps, transports' },
+  { k:'m_perso', n:'Préoccupations personnelles', s:'Ce qui te trotte dans la tête' }
+];
+const mentalCol = v => v >= 8 ? '#e14628' : v >= 6 ? '#ef8a4a' : v >= 4 ? '#e8b931' : '#3fa66b';
 const OTYPES = [{v:'Blessure', e:I2.band, d:'Muscle, tendon, articulation…'},{v:'Maladie', e:I2.thermo, d:'Rhume, fièvre, gastro…'},{v:'Autre', e:I2.info, d:'Fatigue, autre souci de santé'}];
 const SYMPT = ['Nez qui coule','Mal de gorge','Toux','Fièvre','Ventre, gastro','Maux de tête','Grosse fatigue','Autre'];
 const RPE_E = ['😴','😌','🙂','🙂','😐','😅','😓','😰','😫','🥵','🤯'];
@@ -1576,7 +1606,7 @@ function loadHist(){
     // une déclaration ou une reprise encore en file d'attente hors ligne garde la main sur l'état local
     if (res && 'veille' in res && !/"mode":"(blessure|reprise)"/.test(store('sqa_queue') || '')) { S.veille = res.veille; saveVeille(); }
     const days = res.days || res;
-    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done);
+    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done); S.mental = res.mental || null; S.mentalOn = !!res.mentalOn; MODES.ostrc.s = S.mentalOn ? 'Santé et charge mentale · 1 min' : '4 questions sur ta semaine · 30 s';
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
     store('sqa_cache', JSON.stringify({ day: new Date().toDateString(), days: days, coach: S.coach }));
     render();
@@ -1633,8 +1663,9 @@ function renderHome(){
   if (S.cycle && S.cycle.accord === 'oui' && S.cycle.enCours && S.cycle.geneAuj == null) h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Gêne aujourd\'hui ?</b><span>Jour ' + S.cycle.jour + ' de tes règles. Une note de 0 à 10.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.cycle && S.cycle.accord === 'oui' && S.cycle.phase && S.cycle.phase.code === 'avant' && !(S.cycle.symAuj || []).length) h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Tes règles approchent</b><span>Des symptômes aujourd\'hui ? Note-les si besoin.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.cycle && S.cycle.accord === 'attente') h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Suivi de ton cycle</b><span>Ton coach te le propose. Lis et choisis.</span></span><span class="ga">' + IC.arrow + '</span></button>';
-  if (bilanAFaire()) h += '<button class="card bilanc press" data-go="ostrc"><span class="bi">' + IC[MODES.ostrc.ic] + '</span><span class="bt"><b>Bilan santé de la semaine</b><span>4 questions, 30 secondes. À faire avant dimanche soir.</span></span><span class="ga">' + IC.arrow + '</span></button>';
+  if (bilanAFaire()) h += '<button class="card bilanc press" data-go="ostrc"><span class="bi">' + IC[MODES.ostrc.ic] + '</span><span class="bt"><b>Bilan de la semaine</b><span>' + (S.mentalOn ? 'Ta santé et ta charge mentale, 1 minute.' : '4 questions sur ta santé, 30 secondes.') + ' À faire avant dimanche soir.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.reprise) h += '<div class="card coach repc"><div class="av">' + S.reprise.etape + '</div><div><b>Ta reprise, étape ' + S.reprise.etape + ' sur ' + S.reprise.total + ' : ' + esc(S.reprise.nom) + '</b><p>' + esc(S.reprise.contenu || '') + '</p><p class="rpn">Le coach valide le passage à l\'étape suivante.</p></div></div>';
+  h += carteMentale();
   h += pushCard();
   // douleur forte aujourd'hui : on propose la mise en veille
   const pmax = Math.max(m0 && m0.douleur === 'Oui' ? painMax(m0.zones) : 0, s0 && s0.douleur === 'Oui' ? painMax(s0.zones) : 0);
@@ -2329,7 +2360,7 @@ function steps(){
       if (F.d.oType === 'Blessure') s.push('oZones');
       if (F.d.oType === 'Maladie') s.push('oSympt');
     }
-    return s.concat(['recap']);
+    return s.concat(S.mentalOn ? ['mental', 'recap'] : ['recap']);
   }
   if (F.mode === 'matin' && F.grille) return ['grille'].concat(F.d.courbatures && F.d.courbatures < 5 ? ['courbZones'] : [], F.d.douleur === 'Oui' ? ['douleur'] : [], ['recap']);
   if (F.mode === 'matin') return ['sommeil','sommeilH','energie','courbatures'].concat(F.d.courbatures && F.d.courbatures < 5 ? ['courbZones'] : [], ['stress','humeur','douleur','recap']);
@@ -2383,6 +2414,7 @@ function answered(k){
   if (k === 'oZones') return Object.keys(d.ozone || {}).length > 0;
   if (k === 'oSympt') return (d.sympt || []).length > 0;
   if (k === 'recap') return true;
+  if (k === 'mental') return MENTAL.every(x => d[x.k] >= 0);
   if (k === 'grille') return ['sommeil','energie','courbatures','stress','humeur'].every(x => d[x] >= 1) && d.sommeilH != null && !!d.douleur;
   return d[k] != null && d[k] !== '';
 }
@@ -2413,6 +2445,7 @@ function showStepF(i, dir){
   else if (k === 'oType') stepOType(el);
   else if (k === 'oZones') stepOZones(el);
   else if (k === 'oSympt') stepSympt(el);
+  else if (k === 'mental') stepMental(el);
   else if (DQ[k]) stepDouleur10(el, k);
   else if (CH[k]) stepChoix(el, k);
   else stepRecap(el);
@@ -2810,6 +2843,34 @@ function stepSympt(el){
   });
 }
 
+/* Charge mentale : 7 curseurs sur un seul écran (bilan de la semaine) */
+function stepMental(el){
+  el.insertAdjacentHTML('beforeend', '<div class="qtitle">Ta charge mentale</div><div class="qsub">Ces 7 derniers jours, combien chaque sujet t\'a pesé ? 0 = rien du tout, 10 = énorme.</div>');
+  const d = F.d, box = document.createElement('div'); box.className = 'stage mental';
+  box.innerHTML = MENTAL.map(x => { const has = d[x.k] >= 0, v = has ? d[x.k] : 0;
+    return '<div class="ml' + (has ? ' on' : '') + '" data-k="' + x.k + '" style="--c:' + mentalCol(v) + ';--p:' + (v * 10) + '%"><div class="mh"><span><b>' + x.n + '</b><small>' + x.s + '</small></span><span class="mv tab">' + (has ? v : '–') + '</span></div>' +
+      '<input type="range" class="rng' + (has ? '' : ' untouched') + '" min="0" max="10" step="1" value="' + v + '" aria-label="' + x.n + ', de 0 à 10"></div>'; }).join('') +
+    '<button class="lien1 press" id="mzero">Rien de particulier : tout ce qui n\'est pas touché à 0</button>';
+  el.appendChild(box);
+  const maj = (row, v) => { v = Number(v); d[row.dataset.k] = v; row.classList.add('on'); row.style.setProperty('--c', mentalCol(v)); row.style.setProperty('--p', (v * 10) + '%');
+    const r = row.querySelector('.rng'); r.value = v; r.classList.remove('untouched'); row.querySelector('.mv').textContent = v; updNext(); };
+  box.querySelectorAll('.ml').forEach(row => { const r = row.querySelector('.rng'); let last = null;
+    const f = () => { if (Number(r.value) !== last) { buzz(5); last = Number(r.value); } maj(row, r.value); };
+    r.addEventListener('input', f); r.addEventListener('change', f); r.addEventListener('pointerdown', () => { if (r.classList.contains('untouched')) maj(row, r.value); }); });
+  box.querySelector('#mzero').onclick = () => { buzz(); box.querySelectorAll('.ml').forEach(row => { if (!(d[row.dataset.k] >= 0)) maj(row, 0); }); };
+}
+
+/* Accueil : sa carte de la dernière semaine (sans verdict : les alertes restent chez le coach) */
+function carteMentale(){
+  const M = S.mental; if (!S.mentalOn || !M || !M.v) return '';
+  const p = M.semaine ? M.semaine.split('-') : null, titre = p ? 'Semaine du ' + p[2] + '/' + p[1] : 'Cette semaine';
+  const fl = (v, o) => o == null ? '' : v > o ? '<i class="up">▲' + (v - o) + '</i>' : v < o ? '<i class="dn">▼' + (o - v) + '</i>' : '<i class="eq">=</i>';
+  return '<div class="card mcard"><div class="mct"><b>Ta charge mentale</b><span>' + titre + ' · moyenne <b class="tab">' + String(M.moy).replace('.', ',') + '</b>/10' +
+    (M.prevMoy != null ? ' (avant : ' + String(M.prevMoy).replace('.', ',') + ')' : '') + '</span></div>' +
+    (M.noms || MENTAL.map(x => x.n)).map((n, i) => '<div class="mb"><span class="mn">' + esc(n) + '</span><span class="mt"><i style="width:' + (M.v[i] * 10) + '%;background:' + mentalCol(M.v[i]) + '"></i></span><span class="mx tab">' + M.v[i] + fl(M.v[i], M.prev ? M.prev[i] : null) + '</span></div>').join('') +
+    '<p class="mnote">Tu la remplis chaque fin de semaine avec ton bilan. Si un sujet te pèse, parles-en au coach.</p></div>';
+}
+
 function stepRecap(el){
   el.insertAdjacentHTML('beforeend', F.habitude ? '<div class="qtitle">Comme d\'habitude ?</div><p style="color:#6b7699;margin:6px 0 0">Ce sont tes valeurs habituelles. Touche ce qui a changé ce matin, puis envoie.</p>'
                                                  : '<div class="qtitle">Tout est bon ?</div><p style="color:#6b7699;margin:6px 0 0">Touche une ligne pour la modifier.</p>');
@@ -2839,6 +2900,7 @@ function stepRecap(el){
     else if (DQ[k]) { e = PCHIP(d[k]); n = 'Douleur'; v = d[k] + '/10'; }
     else if (CH[k]) { e = CH[k].c.find(c => c.v === d[k]).e; n = CH[k].n; v = d[k]; }
     else if (k === 'oSympt') { e = I2.thermo; n = 'Symptômes'; v = (d.sympt || []).join(', '); }
+    else if (k === 'mental') { const moy = MENTAL.reduce((t, x) => t + d[x.k], 0) / MENTAL.length; e = '<span class="rchip tab" style="background:' + mentalCol(moy) + '">' + String(Math.round(moy * 10) / 10).replace('.', ',') + '</span>'; n = 'Charge mentale'; v = 'Moyenne /10'; }
     else if (k === 'douleur') { e = d.douleur === 'Oui' ? I2.band : I2.shield; n = 'Douleur'; v = d.douleur === 'Oui' ? d.zones.map(z => z.replace(' (', ' ').replace(')', '')).join(', ') : 'Aucune'; }
     rows.push('<button class="r press" data-i="' + idx + '"><span class="e">' + e + '</span><span class="n">' + n + '</span><span class="v">' + esc(v) + '</span>' + CHEV + '</button>');
   });
@@ -2879,7 +2941,9 @@ function send(){
       else if (mode === 'reprise') S.veille = null;
       saveVeille();
     } else S.done[mode] = true;
-    if (mode === 'ostrc') S.ostrc = Object.assign(S.ostrc || {}, { done: true });
+    if (mode === 'ostrc') { S.ostrc = Object.assign(S.ostrc || {}, { done: true });
+      if (S.mentalOn && MENTAL.every(x => data[x.k] >= 0)) { const v = MENTAL.map(x => data[x.k]), old = S.mental; S.mental = { semaine: (old && old.semaine) || '', noms: MENTAL.map(x => x.n), v: v, moy: Math.round(v.reduce((t, x) => t + x, 0) / v.length * 10) / 10,
+        prev: old ? old.prev : null, prevMoy: old ? old.prevMoy : null, local: true }; } }
     if (mode !== 'ostrc' && S.hist && S.hist[0]) {                         // mise à jour immédiate de l'accueil
       if (mode === 'matin') S.hist[0].matin = { total: ['sommeil','energie','courbatures','stress','humeur'].reduce((s, k) => s + data[k], 0), douleur: data.douleur, zones: data.zones.join(', '), heures: data.sommeilH, coucher: data.coucher, lever: data.lever,
         v: ['sommeil','energie','courbatures','stress','humeur'].map(k => data[k]) };

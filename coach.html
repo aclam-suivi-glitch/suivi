@@ -146,6 +146,9 @@
   .fsec h3{margin:0 0 2px;font-size:16px;color:var(--navy)}
   .fsec .note2{font-size:12px;color:var(--soft);margin-bottom:6px}
   .fsec svg{width:100%;height:auto;display:block}
+  .mtab td.mcel{font-weight:700;text-align:center}
+  .mtog{margin-top:10px;background:var(--sky);color:var(--navy);font-weight:700;font-size:13px;border-radius:10px;padding:8px 12px}.mtog.on{background:var(--bg);color:var(--soft)}
+  .fsec.kine{border-left:4px solid #0f7a6e}.fsec.kine h3{color:#0f7a6e}.kcr{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:14px}.kcr .kd{font-size:12px;color:var(--soft);font-weight:700}.mtab .mmoy td{border-top:2px solid var(--navy)}
   .ftab{width:100%;border-collapse:collapse;font-size:13px}
   .ftab th{text-align:left;font-size:11px;color:var(--soft);font-weight:700;padding:6px 6px;border-bottom:2px solid var(--line)}
   .ftab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -541,6 +544,31 @@ function compose(to, label, push, preset, ath){
 }
 
 
+/* Espace kiné : restrictions actives et comptes rendus (écrits par le kiné sur kine.html) */
+function kineFiche(r){
+  const Kn = r.analyse && r.analyse.mesures && r.analyse.mesures.kine;
+  if (!Kn || (!Kn.restr.length && !Kn.cr.length)) return '';
+  const d = k => k ? k.slice(8, 10) + '/' + k.slice(5, 7) : '';
+  return '<div class="fsec kine"><h3>Kiné</h3>' +
+    (Kn.restr.length ? '<div class="note2">Restrictions en cours (à transmettre à l\'athlète) :</div><ul class="falerts">' + Kn.restr.map(x => '<li><b>' + esc(x.quoi) + '</b> jusqu\'au ' + d(x.au) + (x.note ? ' · ' + esc(x.note) : '') + '</li>').join('') + '</ul>' : '') +
+    Kn.cr.map(c => '<div class="kcr"><div class="kd">Compte rendu du ' + d(c.d) + (c.rdv ? ' · prochain RDV ' + d(c.rdv) : '') + '</div>' + (c.bilan ? '<div><b>Bilan :</b> ' + esc(c.bilan) + '</div>' : '') + (c.consignes ? '<div><b>Consignes :</b> ' + esc(c.consignes) + '</div>' : '') + '</div>').join('') + '</div>';
+}
+/* Charge mentale de la semaine : une colonne par semaine, une ligne par dimension (0 à 10) */
+const mentalCol = v => v >= 8 ? '#e14628' : v >= 6 ? '#ef8a4a' : v >= 4 ? '#f2c94c' : '#bfe5cc';
+function mentalFiche(r){
+  const M = r.mental || (r.analyse && r.analyse.mesures && r.analyse.mesures.mental), W = M && M.semaines || [], on = !!(M && M.on);
+  const bout = '<button class="press noprint mtog' + (on ? ' on' : '') + '" data-mental="' + (on ? '0' : '1') + '">' + (on ? 'Désactiver pour cet athlète' : 'Activer pour cet athlète') + '</button>';
+  if (!on) return '<div class="fsec noprint"><h3>Charge mentale</h3><div class="note2">Désactivée : l\'athlète ne voit pas les 7 curseurs dans son bilan de la semaine.' + (W.length ? ' Ses anciennes cartes restent gardées.' : '') + '</div>' + bout + '</div>';
+  if (!W.length) return '<div class="fsec"><h3>Charge mentale</h3><div class="empty2">Activée. Pas encore de carte : il la remplit avec son bilan de la fin de semaine.</div>' + bout + '</div>';
+  const cell = v => '<td class="n mcel" style="background:' + mentalCol(v) + ';color:' + (v >= 6 ? '#fff' : '#16286e') + '">' + v + '</td>';
+  const der = W[W.length - 1], pre = W.length > 1 ? W[W.length - 2] : null;
+  const ordre = M.noms.map((n, i) => ({ n, v: der.v[i] })).sort((x, y) => y.v - x.v).slice(0, 2).filter(x => x.v >= 6);
+  return '<div class="fsec keep"><h3>Charge mentale</h3><div class="note2">Ressentie sur la semaine, de 0 (rien) à 10 (énorme). Moyenne la plus récente : <b>' + String(der.moy).replace('.', ',') + '/10</b>' +
+    (pre ? ' (semaine d\'avant : ' + String(pre.moy).replace('.', ',') + ')' : '') + (ordre.length ? ' · ce qui pèse le plus : ' + ordre.map(x => esc(x.n.toLowerCase()) + ' ' + x.v).join(', ') : '') + '.</div>' +
+    '<table class="ftab mtab"><tr><th>Semaine du</th>' + W.map(w => '<th class="n">' + dFR(w.semaine) + '</th>').join('') + '</tr>' +
+    M.noms.map((n, i) => '<tr><td>' + esc(n) + '</td>' + W.map(w => cell(w.v[i])).join('') + '</tr>').join('') +
+    '<tr class="mmoy"><td><b>Moyenne</b></td>' + W.map(w => '<td class="n"><b>' + String(w.moy).replace('.', ',') + '</b></td>').join('') + '</tr></table>' + bout + '</div>';
+}
 /* ---------- Fiche détaillée d'un athlète (courbes, douleurs, bilans) + export PDF ---------- */
 const PERF = { 'CMJ':'cm', '30 m lancé':'s', '30 m départ':'s', '60 m':'s', '100 m':'s', '150 m':'s', '200 m':'s', '300 m':'s', '400 m':'s', '10 m vidéo':'s', '30 m vidéo':'s', 'Vmax':'m/s', 'F0':'N/kg', 'V0':'m/s', 'Pmax':'W/kg', 'RSI':'m/s', 'Squat 1RM':'kg', 'Lactate':'mmol/L', 'Autre':'' };
 const mieuxBas = t => PERF[t] === 's' || t === 'Lactate';
@@ -774,6 +802,7 @@ function renderFiche(f, ath, r){
       kpi('Check-ins du soir', v(R.remplissageSoir, ' %'), 'des jours de la période') +
     '</div>' +
     (R.alerts && R.alerts.length ? '<div class="fsec"><h3>Alertes du jour</h3><ul class="falerts">' + R.alerts.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
+    kineFiche(r) +
     '<div class="fsec keep"><h3>Forme, sommeil et charge sur le même calendrier</h3><div class="note2">Les trois graphiques partagent les mêmes jours : une baisse de forme se lit sous la grosse charge qui la précède. Pointillés horizontaux : son habitude avant la période.</div>' +
       '<div class="gt">Forme du matin /25 <small>· rouge sous 15</small></div>' +
       svgLigne(J, 'forme', { min: 5, max: 25, ticks: [5, 15, 25], col: '#16286e', hab: R.formeHab, bad: v => v < 15, titre: 'Forme du matin' }) +
@@ -792,6 +821,7 @@ function renderFiche(f, ath, r){
       r.bilans.slice().reverse().map(b => '<tr' + (b.important ? ' class="bad"' : '') + '><td>' + dFR(b.semaine) + '</td><td class="n"><b>' + b.score + '</b>/100</td><td>' +
         (b.score ? esc((b.type || '') + (b.detail ? ' : ' + b.detail : '')) + (b.important ? ' <b style="color:#e14628">· important</b>' : '') : 'RAS') + '</td><td class="hm">' + esc((b.rep || []).join(' · ')) + '</td></tr>').join('') + '</table>'
       : '<div class="empty2">Aucun bilan sur la période.</div>') + '</div>' +
+    mentalFiche(r) +
     '<div class="fsec"><h3>Journal des séances</h3>' + (journal.length ?
       '<table class="ftab"><tr><th>Date</th><th>Séance</th><th class="n">Durée</th><th class="n">RPE</th><th class="n">Charge</th><th class="n">Forme</th><th class="n hm">Sommeil</th></tr>' +
       journal.map(j => '<tr><td>' + jour(j.d) + ' ' + dFR(j.d) + '</td><td>' + esc(j.seance || '') + '</td><td class="n">' + (j.duree ? j.duree + ' min' : '') + '</td><td class="n">' + (j.rpe != null ? j.rpe : '') +
@@ -803,6 +833,8 @@ function renderFiche(f, ath, r){
   '</div>';
   f.innerHTML = h; f.scrollTop = 0;
   sprintFiche(f, ath);
+  f.querySelectorAll('[data-mental]').forEach(b => b.onclick = () => { const on = b.dataset.mental === '1'; b.disabled = true;
+    api({ op:'mental', to: ath.email, on }, () => { toast(on ? 'Charge mentale activée pour ' + ath.name.split(' ')[0] + ' : 7 curseurs dans son prochain bilan.' : 'Charge mentale désactivée pour ' + ath.name.split(' ')[0] + '.'); ouvrirFiche(ath, r.semaines); }, e => { b.disabled = false; toast(e); }); });
   const rem = f.querySelector('.rem'), rk = 'rem_' + ath.email;
   try { rem.textContent = localStorage.getItem(rk) || ''; } catch (e) {}
   rem.oninput = () => { try { localStorage.setItem(rk, rem.textContent); } catch (e) {} };
