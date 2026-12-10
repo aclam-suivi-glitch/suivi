@@ -74,6 +74,11 @@
   .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .row2>div{min-width:0}
   input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:48px}
+  .lmic{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .mic{display:inline-flex;align-items:center;gap:6px;background:var(--teal2);color:var(--teal);font-weight:700;font-size:13px;border-radius:999px;padding:7px 12px;margin:8px 0 4px}
+  .mic.on{background:var(--red);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.7}}
+  @media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
   label.l{display:block;font-size:12px;font-weight:700;color:var(--soft);margin:10px 0 4px}
   .rx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
   .rx:last-child{border-bottom:0}
@@ -93,7 +98,7 @@
   <img src="icon-512.png" alt="">
   <h1>Espace kiné</h1>
   <p>Pôle Espoir Territorial de Chartres · Athlétisme</p>
-  <input id="code" type="password" autocomplete="current-password" placeholder="Code kiné" aria-label="Code kiné">
+  <input id="code" name="kine-code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code kiné" aria-label="Code kiné">
   <button class="btn press" id="go">Entrer</button>
   <div class="err" id="err" role="alert"></div>
 </div>
@@ -178,6 +183,26 @@ function graphe(J){
   return s + '</svg>';
 }
 
+/* Dictée vocale : le kiné parle, le texte s'ajoute dans le champ (reconnaissance vocale du navigateur, en français) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let REC = null;
+const MIC = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>';
+function micBtn(id){ return '<button type="button" class="mic press" data-mic="' + id + '" aria-label="Dicter à la voix">' + MIC + '<span>Dicter</span></button>'; }
+function stopDictee(){ if (REC) { try { REC.stop(); } catch (e) {} } }
+function dicter(btn){
+  if (!SR) return toast('Dictée non disponible ici : touche le micro du clavier de ton téléphone pour parler.');
+  if (REC) { const meme = REC._btn === btn; stopDictee(); if (meme) return; }
+  const ta = $(btn.dataset.mic), base = ta.value ? ta.value.replace(/\s*$/, ' ') : '', r = new SR();
+  r.lang = 'fr-FR'; r.continuous = true; r.interimResults = true; r._btn = btn; REC = r;
+  let fini = '';
+  r.onresult = e => { let prov = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fini += t + ' '; else prov += t; }
+    let txt = (base + fini + prov).replace(/\s+([,.;:!?])/g, '$1');
+    ta.value = txt.charAt(0).toUpperCase() + txt.slice(1); };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Micro refusé : autorise le micro pour ce site, ou utilise le micro du clavier.'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Dictée interrompue (' + e.error + ').'); };
+  r.onend = () => { btn.classList.remove('on'); btn.querySelector('span').textContent = 'Dicter'; if (REC === r) REC = null; ta.value = ta.value.trim(); };
+  try { r.start(); btn.classList.add('on'); btn.querySelector('span').textContent = 'Arrêter'; ta.focus(); } catch (e) { REC = null; toast('Dictée impossible : utilise le micro du clavier.'); }
+}
+
 function renderFiche(){
   const f = K.fiche, act = f.restrictions.filter(r => r.active), old = f.restrictions.filter(r => !r.active);
   const bl = f.blessures.find(b => b.statut === 'En cours');
@@ -201,8 +226,8 @@ function renderFiche(){
       '<button class="btn press" id="rGo">Enregistrer la restriction</button></details>' +
     (old.length ? '<details><summary style="cursor:pointer;color:var(--soft);font-size:13px;margin-top:10px">Anciennes restrictions (' + old.length + ')</summary>' + old.map(r => '<div class="rx"><span>' + esc(r.quoi) + ' · ' + dFR(r.du) + ' → ' + dFR(r.au) + ' · ' + r.statut + '</span></div>').join('') + '</details>' : '') + '</div>';
   // compte rendu
-  h += '<div class="sec"><h3>Compte rendu</h3><label class="l" for="crB">Bilan / diagnostic</label><textarea id="crB" placeholder="Ce que tu as trouvé"></textarea>' +
-    '<label class="l" for="crC">Consignes pour le coach</label><textarea id="crC" placeholder="Ce qu\'il peut faire, ce qu\'il doit éviter, exercices à faire"></textarea>' +
+  h += '<div class="sec"><h3>Compte rendu</h3><div class="lmic"><label class="l" for="crB">Bilan / diagnostic</label>' + micBtn('crB') + '</div><textarea id="crB" placeholder="Ce que tu as trouvé"></textarea>' +
+    '<div class="lmic"><label class="l" for="crC">Consignes pour le coach</label>' + micBtn('crC') + '</div><textarea id="crC" placeholder="Ce qu\'il peut faire, ce qu\'il doit éviter, exercices à faire"></textarea>' +
     '<div class="row2"><div><label class="l" for="crD">Date de la séance</label><input type="date" id="crD" value="' + plusJours(0) + '"></div><div><label class="l" for="crR">Prochain RDV</label><input type="date" id="crR"></div></div>' +
     '<button class="btn press" id="crGo">Envoyer le compte rendu au coach</button>' +
     (f.cr.length ? f.cr.map(c => '<div class="cr"><div class="d">' + dFR(c.d) + (c.rdv ? ' · prochain RDV ' + dFR(c.rdv) : '') + '</div>' + (c.bilan ? '<div><b>Bilan :</b> ' + esc(c.bilan) + '</div>' : '') + (c.consignes ? '<div><b>Consignes :</b> ' + esc(c.consignes) + '</div>' : '') + '</div>').join('') : '') + '</div>';
@@ -218,12 +243,13 @@ function renderFiche(){
   if (f.blessures.length) h += '<div class="sec"><h3>Historique des blessures</h3><table><tr><th>Depuis</th><th>Zone</th><th class="n">Douleur</th><th>Statut</th></tr>' +
     f.blessures.map(b => '<tr><td>' + dFR(b.depuis) + '</td><td>' + esc(b.zones) + '</td><td class="n">' + (b.douleur !== '' ? b.douleur + '/10' : '') + '</td><td>' + esc(b.statut) + (b.duree ? ' · ' + b.duree + ' j' : '') + (b.feu ? '<br><small>' + esc(b.feu) + '</small>' : '') + '</td></tr>').join('') + '</table></div>';
   $('fbody').innerHTML = h;
-  $('fx').onclick = fermerFiche;
+  $('fx').onclick = () => { stopDictee(); fermerFiche(); };
   const fv = $('fv'); if (fv) fv.onclick = () => { if (!confirm('Valider le passage à l\'étape suivante pour ' + f.name + ' ?')) return; fv.disabled = true; api({ op:'feuVert', to: f.email, remarque: $('fvRem').value.trim() }, r => { K.fiche = r; renderFiche(); toast('Feu vert enregistré, le coach le voit.'); }, e => { fv.disabled = false; toast(e); }); };
   document.querySelectorAll('[data-lever]').forEach(b => b.onclick = () => { b.disabled = true; api({ op:'lever', to: f.email, row: Number(b.dataset.lever) }, r => { K.fiche = r; renderFiche(); toast('Restriction levée.'); }, e => { b.disabled = false; toast(e); }); });
   $('rGo').onclick = () => { const q = [...document.querySelectorAll('.chk input:checked')].map(x => x.value); if (!q.length) return toast('Coche au moins une restriction.');
     $('rGo').disabled = true; api({ op:'restriction', to: f.email, r: { quoi: q, au: $('rAu').value, note: $('rNote').value.trim() } }, r => { K.fiche = r; renderFiche(); toast('Restriction enregistrée.'); }, e => { $('rGo').disabled = false; toast(e); }); };
-  $('crGo').onclick = () => { const bilan = $('crB').value.trim(), consignes = $('crC').value.trim(); if (!bilan && !consignes) return toast('Écris au moins le bilan ou les consignes.');
+  document.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => dicter(b));
+  $('crGo').onclick = () => { stopDictee(); const bilan = $('crB').value.trim(), consignes = $('crC').value.trim(); if (!bilan && !consignes) return toast('Écris au moins le bilan ou les consignes.');
     $('crGo').disabled = true; api({ op:'cr', to: f.email, cr: { bilan, consignes, date: $('crD').value, rdv: $('crR').value } }, r => { K.fiche = r; renderFiche(); toast('Compte rendu envoyé au coach.'); }, e => { $('crGo').disabled = false; toast(e); }); };
 }
 
