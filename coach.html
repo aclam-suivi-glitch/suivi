@@ -147,6 +147,28 @@
   .fsec .note2{font-size:12px;color:var(--soft);margin-bottom:6px}
   .fsec svg{width:100%;height:auto;display:block}
   .mtab td.mcel{font-weight:700;text-align:center}
+  .kbox{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0 12px;border-left:5px solid #0f7a6e;box-shadow:0 1px 2px rgba(15,26,68,.06)}
+  .kh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.kh b{color:#0f7a6e;font-size:16px}.kh span{font-size:12px;color:var(--soft)}
+  .krow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--line)}
+  .krow .kn b{display:block;font-size:15px}.krow .kn small{color:var(--soft);font-size:12px}
+  .kst{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}.kst i{font-style:normal;font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;background:var(--bg);color:var(--soft)}
+  .kst i.ok{background:#e3f3f0;color:#0f7a6e}.kst i.rx{background:#efe6fb;color:#5b2f99}
+  .ban.kok{display:flex;align-items:center;gap:12px;background:#e3f6ec;border:1.5px solid #14915f;color:#0d3d29;padding:12px 14px}
+  .okico{width:38px;height:38px;flex:none}.okico.s{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+  .kokt{flex:1;min-width:0}.kokt b{display:block;font-size:15px;color:#0d6b45}.kokt span{display:block;font-size:13px}.kokt .kokr{font-style:italic;color:#2c5a45;margin-top:2px}
+  .kokv{background:#14915f;color:#fff;font-weight:700;border-radius:10px;padding:8px 14px;font-size:13px;flex:none}
+  .tag.kokt2{background:#e3f6ec;color:#0d6b45}
+  .kov{position:fixed;inset:0;background:rgba(15,26,68,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+  .kpan{background:var(--bg);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+  @media (min-width:700px){.kov{align-items:center}.kpan{border-radius:22px}}
+  .khd{display:flex;justify-content:space-between;gap:10px}.khd b{font-size:20px;color:var(--navy)}.khd small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+  .kx{width:36px;height:36px;border-radius:50%;background:var(--card);font-size:16px;flex:none}
+  .ksec{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:12px}.ksec h4{margin:0 0 6px;color:#0f7a6e;font-size:15px}
+  .kr{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.kr:first-of-type{border-top:0}.kr small{color:var(--soft)}
+  .kc{padding:10px 0;border-top:1px solid var(--line);font-size:14px}.kc:first-of-type{border-top:0}.kd{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px}
+  .kcons{background:#e3f3f0;border-radius:12px;padding:10px 12px;margin-bottom:8px}.kcons b{display:block;color:#0f7a6e;font-size:12px;margin-bottom:2px}
+  .kvide{color:var(--soft);font-size:14px}
+  .kfull{display:block;width:100%;margin-top:12px;background:var(--navy);color:#fff;font-weight:700;border-radius:14px;padding:13px}
   .mtog{margin-top:10px;background:var(--sky);color:var(--navy);font-weight:700;font-size:13px;border-radius:10px;padding:8px 12px}.mtog.on{background:var(--bg);color:var(--soft)}
   .fsec.kine{border-left:4px solid #0f7a6e}.fsec.kine h3{color:#0f7a6e}.kcr{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:14px}.kcr .kd{font-size:12px;color:var(--soft);font-weight:700}.mtab .mmoy td{border-top:2px solid var(--navy)}
   .ftab{width:100%;border-collapse:collapse;font-size:13px}
@@ -292,8 +314,9 @@
   </div>
   <div class="sum" id="sum"></div>
   <div class="bans" id="bans"></div>
-  <div class="tools"><button class="press" id="tJour">🗂<br>Séance du jour</button><button class="press" id="tSem">📅<br>Semaine à venir</button><button class="press" id="tCont">📚<br>Remplacements, tests</button><button class="press" id="tUsage">📱<br>Usage de l'appli</button><a class="press tVid" id="tVid" href="sprint.html">🎥 Analyse sprint vidéo</a></div>
+  <div class="tools"><button class="press" id="tJour">🗂<br>Séance du jour</button><button class="press" id="tSem">📅<br>Semaine à venir</button><button class="press" id="tCont">📚<br>Remplacements, tests</button><button class="press" id="tUsage">📱<br>Usage de l'appli</button></div>
   <h2>Athlètes <small id="at"></small></h2>
+  <div id="kineBox"></div>
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
   <div class="legend"><span><b style="color:#e14628">!</b> Alerte</span><span><b style="color:#c77700">?</b> À surveiller</span><span><b style="color:#22a06b">✓</b> RAS</span><span><b style="color:#a9b2cb">–</b> Pas rempli</span><span>Comparé à l'habitude de chaque athlète</span></div>
   <button class="all press" id="all">📣 Message à tout le groupe</button>
@@ -353,6 +376,37 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && C.
 /* Réaction du coach : sur le check-in le plus récent de la journée */
 const questDe = a => a.soir ? 'soir' : 'matin';
 const reactionDe = a => a.vu ? a.vu[questDe(a)] : '';
+/* Encart « Suivi kiné » : les athlètes blessés ou en reprise, et ce que le kiné a écrit */
+function encartKine(A){
+  const B = A.filter(a => a.veille || a.reprise), z = $('kineBox');
+  if (!B.length) { z.innerHTML = ''; return; }
+  const d = k => k ? k.slice(8, 10) + '/' + k.slice(5, 7) : '';
+  z.innerHTML = '<div class="kbox"><div class="kh"><b>🩺 Suivi kiné</b><span>' + B.length + ' blessé' + (B.length > 1 ? 's' : '') + ' ou en reprise</span></div>' +
+    B.map((a, i) => { const K = a.kine || { cr: [], restr: [] }, cr = K.cr[0];
+      return '<button class="krow press" data-k="' + A.indexOf(a) + '"><span class="kn"><b>' + esc(a.name) + '</b><small>' +
+        (a.veille ? 'Blessé J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') : 'Reprise ' + esc(a.reprise.zone) + ' · étape ' + a.reprise.etape + '/' + a.reprise.total) + '</small></span>' +
+        '<span class="kst">' + (cr ? '<i class="ok">Compte rendu du ' + d(cr.d) + '</i>' : '<i>Pas encore vu par le kiné</i>') + (K.restr.length ? '<i class="rx">' + K.restr.length + ' restriction' + (K.restr.length > 1 ? 's' : '') + '</i>' : '') + '</span></button>'; }).join('') + '</div>';
+  z.querySelectorAll('.krow').forEach(b => b.onclick = () => kineDetail(A[b.dataset.k]));
+}
+function kineDetail(a){
+  const K = a.kine || { cr: [], restr: [] }, d = k => k ? k.slice(8, 10) + '/' + k.slice(5, 7) : '';
+  const o = document.createElement('div'); o.className = 'kov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Kiné : ' + a.name);
+  o.innerHTML = '<div class="kpan"><div class="khd"><div><b>' + esc(a.name) + '</b><small>' + (a.veille ? '🩹 Blessé depuis ' + a.veille.jours + ' j · ' + esc(a.veille.zones || '') + (a.veille.douleur !== '' ? ' · ' + esc(a.veille.douleur) + '/10' : '') : '') +
+      (a.reprise ? (a.veille ? '<br>' : '') + 'Reprise ' + esc(a.reprise.zone) + ' · étape ' + a.reprise.etape + '/' + a.reprise.total + ' (' + esc(a.reprise.nom || '') + ')' : '') + '</small></div><button class="kx press" aria-label="Fermer">✕</button></div>' +
+    (K.restr.length ? '<div class="ksec"><h4>Restrictions en cours</h4>' + K.restr.map(r => '<div class="kr"><b>' + esc(r.quoi) + '</b> jusqu\'au ' + d(r.au) + (r.note ? '<br><small>' + esc(r.note) + '</small>' : '') + '</div>').join('') + '</div>' : '') +
+    '<div class="ksec"><h4>Comptes rendus du kiné</h4>' + (K.cr.length ? K.cr.map(c => '<div class="kc"><div class="kd">' + d(c.d) + (c.rdv ? ' · prochain RDV ' + d(c.rdv) : '') + '</div>' +
+      (c.consignes ? '<div class="kcons"><b>Consignes</b>' + esc(c.consignes).replace(/\n/g, '<br>') + '</div>' : '') + (c.bilan ? '<div><b>Bilan :</b> ' + esc(c.bilan).replace(/\n/g, '<br>') + '</div>' : '') + '</div>').join('')
+      : '<div class="kvide">Le kiné n\'a pas encore écrit de compte rendu pour ' + esc(first(a.name)) + '.</div>') + '</div>' +
+    '<button class="kfull press">Voir la fiche complète</button></div>';
+  document.body.appendChild(o);
+  const close = () => { o.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc_);
+  o.onclick = e => { if (e.target === o) close(); };
+  o.querySelector('.kx').onclick = close; o.querySelector('.kx').focus();
+  o.querySelector('.kfull').onclick = () => { close(); ouvrirFiche(a, 4); };
+}
+
 function render(){
   const A = C.data.athletes, act = A.filter(a => !a.veille), n = act.length, nv = A.length - n;
   const m = act.filter(a => a.matin).length, s = act.filter(a => a.soir).length;
@@ -367,9 +421,13 @@ function render(){
   }
   $('at').textContent = 'mis à jour à ' + C.data.at + (nv ? ' · 🩹 ' + nv + ' en veille' : '');
   const sansPlan = A.filter(a => a.plan === false), rpe = A.filter(a => a.rpe), aDec = act.filter(a => a.lvl >= 1 && !a.decision);
-  $('bans').innerHTML = (aDec.length ? '<div class="ban">⚖️ <b>À décider :</b> ' + aDec.map(a => esc(first(a.name))).join(', ') + '</div>' : '') +
+  const kOk = C.data.kineOk || [], dk = k => k.slice(8, 10) + '/' + k.slice(5, 7);
+  $('bans').innerHTML = kOk.map(v => '<div class="ban kok" role="status"><svg class="okico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 6 8.5v10.2C6 27.9 12 35 20 37c8-2 14-9.1 14-18.3V8.5L20 3Z" fill="#14915f"/><path d="m13.5 20.5 4.6 4.6 8.8-9.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="kokt"><b>Reprise autorisée par le kiné</b><span>' + esc(v.name) + ' · ' + esc(v.zones) + (v.jours ? ' · après ' + v.jours + ' j' : '') + ' · le ' + dk(v.date) + '</span>' +
+      (v.remarque ? '<span class="kokr">« ' + esc(v.remarque) + ' »</span>' : '') + '</div><button class="press kokv" data-vu="' + esc(v.key) + '">Vu</button></div>').join('') + (aDec.length ? '<div class="ban">⚖️ <b>À décider :</b> ' + aDec.map(a => esc(first(a.name))).join(', ') + '</div>' : '') +
     (sansPlan.length ? '<div class="ban b">📎 <b>' + sansPlan.length + ' sans plan relié</b> : ' + sansPlan.map(a => esc(first(a.name))).join(', ') + '. Pour eux, je décide sans séance prévue, sans filière ni compète (colonne F de l\'onglet Athlètes).</div>' : '') +
     (rpe.length ? '<div class="ban b">📏 <b>RPE peu crédible</b> : ' + rpe.map(a => esc(first(a.name)) + ' (' + esc(a.rpe) + ')').join(' ; ') + '. Leurs charges sont faussées.</div>' : '');
+  encartKine(A);
+  document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { b.disabled = true; api({ op:'kineVu', key: b.dataset.vu }, () => { C.data.kineOk = (C.data.kineOk || []).filter(x => x.key !== b.dataset.vu); render(); }, e => { b.disabled = false; toast(e); }); });
   pushCoachInit();
   $('list').innerHTML = n ? A.map((a, i) => {
     const f = a.name.split(' ')[0];
@@ -377,6 +435,7 @@ function render(){
               : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
     const tags = (a.decision ? '<span class="tag d">' + esc(a.decision.decision) + (a.decision.envoye ? ' · envoyée' : '') + '</span>' : a.lvl >= 1 && !a.veille ? '<span class="tag q">à décider</span>' : '') +
       (a.cycle && (a.cycle.niveau || (a.cycle.detail && a.cycle.detail.court) || a.cycle.info) ? '<span class="tag ' + (a.cycle.niveau >= 2 ? 'q' : a.cycle.niveau ? 't' : 'r') + '" title="Suivi du cycle">🌸' + (a.cycle.detail && a.cycle.detail.court ? ' ' + esc(a.cycle.detail.court) : '') + '</span>' : '') +
+      ((C.data.kineOk || []).some(v => v.email === a.email) ? '<span class="tag kokt2" title="Reprise autorisée par le kiné"><svg class="okico s" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 6 8.5v10.2C6 27.9 12 35 20 37c8-2 14-9.1 14-18.3V8.5L20 3Z" fill="#14915f"/><path d="m13.5 20.5 4.6 4.6 8.8-9.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>reprise autorisée</span>' : '') +
       (a.reprise ? '<span class="tag r">reprise ' + a.reprise.etape + '/' + a.reprise.total + '</span>' : '') + (a.dette && a.dette.length ? '<span class="tag t">dette ' + esc(a.dette.map(x => x.replace(' lactique', ' lact.').toLowerCase()).join(', ')) + '</span>' : '');
     const os = a.ostrc ? '<span class="os' + (a.ostrc.important ? ' bad' : '') + '">🩺 ' + a.ostrc.score + '</span>' : (C.data.ostrcSemaine ? '<span class="os wait">🩺 –</span>' : '');
     return '<button class="row press" data-i="' + i + '"><div class="av l' + a.lvl + '">' + esc((f[0] || '?').toUpperCase()) + '<i aria-hidden="true">' + ({ 2: '!', 1: '?', 0: '✓', '-2': '+' }[a.lvl] || '–') + '</i></div>' +
