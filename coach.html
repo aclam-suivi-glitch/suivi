@@ -620,7 +620,7 @@ function mentalFiche(r){
   const M = r.mental || (r.analyse && r.analyse.mesures && r.analyse.mesures.mental), W = M && M.semaines || [], on = !!(M && M.on);
   const bout = '<button class="press noprint mtog' + (on ? ' on' : '') + '" data-mental="' + (on ? '0' : '1') + '">' + (on ? 'Désactiver pour cet athlète' : 'Activer pour cet athlète') + '</button>';
   if (!on) return '<div class="fsec noprint"><h3>Charge mentale</h3><div class="note2">Désactivée : l\'athlète ne voit pas les 7 curseurs dans son bilan de la semaine.' + (W.length ? ' Ses anciennes cartes restent gardées.' : '') + '</div>' + bout + '</div>';
-  if (!W.length) return '<div class="fsec"><h3>Charge mentale</h3><div class="empty2">Activée. Pas encore de carte : il la remplit avec son bilan de la fin de semaine.</div>' + bout + '</div>';
+  if (!W.length) return '<div class="fsec"><h3>Charge mentale</h3><div class="empty2">Activée. Pas encore de carte : il la remplit avec son bilan de la semaine (du jeudi au dimanche).</div>' + bout + '</div>';
   const cell = v => '<td class="n mcel" style="background:' + mentalCol(v) + ';color:' + (v >= 6 ? '#fff' : '#16286e') + '">' + v + '</td>';
   const der = W[W.length - 1], pre = W.length > 1 ? W[W.length - 2] : null;
   const ordre = M.noms.map((n, i) => ({ n, v: der.v[i] })).sort((x, y) => y.v - x.v).slice(0, 2).filter(x => x.v >= 6);
