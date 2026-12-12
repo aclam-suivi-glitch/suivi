@@ -1149,11 +1149,12 @@ const MODES = {
   ostrc: { ic:'pulse', t:'Bilan de la semaine', s:'Santé et charge mentale · 1 min',     k:'Bilan de la semaine' },
   blessure:  { ic:'band', t:'Déclarer une blessure', s:'3 questions · 30 s', k:'Blessure' },
   nouvelles: { ic:'pulse', t:'Donner des nouvelles', s:'2 questions · 15 s', k:'Nouvelles de ta blessure' },
+  mental:    { ic:'pulse', t:'Ta charge mentale', s:'7 curseurs · 30 s', k:'Charge mentale' },
   reprise:   { ic:'flag', t:'Je suis rétabli, je reprends', s:'Réactive les check-ins et les rappels', k:'Reprise' }
 };
 const MODES_VEILLE = ['blessure', 'nouvelles', 'reprise'];
 
-/* L'action du moment : matin avant 15 h, soir après 15 h, bilan santé le week-end, puis ce qui reste à rattraper */
+/* L'action du moment : matin avant 15 h, soir après 15 h, bilan santé du jeudi au dimanche, puis ce qui reste à rattraper */
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
 function nextAction(){                         // check-ins du jour uniquement (le bilan de la semaine a sa propre carte)
   if (S.veille) return null;                    // en veille : aucun check-in attendu
@@ -1164,6 +1165,7 @@ function nextAction(){                         // check-ins du jour uniquement (
   return null;
 }
 const bilanAFaire = () => !S.veille && !!(S.ostrc && S.ostrc.due && !S.ostrc.done);
+const mentalAFaire = () => !S.veille && S.mentalOn && !S.mentalFait && !!(S.ostrc && S.ostrc.due && S.ostrc.done);   // activée après son bilan : la carte seule
 
 /* ================= Mode sombre : automatique le soir (20 h – 6 h), ou forcé dans le profil ================= */
 document.body.classList.toggle('noel', new Date().getMonth() === 11);
@@ -1606,7 +1608,7 @@ function loadHist(){
     // une déclaration ou une reprise encore en file d'attente hors ligne garde la main sur l'état local
     if (res && 'veille' in res && !/"mode":"(blessure|reprise)"/.test(store('sqa_queue') || '')) { S.veille = res.veille; saveVeille(); }
     const days = res.days || res;
-    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done); S.mental = res.mental || null; S.mentalOn = !!res.mentalOn; MODES.ostrc.s = S.mentalOn ? 'Santé et charge mentale · 1 min' : '4 questions sur ta semaine · 30 s';
+    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done); S.mental = res.mental || null; S.mentalOn = !!res.mentalOn; S.mentalFait = !!res.mentalFait; MODES.ostrc.s = S.mentalOn ? 'Santé et charge mentale · 1 min' : '4 questions sur ta semaine · 30 s';
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
     store('sqa_cache', JSON.stringify({ day: new Date().toDateString(), days: days, coach: S.coach }));
     render();
@@ -1664,6 +1666,7 @@ function renderHome(){
   if (S.cycle && S.cycle.accord === 'oui' && S.cycle.phase && S.cycle.phase.code === 'avant' && !(S.cycle.symAuj || []).length) h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Tes règles approchent</b><span>Des symptômes aujourd\'hui ? Note-les si besoin.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.cycle && S.cycle.accord === 'attente') h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Suivi de ton cycle</b><span>Ton coach te le propose. Lis et choisis.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (bilanAFaire()) h += '<button class="card bilanc press" data-go="ostrc"><span class="bi">' + IC[MODES.ostrc.ic] + '</span><span class="bt"><b>Bilan de la semaine</b><span>' + (S.mentalOn ? 'Ta santé et ta charge mentale, 1 minute.' : '4 questions sur ta santé, 30 secondes.') + ' À faire avant dimanche soir.</span></span><span class="ga">' + IC.arrow + '</span></button>';
+  if (mentalAFaire()) h += '<button class="card bilanc press" data-go="mental"><span class="bi">' + IC[MODES.mental.ic] + '</span><span class="bt"><b>Ta charge mentale de la semaine</b><span>7 curseurs, 30 secondes. À faire avant dimanche soir.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.reprise) h += '<div class="card coach repc"><div class="av">' + S.reprise.etape + '</div><div><b>Ta reprise, étape ' + S.reprise.etape + ' sur ' + S.reprise.total + ' : ' + esc(S.reprise.nom) + '</b><p>' + esc(S.reprise.contenu || '') + '</p><p class="rpn">Le coach valide le passage à l\'étape suivante.</p></div></div>';
   h += carteMentale();
   h += pushCard();
@@ -2353,6 +2356,7 @@ function steps(){
   if (F.mode === 'blessure') return ['oZones', 'bDouleur', 'bArret', 'recap'];
   if (F.mode === 'nouvelles') return ['nDouleur', 'nEvol', 'recap'];
   if (F.mode === 'reprise') return ['rDouleur', 'rFeu', 'recap'];
+  if (F.mode === 'mental') return ['mental', 'recap'];
   if (F.mode === 'ostrc') {
     const s = ['o1','o2','o3','o4'];
     if (['o1','o2','o3','o4'].some(k => F.d[k] > 0)) {
@@ -2868,7 +2872,7 @@ function carteMentale(){
   return '<div class="card mcard"><div class="mct"><b>Ta charge mentale</b><span>' + titre + ' · moyenne <b class="tab">' + String(M.moy).replace('.', ',') + '</b>/10' +
     (M.prevMoy != null ? ' (avant : ' + String(M.prevMoy).replace('.', ',') + ')' : '') + '</span></div>' +
     (M.noms || MENTAL.map(x => x.n)).map((n, i) => '<div class="mb"><span class="mn">' + esc(n) + '</span><span class="mt"><i style="width:' + (M.v[i] * 10) + '%;background:' + mentalCol(M.v[i]) + '"></i></span><span class="mx tab">' + M.v[i] + fl(M.v[i], M.prev ? M.prev[i] : null) + '</span></div>').join('') +
-    '<p class="mnote">Tu la remplis chaque fin de semaine avec ton bilan. Si un sujet te pèse, parles-en au coach.</p></div>';
+    '<p class="mnote">Tu la remplis chaque semaine avec ton bilan (du jeudi au dimanche). Si un sujet te pèse, parles-en au coach.</p></div>';
 }
 
 function stepRecap(el){
@@ -2941,10 +2945,11 @@ function send(){
       else if (mode === 'reprise') S.veille = null;
       saveVeille();
     } else S.done[mode] = true;
-    if (mode === 'ostrc') { S.ostrc = Object.assign(S.ostrc || {}, { done: true });
+    if (mode === 'ostrc' || mode === 'mental') { if (mode === 'ostrc') S.ostrc = Object.assign(S.ostrc || {}, { done: true });
+      if (S.mentalOn && MENTAL.every(x => data[x.k] >= 0)) S.mentalFait = true;
       if (S.mentalOn && MENTAL.every(x => data[x.k] >= 0)) { const v = MENTAL.map(x => data[x.k]), old = S.mental; S.mental = { semaine: (old && old.semaine) || '', noms: MENTAL.map(x => x.n), v: v, moy: Math.round(v.reduce((t, x) => t + x, 0) / v.length * 10) / 10,
         prev: old ? old.prev : null, prevMoy: old ? old.prevMoy : null, local: true }; } }
-    if (mode !== 'ostrc' && S.hist && S.hist[0]) {                         // mise à jour immédiate de l'accueil
+    if (mode !== 'ostrc' && mode !== 'mental' && S.hist && S.hist[0]) {                         // mise à jour immédiate de l'accueil
       if (mode === 'matin') S.hist[0].matin = { total: ['sommeil','energie','courbatures','stress','humeur'].reduce((s, k) => s + data[k], 0), douleur: data.douleur, zones: data.zones.join(', '), heures: data.sommeilH, coucher: data.coucher, lever: data.lever,
         v: ['sommeil','energie','courbatures','stress','humeur'].map(k => data[k]) };
       else S.hist[0].soir = { seance: data.seance, rpe: data.rpe, duree: data.duree, charge: data.seance === 'Repos' ? 0 : data.rpe * data.duree, douleur: data.douleur, zones: data.zones.join(', ') };
@@ -2952,7 +2957,7 @@ function send(){
     closeFlow();
     $('thanks').textContent = mode === 'blessure' ? 'Soigne-toi bien, ' + first(S.name) : mode === 'reprise' ? 'Bon retour, ' + first(S.name) + ' !' : 'Merci ' + first(S.name) + ' !';
     $('doneText').textContent = (offline ? 'Pas de réseau : c\'est gardé sur ton téléphone et ça partira tout seul. ' : '') + ({
-      matin: 'Ton check-in du matin est envoyé au coach.', soir: 'Ton check-in du soir est envoyé au coach.', ostrc: 'Ton bilan de la semaine est envoyé au coach.',
+      matin: 'Ton check-in du matin est envoyé au coach.', soir: 'Ton check-in du soir est envoyé au coach.', ostrc: 'Ton bilan de la semaine est envoyé au coach.', mental: 'Ta charge mentale de la semaine est envoyée au coach.',
       blessure: 'Le coach est prévenu. Ton appli passe en veille : plus de check-in ni de rappels jusqu\'à ta reprise.',
       nouvelles: 'Le coach a tes nouvelles.', reprise: 'Ton appli est réactivée : les check-ins et les rappels reprennent.' }[mode]);
     const n = veilleMode ? 0 : streak(); $('doneStreak').classList.toggle('hide', !n); $('doneStreak').innerHTML = IC.flame + ' ' + n + ' jour' + (n > 1 ? 's' : '') + ' d\'affilée';
@@ -2961,7 +2966,7 @@ function send(){
     ms.textContent = mode === 'matin' && pal[n] ? pal[n] : '';
     if (mode !== 'blessure') confettis();
     const tk = document.querySelector('#done .tick'); tk.outerHTML = tk.outerHTML;
-    document.querySelector('#done .tick').className = 'tick buddy m-' + mode + ((mode === 'matin' && pal[n]) || mode === 'reprise' ? ' medal' : '');
+    document.querySelector('#done .tick').className = 'tick buddy m-' + (mode === 'mental' ? 'ostrc' : mode) + ((mode === 'matin' && pal[n]) || mode === 'reprise' ? ' medal' : '');
     $('done').classList.remove('hide');
     setView('home');
     setTimeout(() => { $('done').classList.add('hide'); render(); if (!offline) loadHist(); }, veilleMode ? 3000 : 2200);
