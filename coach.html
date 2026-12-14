@@ -148,6 +148,56 @@
   .fsec svg{width:100%;height:auto;display:block}
   .mtab td.mcel{font-weight:700;text-align:center}
   .kbox{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0 12px;border-left:5px solid #0f7a6e;box-shadow:0 1px 2px rgba(15,26,68,.06)}
+  .scr{display:none}.scr.on{display:block}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;gap:4px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{position:relative;flex:1;max-width:180px;border:0;background:none;border-radius:14px;padding:6px 4px 5px;font:inherit;font-size:12px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:1px}
+  .tabbar .ti{font-size:21px;line-height:1.1;filter:grayscale(1);opacity:.6}
+  .tabbar button.on{color:var(--navy);background:var(--sky)}.tabbar button.on .ti{filter:none;opacity:1}
+  .tabbar i{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;line-height:18px;text-align:center}
+  .ftabs{display:flex;gap:6px;margin:14px 0 4px;position:sticky;top:0;z-index:5;background:#fff;padding:8px 0}
+  .ftabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft)}
+  .ftabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .page[data-t="charge"] .tsec:not(.t-charge),.page[data-t="forme"] .tsec:not(.t-forme),.page[data-t="sante"] .tsec:not(.t-sante),.page[data-t="perf"] .tsec:not(.t-perf){display:none}
+  @media print{.ftabs{display:none!important}.page .tsec{display:block!important}.tabbar{display:none!important}}
+  .tc{background:#fff;border-radius:18px;padding:13px 14px 12px;margin:0 0 10px;box-shadow:0 1px 0 var(--line);border-left:5px solid #f0a23a}
+  .tc.l2{border-left-color:var(--red)}.tc.done{border-left-color:var(--green);padding:10px 14px}.tc.busy{opacity:.55;pointer-events:none}
+  .tc .th{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tc .tn{border:0;background:none;padding:0;font:inherit;font-size:16.5px;font-weight:800;color:var(--navy);text-align:left}
+  .tc .tv{font-size:14.5px;color:var(--txt);margin:3px 0 2px;line-height:1.35}.tc .plus{color:var(--soft);font-weight:700}
+  .tc .tsub{font-size:12.5px;color:var(--soft);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tc .tok{font-size:13.5px;font-weight:800;color:var(--green)}
+  .tc .ta{display:flex;gap:6px;margin-top:10px}
+  .tc .tb{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 2px 7px;font:inherit;font-size:13px;font-weight:700;color:var(--navy);display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .tc .tb small{font-size:10px;font-weight:700;color:#c77700;margin-top:2px}
+  .tc .tb.pro{border-color:#f0a23a;background:#fff8ec}.tc .tb.on{background:var(--navy);border-color:var(--navy);color:#fff}.tc .tb.on small{color:#ffd28a}
+  .tc .tb.tm{flex:0 0 46px;font-size:17px;justify-content:center}
+  .tc .ted{margin-top:10px}.tc .ted textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14.5px}
+  .tc .ted .chk{font-size:12.5px;color:var(--soft);display:flex;gap:6px;align-items:flex-start;margin:6px 0}
+  .tc .row2{display:flex;gap:8px}.tc .row2 button{flex:1;border-radius:12px;padding:10px;font:inherit;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--soft)}
+  .tc .row2 .tval{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tc .tsend{flex:1;border:0;border-radius:12px;padding:10px;background:var(--sky);color:var(--navy);font:inherit;font-weight:800}.tc .tsend.conf{background:var(--navy);color:#fff}
+  .edplan{display:block;width:100%;margin:10px 0 0;border:1.5px dashed #c9d4f3;background:#fff;border-radius:14px;padding:11px;font:inherit;font-weight:800;color:var(--navy)}
+  .pel{padding-bottom:8px}.kpan.pe .cta{margin-top:12px;position:sticky;bottom:0;box-shadow:0 -8px 16px var(--bg)}
+  .pej{display:block;margin:8px 0}.pej span{display:block;font-size:12.5px;font-weight:800;color:var(--soft);margin-bottom:3px}.pej span i{color:#c77700;font-style:normal}
+  .pej.lun{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.pej.auj span{color:var(--navy)}
+  .pej textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:9px;font:inherit;font-size:14.5px}
+  .pej textarea:focus{border-color:var(--navy);outline:none}
+  .dc{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:2px;vertical-align:1px}
+  .dc.c1{background:#e3f5ec;color:#14915f}.dc.c2{background:#fff3c4;color:#8a6500}.dc.c3{background:#ffe2c7;color:#b45309}.dc.c4{background:#e14628;color:#fff}
+  .codes{background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0}.codes summary{font-weight:800;color:var(--navy);cursor:pointer}
+  .codes .cd{border-left:5px solid;border-radius:8px;padding:6px 10px;margin:8px 0;font-size:13.5px}.codes .cd small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+  .codes .c1{border-color:#22a06b}.codes .c2{border-color:#e8b400}.codes .c3{border-color:#f0832a}.codes .c4{border-color:#e14628}
+  .tdbox{background:var(--card);border-radius:18px;padding:12px 14px;margin:6px 0 12px;border-left:5px solid #e14628}
+  .tdh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.tdh b{color:var(--navy);font-size:16px}.tdh span{font-size:12.5px;color:var(--soft);font-weight:700}
+  .tdi{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+  .tdi input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--navy)}.tdi small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+  .tdi i{font-style:normal;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.tdi i.p1{background:#fdecea;color:#c0341d}.tdi i.p2{background:#fff3dd;color:#a26100}.tdi i.p3{background:#e7eefc;color:#285ac8}
+  .tdi.ok span{text-decoration:line-through;color:var(--faint)}
+  .lect{font-size:13.5px;color:var(--navy);margin:2px 0 8px}
+  .leg2{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--soft);margin:6px 0 2px}
+  .leg2 i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .leg2 i.l{height:0;border-top:2px solid;border-radius:0;width:16px;vertical-align:3px}.leg2 i.d{border-top-style:dashed}
   .kvide0{font-size:13px;color:var(--soft);padding:4px 0 2px}
   .ver{display:block;margin-top:8px;font-size:11px;color:#a9b2cb}
   .kh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.kh b{color:#0f7a6e;font-size:16px}.kh span{font-size:12px;color:var(--soft)}
@@ -314,15 +364,33 @@
     <div><div class="club">Pôle Espoir Territorial · Chartres</div><h1>Espace coach</h1><div class="d" id="today"></div></div>
     <button class="rf press" id="rf" aria-label="Actualiser"><svg viewBox="0 0 24 24" fill="none" stroke="#16286e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
   </div>
-  <div class="sum" id="sum"></div>
+  <section class="scr" data-scr="todo">
   <div class="bans" id="bans"></div>
+  <h2>À traiter <small id="tt"></small></h2>
+  <div class="list" id="todo"></div>
   <div id="kineBox"></div>
+  <div class="sum" id="sum"></div>
+  </section>
+  <section class="scr" data-scr="out">
+  <div id="todoBox"></div>
   <div class="tools"><button class="press" id="tJour">🗂<br>Séance du jour</button><button class="press" id="tSem">📅<br>Semaine à venir</button><button class="press" id="tCont">📚<br>Remplacements, tests</button><button class="press" id="tUsage">📱<br>Usage de l'appli</button></div>
+  <button class="all press" id="all">📣 Message à tout le groupe</button>
+  <div class="bans" id="reglages"></div>
+  <details class="codes"><summary>🩹 Codes douleur D1 à D4 : comment ils sont calculés</summary>
+    <div class="cd c1"><b>D1 · vert</b> maintenir, noter<small>Gêne légère hors muscles du sprint (fessier, dos, épaule…) ≤ 2/10.</small></div>
+    <div class="cd c2"><b>D2 · jaune</b> alléger et surveiller<small>Muscle du sprint 1-2/10 · tendon (Achille, genou) ≤ 5/10 stable · os 1-2/10 une fois · zone qui revient.</small></div>
+    <div class="cd c3"><b>D3 · orange</b> remplacer : pas de vitesse, pas d'impact sur la zone<small>Muscle du sprint 3-4/10 (ou 5/10 déjà connue) · tendon > 5/10 · os ≥ 3/10 · toute zone 5-6/10 · revient 3 j sur 7 · douleur qui monte de 2 points.</small></div>
+    <div class="cd c4"><b>D4 · rouge</b> arrêt, soins, avis kiné ou médecin<small>≥ 7/10 · muscle du sprint ≥ 5/10 apparu d'un coup · os 3 j sur 7 (fracture de fatigue à éliminer) · ≥ 5/10 en hausse.</small></div>
+    <div class="note2">Muscles du sprint : ischios, mollet, adducteurs, quadriceps, psoas. Près de l'objectif A, le seuil baisse. Le code oriente, le diagnostic reste au kiné ou au médecin. Repères : Edouard 2022-2023 (ischios = 1re blessure en sprint et haies), Silbernagel 2007 (tendons ≤ 5/10), bilans fractures de fatigue AAFP 2024.</div>
+  </details>
+  <div class="foot">Touche un athlète pour voir le détail et lui écrire · <button id="out">Se déconnecter</button><br><button id="pushc" class="hide">🔔 Recevoir le point du jour sur ce téléphone</button><span class="ver">Version du 13/12 · codes douleur et to-do</span></div>
+  </section>
+  <section class="scr" data-scr="ath">
   <h2>Athlètes <small id="at"></small></h2>
   <div class="list" id="list"><div class="empty">Chargement…</div></div>
   <div class="legend"><span><b style="color:#e14628">!</b> Alerte</span><span><b style="color:#c77700">?</b> À surveiller</span><span><b style="color:#22a06b">✓</b> RAS</span><span><b style="color:#a9b2cb">–</b> Pas rempli</span><span>Comparé à l'habitude de chaque athlète</span></div>
-  <button class="all press" id="all">📣 Message à tout le groupe</button>
-  <div class="foot">Touche un athlète pour voir le détail et lui écrire · <button id="out">Se déconnecter</button><br><button id="pushc" class="hide">🔔 Recevoir le point du jour sur ce téléphone</button><span class="ver">Version du 10/12 · suivi kiné</span></div>
+  </section>
+  <nav class="tabbar" aria-label="Écrans"><button class="press" data-go="todo"><span class="ti">⚡</span>À traiter<i id="nbTodo"></i></button><button class="press" data-go="ath"><span class="ti">👥</span>Athlètes</button><button class="press" data-go="out"><span class="ti">🧰</span>Outils</button></nav>
 </div>
 
 <script>
@@ -370,7 +438,7 @@ function openApp(){
 }
 function load(){
   $('rf').classList.add('spin');
-  api({ op:'board' }, r => { $('rf').classList.remove('spin'); const premier = !C.data; C.data = r; render(); if (premier) ouvrirHash(); }, e => { $('rf').classList.remove('spin'); toast(e); });
+  api({ op:'board' }, r => { $('rf').classList.remove('spin'); const premier = !C.data; C.data = r; render(); chargerTodo(); if (premier) ouvrirHash(); }, e => { $('rf').classList.remove('spin'); toast(e); });
 }
 $('rf').onclick = load;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && C.token && C.data) load(); });
@@ -425,15 +493,15 @@ function render(){
   const sansPlan = A.filter(a => a.plan === false), rpe = A.filter(a => a.rpe), aDec = act.filter(a => a.lvl >= 1 && !a.decision);
   const kOk = C.data.kineOk || [], dk = k => k.slice(8, 10) + '/' + k.slice(5, 7);
   $('bans').innerHTML = kOk.map(v => '<div class="ban kok" role="status"><svg class="okico" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 6 8.5v10.2C6 27.9 12 35 20 37c8-2 14-9.1 14-18.3V8.5L20 3Z" fill="#14915f"/><path d="m13.5 20.5 4.6 4.6 8.8-9.6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="kokt"><b>Reprise autorisée par le kiné</b><span>' + esc(v.name) + ' · ' + esc(v.zones) + (v.jours ? ' · après ' + v.jours + ' j' : '') + ' · le ' + dk(v.date) + '</span>' +
-      (v.remarque ? '<span class="kokr">« ' + esc(v.remarque) + ' »</span>' : '') + '</div><button class="press kokv" data-vu="' + esc(v.key) + '">Vu</button></div>').join('') + (aDec.length ? '<div class="ban">⚖️ <b>À décider :</b> ' + aDec.map(a => esc(first(a.name))).join(', ') + '</div>' : '') +
-    (sansPlan.length ? '<div class="ban b">📎 <b>' + sansPlan.length + ' sans plan relié</b> : ' + sansPlan.map(a => esc(first(a.name))).join(', ') + '. Pour eux, je décide sans séance prévue, sans filière ni compète (colonne F de l\'onglet Athlètes).</div>' : '') +
+      (v.remarque ? '<span class="kokr">« ' + esc(v.remarque) + ' »</span>' : '') + '</div><button class="press kokv" data-vu="' + esc(v.key) + '">Vu</button></div>').join('') + '';
+  $('reglages').innerHTML = (sansPlan.length ? '<div class="ban b">📎 <b>' + sansPlan.length + ' sans plan relié</b> : ' + sansPlan.map(a => esc(first(a.name))).join(', ') + '. Pour eux, je décide sans séance prévue, sans filière ni compète (colonne F de l\'onglet Athlètes).</div>' : '') +
     (rpe.length ? '<div class="ban b">📏 <b>RPE peu crédible</b> : ' + rpe.map(a => esc(first(a.name)) + ' (' + esc(a.rpe) + ')').join(' ; ') + '. Leurs charges sont faussées.</div>' : '');
   encartKine(A);
   document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { b.disabled = true; api({ op:'kineVu', key: b.dataset.vu }, () => { C.data.kineOk = (C.data.kineOk || []).filter(x => x.key !== b.dataset.vu); render(); }, e => { b.disabled = false; toast(e); }); });
   pushCoachInit();
-  $('list').innerHTML = n ? A.map((a, i) => {
+  const rowHtml = (a, i) => {
     const f = a.name.split(' ')[0];
-    const sub = a.veille ? '<span class="vl">🩹 En veille · J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') + '</span>' : a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + esc(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
+    const sub = a.veille ? '<span class="vl">🩹 En veille · J+' + a.veille.jours + ' · ' + esc(a.veille.zones || '') + '</span>' : a.lvl >= 1 ? '<span class="' + (a.lvl === 2 ? 'al' : 'or') + '">' + badgeCode(a.alerts[0] || '') + (a.alerts.length > 1 ? ' · +' + (a.alerts.length - 1) : '') + '</span>'
               : a.lvl === 0 ? '<span>RAS · ' + (a.push ? '🔔' : '✉️') + '</span>' : '<span>Pas encore rempli · ' + (a.push ? '🔔 notifs' : '✉️ mail') + '</span>';
     const tags = (a.decision ? '<span class="tag d">' + esc(a.decision.decision) + (a.decision.envoye ? ' · envoyée' : '') + '</span>' : a.lvl >= 1 && !a.veille ? '<span class="tag q">à décider</span>' : '') +
       (a.cycle && (a.cycle.niveau || (a.cycle.detail && a.cycle.detail.court) || a.cycle.info) ? '<span class="tag ' + (a.cycle.niveau >= 2 ? 'q' : a.cycle.niveau ? 't' : 'r') + '" title="Suivi du cycle">🌸' + (a.cycle.detail && a.cycle.detail.court ? ' ' + esc(a.cycle.detail.court) : '') + '</span>' : '') +
@@ -445,14 +513,25 @@ function render(){
       '<div class="pill ' + (a.matin ? 'on' : 'off') + '" title="Matin">' + (a.matin ? '☀️' : '—') + '</div>' +
       '<div class="pill ' + (a.soir ? 'on' : 'off') + '" title="Soir">' + (a.soir ? '🌙' : '—') + '</div>' +
       (a.matin || a.soir ? '<span class="react' + (reactionDe(a) ? ' on' : '') + '" role="button" aria-label="Réagir" data-r="' + i + '">' + (reactionDe(a) || '👍') + '</span>' : '<span class="react" style="visibility:hidden"></span>') + '</button>';
-  }).join('') : '<div class="empty">Aucun athlète avec un code dans l\'onglet Athlètes.</div>';
-  $('list').querySelectorAll('.row').forEach(b => b.onclick = () => compose(A[b.dataset.i].email, first(A[b.dataset.i].name), A[b.dataset.i].push, '', A[b.dataset.i]));
-  $('list').querySelectorAll('.react[data-r]').forEach(x => x.onclick = ev => {
+  };
+  $('list').innerHTML = n ? A.map(rowHtml).join('') : '<div class="empty">Aucun athlète avec un code dans l\'onglet Athlètes.</div>';
+  // À traiter : alertes et « à surveiller » (les blessés sont dans l'encart kiné, les reprises autorisées dans les bandeaux)
+  const T = A.map((a, i) => ({ a, i })).filter(x => !x.a.veille && x.a.lvl >= 1).sort((x, y) => y.a.lvl - x.a.lvl);
+  T.sort((x, y) => !!x.a.decision - !!y.a.decision || y.a.lvl - x.a.lvl);
+  const reste = T.filter(x => !x.a.decision).length;
+  $('todo').innerHTML = T.length ? T.map(x => carteTodo(x.a, x.i)).join('') : '<div class="empty">Rien à traiter : pas d\'alerte ni de point à surveiller pour l\'instant.</div>';
+  $('tt').textContent = T.length ? (reste ? reste + ' à décider' : 'tout est décidé') : '';
+  const nb = reste + (C.data.kineOk || []).length; $('nbTodo').textContent = nb || ''; $('nbTodo').classList.toggle('hide', !nb);
+  brancherTodo(A);
+  ['list'].forEach(z => {
+  $(z).querySelectorAll('.row').forEach(b => b.onclick = () => compose(A[b.dataset.i].email, first(A[b.dataset.i].name), A[b.dataset.i].push, '', A[b.dataset.i]));
+  $(z).querySelectorAll('.react[data-r]').forEach(x => x.onclick = ev => {
     ev.stopPropagation();
     const a = A[x.dataset.r], q = questDe(a), cur = a.vu ? a.vu[q] : '';
     const em = cur ? '' : '👍';                                    // 1 toucher : 👍 ; re-toucher : retire
     x.textContent = em || '👍'; x.classList.toggle('on', !!em); x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop');
     api({ op:'vu', to: a.email, quest: q, emoji: em }, () => { a.vu = a.vu || {}; a.vu[q] = em; }, e => { toast(e); render(); });
+  });
   });
   // 👍 à tous ceux qui ont rempli et qui sont RAS, sans réaction encore
   const qn = new Date().getHours() >= 15 ? 'soir' : 'matin';
@@ -506,11 +585,13 @@ function compose(to, label, push, preset, ath){
     (ath && !push ? '<div class="note">⚠️ Notifs pas activées : il verra seulement le mot dans l\'appli.</div>' : '') +
     '<div class="row2"><button class="cancel press">Fermer</button><button class="send press">Envoyer</button></div>' +
     (ath ? '<button class="del press ficheb" style="border-color:var(--navy);background:var(--navy);color:#fff">📊 Fiche détaillée et PDF</button>' : '') +
+    (ath && ath.plan ? '<button class="del press planb" style="border-color:#c9d4f3;color:var(--navy);margin-top:10px">✏️ Modifier son programme (14 jours)</button>' : '') +
     (ath ? '<button class="del press perfb" style="border-color:#c9d4f3;color:var(--navy);margin-top:10px">＋ Ajouter une performance (CMJ, chrono, force-vitesse)</button>' : '') +
     (ath ? '<button class="del press codeb" style="border-color:#c9d4f3;color:var(--navy)">✉️ Renvoyer son code par mail</button>' : '') +
     (ath ? '<button class="del press delb" style="margin-top:10px">Retirer ' + esc(label) + ' de l\'appli</button>' : '');
   document.body.appendChild(scrim); document.body.appendChild(sh);
   const ta = sh.querySelector('textarea'); if (preset) ta.value = preset;
+  if (sh.querySelector('.planb')) sh.querySelector('.planb').onclick = () => editeurPlan(ath);
   const close = () => { scrim.remove(); sh.remove(); };
   scrim.onclick = close; sh.querySelector('.cancel').onclick = close;
   sh.querySelectorAll('.chips button').forEach(b => b.onclick = () => { ta.value = b.textContent; ta.focus(); });
@@ -840,13 +921,50 @@ function ficheAnalyse(r){
   return h + '</div>';
 }
 
+const FTABS = [['charge', 'Charge'], ['forme', 'Forme'], ['sante', 'Santé'], ['perf', 'Performance']];
+let ONGLET = (() => { try { return localStorage.getItem('ficheOnglet') || 'charge'; } catch (e) { return 'charge'; } })();
+const TS = (t, html) => html ? '<div class="tsec t-' + t + '">' + html + '</div>' : '';
+
+/* Charge par semaine : prévue (plan) contre déclarée (appli) */
+function ficheSemaines(r){
+  const W = (r.chargeSem || []).filter(w => w.prevue != null || w.declaree);
+  if (!W.length) return '<div class="fsec"><h3>Charge prévue et déclarée, par semaine</h3><div class="empty2">Pas de périodisation lue dans son plan (onglet Périodisation, colonnes Volume, Intensité, Charge prévue). Elle arrive après l\'envoi du soir vers les plans.</div></div>';
+  const P = W.filter(w => w.passe), une = (w, t) => t + ' (S' + w.sem + ') : <b>' + (w.declaree || 0) + ' UA déclarées</b>' + (w.prevue ? ' pour ' + w.prevue + ' prévues (' + Math.round((w.declaree || 0) / w.prevue * 100) + ' %)' : '') +
+    ' · ' + w.seances + ' séance(s)' + (w.rpe != null && w.int != null ? ' · RPE moyen ' + String(w.rpe).replace('.', ',') + ' pour une intensité prévue de ' + w.int + '/10' : '');
+  const lect = P.length ? [P.length > 1 ? une(P[P.length - 2], 'Semaine passée') : '', une(P[P.length - 1], 'Semaine en cours')].filter(Boolean).join('<br>') : '';
+  return '<div class="fsec keep"><h3>Charge prévue et déclarée, par semaine</h3>' + (lect ? '<div class="lect">' + lect + '</div>' : '') +
+    svgSemaines(W) +
+    '<div class="leg2"><span><i style="background:#c9d4f3"></i>Prévue</span><span><i style="background:#16286e"></i>Déclarée</span><span><i class="l" style="border-color:#22a06b"></i>Volume prévu</span><span><i class="l d" style="border-color:#e14628"></i>Intensité prévue</span><span><i class="l" style="border-color:#e14628;border-top-width:3px"></i>RPE déclaré</span></div>' +
+    '<div class="note2">Barres en UA (RPE × minutes, axe de gauche), courbes sur 10 (axe de droite). Un écart vient d\'abord des séances non déclarées : regarde le nombre de séances avant de conclure.</div></div>';
+}
+function svgSemaines(W){
+  const Wd = largeurGraph(), H = 190, L = 42, Rr = 26, T = 12, B = 24, n = W.length;
+  const mx = Math.max(500, ...W.map(w => Math.max(w.prevue || 0, w.declaree || 0)));
+  const step = mx > 3000 ? 1000 : mx > 1500 ? 500 : 250, top = Math.ceil(mx / step) * step;
+  const bw = (Wd - L - Rr) / n, x = i => L + bw * i + bw / 2, y = v => T + (H - T - B) * (1 - v / top), y10 = v => T + (H - T - B) * (1 - v / 10);
+  let s = '<svg viewBox="0 0 ' + Wd + ' ' + H + '" role="img" aria-label="Charge par semaine, prévue et déclarée">';
+  for (let t = 0; t <= top; t += step) s += '<line x1="' + L + '" x2="' + (Wd - Rr) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#e4e8f1"/><text x="' + (L - 6) + '" y="' + (y(t) + 4) + '" font-size="10" fill="#6b7699" text-anchor="end">' + t + '</text>';
+  [0, 5, 10].forEach(t => s += '<text x="' + (Wd - Rr + 6) + '" y="' + (y10(t) + 4) + '" font-size="10" fill="#e14628">' + t + '</text>');
+  W.forEach((w, i) => {
+    if (w.prevue) s += '<rect x="' + (x(i) - bw * .38) + '" y="' + y(w.prevue) + '" width="' + (bw * .38) + '" height="' + (y(0) - y(w.prevue)) + '" rx="2" fill="#c9d4f3"><title>S' + w.sem + ' : ' + w.prevue + ' UA prévues</title></rect>';
+    if (w.declaree) s += '<rect x="' + x(i) + '" y="' + y(w.declaree) + '" width="' + (bw * .38) + '" height="' + (y(0) - y(w.declaree)) + '" rx="2" fill="#16286e"><title>S' + w.sem + ' : ' + w.declaree + ' UA déclarées (' + w.seances + ' séances)</title></rect>';
+    if (n <= 12 || i % 2 === 0) s += '<text x="' + x(i) + '" y="' + (H - 7) + '" font-size="10" fill="#6b7699" text-anchor="middle">S' + w.sem + '</text>';
+  });
+  const ligne = (k, col, wdt, dash) => { const p = W.map((w, i) => w[k] == null ? null : [x(i), y10(w[k])]); let d = '', on = false;
+    p.forEach(q => { if (!q) { on = false; return; } d += (on ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); on = true; });
+    return d ? '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + wdt + '"' + (dash ? ' stroke-dasharray="5 4"' : '') + ' stroke-linejoin="round"/>' : ''; };
+  s += ligne('vol', '#22a06b', 2) + ligne('int', '#e14628', 2, true) + ligne('rpe', '#e14628', 3);
+  W.forEach((w, i) => { if (w.rpe != null) s += '<circle cx="' + x(i) + '" cy="' + y10(w.rpe) + '" r="3.2" fill="#e14628"><title>S' + w.sem + ' : RPE moyen ' + String(w.rpe).replace('.', ',') + '</title></circle>'; });
+  return s + '</svg>';
+}
+
 function renderFiche(f, ath, r){
   const R = r.resume, J = r.jours, v = (x, u) => x == null ? '–' : String(x).replace('.', ',') + (u || '');
   const douleurs = J.filter(j => j.douleurM || j.douleurS || (j.courb && j.courb <= 2)).slice().reverse();
   const coms = J.filter(j => j.comM || j.comS).slice().reverse();
   const journal = J.filter(j => j.forme != null || j.seance).slice().reverse();
   const kpi = (k, val, h) => '<div class="kpi"><div class="k">' + k + '</div><div class="v">' + val + '</div>' + (h ? '<div class="h">' + h + '</div>' : '') + '</div>';
-  let h = '<div class="page">' +
+  let h = '<div class="page" data-t="' + ONGLET + '">' +
     '<div class="fbar noprint"><div class="seg">' + [4, 8, 12].map(n => '<button class="press' + (n === r.semaines ? ' on' : '') + '" data-s="' + n + '">' + n + ' sem.</button>').join('') + '</div>' +
     '<div class="act"><button class="press pdf">📄 PDF</button><button class="press fx">Fermer</button></div></div>' +
     '<div class="fhead"><div class="fl"><div class="org">Pôle Espoir Territorial de Chartres · Athlétisme</div><h2>' + esc(r.name) + '</h2>' +
@@ -854,41 +972,44 @@ function renderFiche(f, ath, r){
       '<div class="st">Aujourd\'hui : ' + esc(R.statut || '–') + '</div><div class="by">Cédric Chorvot, responsable du pôle · éditée le ' + new Date().toLocaleDateString('fr-FR') + '</div></div>' +
       '<img src="icon-512.png" alt=""></div>' +
     '<div class="fsec"><h3>Remarques du coach</h3><div class="rem" contenteditable="true" data-ph="Touche ici pour écrire tes remarques avant d\'exporter (elles apparaissent dans le PDF)."></div></div>' +
-    '<div class="kpis">' +
-      kpi('Forme moyenne', v(R.formeMoy, ' /25'), R.formeHab != null ? 'habitude avant : ' + v(R.formeHab) : '') +
-      kpi('Sommeil moyen', v(R.heuresMoy, ' h'), R.heuresHab != null ? 'habitude avant : ' + v(R.heuresHab, ' h') : '') +
+    '<div class="ftabs noprint">' + FTABS.map(t => '<button class="press' + (t[0] === ONGLET ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
+    TS('charge', ath.plan ? '<button class="press edplan noprint">✏️ Modifier son programme (14 jours)</button>' : '') +
+    TS('charge', ficheSemaines(r)) +
+    TS('charge', '<div class="kpis">' +
       kpi('Charge 7 derniers jours', v(R.charge7, ' UA'), 'moyenne / sem. (28 j) : ' + v(R.charge28, ' UA')) +
       kpi('ACWR', v(R.acwr), R.monotonie != null ? 'monotonie ' + v(R.monotonie) : '') +
-      kpi('Check-ins du matin', v(R.remplissageMatin, ' %'), 'des jours de la période') +
-      kpi('Check-ins du soir', v(R.remplissageSoir, ' %'), 'des jours de la période') +
-    '</div>' +
-    (R.alerts && R.alerts.length ? '<div class="fsec"><h3>Alertes du jour</h3><ul class="falerts">' + R.alerts.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
-    kineFiche(r) +
-    '<div class="fsec keep"><h3>Forme, sommeil et charge sur le même calendrier</h3><div class="note2">Les trois graphiques partagent les mêmes jours : une baisse de forme se lit sous la grosse charge qui la précède. Pointillés horizontaux : son habitude avant la période.</div>' +
+      kpi('Check-ins du soir', v(R.remplissageSoir, ' %'), 'des jours de la période') + '</div>') +
+    TS('forme', '<div class="kpis">' +
+      kpi('Forme moyenne', v(R.formeMoy, ' /25'), R.formeHab != null ? 'habitude avant : ' + v(R.formeHab) : '') +
+      kpi('Sommeil moyen', v(R.heuresMoy, ' h'), R.heuresHab != null ? 'habitude avant : ' + v(R.heuresHab, ' h') : '') +
+      kpi('Check-ins du matin', v(R.remplissageMatin, ' %'), 'des jours de la période') + '</div>') +
+    TS('sante', R.alerts && R.alerts.length ? '<div class="fsec"><h3>Alertes du jour</h3><ul class="falerts">' + R.alerts.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : '') +
+    TS('sante', kineFiche(r)) +
+    TS('forme', '<div class="fsec keep"><h3>Forme et sommeil</h3><div class="note2">Pointillés horizontaux : son habitude.</div>' +
       '<div class="gt">Forme du matin /25 <small>· rouge sous 15</small></div>' +
       svgLigne(J, 'forme', { min: 5, max: 25, ticks: [5, 15, 25], col: '#16286e', hab: R.formeHab, bad: v => v < 15, titre: 'Forme du matin' }) +
       '<div class="gt">Sommeil (heures) <small>· rouge sous 7 h</small></div>' +
-      svgLigne(J, 'heures', { min: 4, max: 11, ticks: [4, 7, 10], col: '#285ac8', hab: R.heuresHab, bad: v => v < 7, titre: 'Heures de sommeil' }) +
-      '<div class="gt">Charge par jour, RPE × minutes <small>· bleu RPE ≤ 5, orange 6-7, rouge ≥ 8</small></div>' + svgCharge(J) +
-      (svgPerfJours(J, r.perfs || [], 'CMJ') ? '<div class="gt">CMJ (cm) <small>· jours de test, vert : son meilleur</small></div>' + svgPerfJours(J, r.perfs || [], 'CMJ') : '') + '</div>' +
-    ficheAnalyse(r) +
-    ficheperf(r) +
-    '<div class="fsec"><h3>Douleurs et courbatures fortes</h3>' + (douleurs.length ?
+      svgLigne(J, 'heures', { min: 4, max: 11, ticks: [4, 7, 10], col: '#285ac8', hab: R.heuresHab, bad: v => v < 7, titre: 'Heures de sommeil' }) + '</div>') +
+    TS('charge', '<div class="fsec keep"><h3>Charge par jour</h3><div class="gt">RPE × minutes <small>· bleu RPE ≤ 5, orange 6-7, rouge ≥ 8</small></div>' + svgCharge(J) + '</div>') +
+    TS('perf', svgPerfJours(J, r.perfs || [], 'CMJ') ? '<div class="fsec keep"><h3>CMJ</h3><div class="gt">CMJ (cm) <small>· jours de test, vert : son meilleur</small></div>' + svgPerfJours(J, r.perfs || [], 'CMJ') + '</div>' : '') +
+    TS('charge', ficheAnalyse(r)) +
+    TS('perf', ficheperf(r)) +
+    TS('sante', '<div class="fsec"><h3>Douleurs et courbatures fortes</h3>' + (douleurs.length ?
       '<table class="ftab"><tr><th>Date</th><th>Douleur matin</th><th>Douleur soir</th><th>Courbatures fortes</th></tr>' +
       douleurs.map(j => '<tr' + (j.douleurM || j.douleurS ? ' class="bad"' : '') + '><td>' + jour(j.d) + ' ' + dFR(j.d) + '</td><td>' + esc(j.douleurM) + '</td><td>' + esc(j.douleurS) + '</td><td>' +
-        (j.courb && j.courb <= 2 ? esc(j.zonesCourb || 'Oui') : '') + '</td></tr>').join('') + '</table>' : '<div class="empty2">Aucune douleur déclarée sur la période.</div>') + '</div>' +
-    '<div class="fsec"><h3>Bilans santé de la semaine (OSTRC)</h3>' + (r.bilans.length ?
+        (j.courb && j.courb <= 2 ? esc(j.zonesCourb || 'Oui') : '') + '</td></tr>').join('') + '</table>' : '<div class="empty2">Aucune douleur déclarée sur la période.</div>') + '</div>') +
+    TS('sante', '<div class="fsec"><h3>Bilans santé de la semaine (OSTRC)</h3>' + (r.bilans.length ?
       '<table class="ftab"><tr><th>Semaine du</th><th class="n">Score</th><th>Problème</th><th class="hm">Réponses</th></tr>' +
       r.bilans.slice().reverse().map(b => '<tr' + (b.important ? ' class="bad"' : '') + '><td>' + dFR(b.semaine) + '</td><td class="n"><b>' + b.score + '</b>/100</td><td>' +
         (b.score ? esc((b.type || '') + (b.detail ? ' : ' + b.detail : '')) + (b.important ? ' <b style="color:#e14628">· important</b>' : '') : 'RAS') + '</td><td class="hm">' + esc((b.rep || []).join(' · ')) + '</td></tr>').join('') + '</table>'
-      : '<div class="empty2">Aucun bilan sur la période.</div>') + '</div>' +
-    mentalFiche(r) +
-    '<div class="fsec"><h3>Journal des séances</h3>' + (journal.length ?
+      : '<div class="empty2">Aucun bilan sur la période.</div>') + '</div>') +
+    TS('sante', mentalFiche(r)) +
+    TS('charge', '<div class="fsec"><h3>Journal des séances</h3>' + (journal.length ?
       '<table class="ftab"><tr><th>Date</th><th>Séance</th><th class="n">Durée</th><th class="n">RPE</th><th class="n">Charge</th><th class="n">Forme</th><th class="n hm">Sommeil</th></tr>' +
       journal.map(j => '<tr><td>' + jour(j.d) + ' ' + dFR(j.d) + '</td><td>' + esc(j.seance || '') + '</td><td class="n">' + (j.duree ? j.duree + ' min' : '') + '</td><td class="n">' + (j.rpe != null ? j.rpe : '') +
         '</td><td class="n">' + (j.charge ? j.charge : '') + '</td><td class="n">' + (j.forme != null ? j.forme : '') + '</td><td class="n hm">' + (j.heures != null ? String(j.heures).replace('.', ',') + ' h' : '') + '</td></tr>').join('') + '</table>'
-      : '<div class="empty2">Pas encore de données sur la période.</div>') + '</div>' +
-    (coms.length ? '<div class="fsec"><h3>Commentaires de l\'athlète</h3><table class="ftab">' +
+      : '<div class="empty2">Pas encore de données sur la période.</div>') + '</div>') +
+    TS('forme', coms.length ? '<div class="fsec"><h3>Commentaires de l\'athlète</h3><table class="ftab">' +
       coms.map(j => '<tr><td style="white-space:nowrap">' + jour(j.d) + ' ' + dFR(j.d) + '</td><td>' + (j.comM ? '☀️ ' + esc(j.comM) : '') + (j.comM && j.comS ? '<br>' : '') + (j.comS ? '🌙 ' + esc(j.comS) : '') + '</td></tr>').join('') + '</table></div>' : '') +
     '<div class="ffoot">Données de santé d\'un athlète, confidentielles : à transmettre seulement au médecin, au kiné ou aux parents.<br>Suivi Quotidien Athlète · Pôle Espoir Territorial de Chartres</div>' +
   '</div>';
@@ -909,7 +1030,117 @@ function renderFiche(f, ath, r){
     setTimeout(() => window.print(), 60);
   };
   f.querySelectorAll('.seg button').forEach(b => b.onclick = () => ouvrirFiche(ath, Number(b.dataset.s)));
+  if (f.querySelector('.edplan')) f.querySelector('.edplan').onclick = () => editeurPlan(ath);
+  f.querySelectorAll('.ftabs button').forEach(b => b.onclick = () => { ONGLET = b.dataset.t; try { localStorage.setItem('ficheOnglet', ONGLET); } catch (e) {}
+    f.querySelector('.page').dataset.t = ONGLET; f.querySelectorAll('.ftabs button').forEach(x => x.classList.toggle('on', x === b)); });
 }
+
+/* ---------- « À traiter » : un verdict par athlète, la décision en un ou deux touchers ---------- */
+const kJour = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function carteTodo(a, i){
+  const p = a.prop || {}, d = a.decision, f = first(a.name);
+  const verdict = badgeCode(a.alerts[0] || 'À surveiller') + (a.alerts.length > 1 ? ' <span class="plus">+' + (a.alerts.length - 1) + '</span>' : '');
+  if (d) return '<div class="tc done" data-i="' + i + '"><div class="th"><button class="tn press" data-open="' + i + '">' + esc(a.name) + '</button><span class="tok">✓ ' + esc(d.decision) + '</span></div>' +
+    (d.decision !== 'Maintenu' && !d.envoye ? '<div class="ta"><button class="press tsend" data-send="' + i + '">📤 Envoyer la séance à ' + esc(f) + '</button></div>' : d.envoye ? '<div class="tsub">Séance envoyée</div>' : '') + '</div>';
+  const b = (t, lab) => '<button class="press tb' + (p.type === t ? ' pro' : '') + '" data-dec="' + t + '">' + lab + (p.type === t ? '<small>proposé</small>' : '') + '</button>';
+  return '<div class="tc l' + a.lvl + '" data-i="' + i + '"><div class="th"><button class="tn press" data-open="' + i + '">' + esc(a.name) + '</button><span class="tdot">' + (a.lvl === 2 ? '🔴' : '🟠') + '</span></div>' +
+    '<div class="tv">' + verdict + '</div>' +
+    (p.seance ? '<div class="tsub">Prévu : ' + esc(p.seance) + '</div>' : (a.plan === false ? '<div class="tsub">Pas de plan relié</div>' : '')) +
+    '<div class="ta">' + b('Maintenu', '✓ Maintenir') + b('Allégé', '↓ Alléger') + b('Remplacé', '⇄ Remplacer') + '<button class="press tb tm" data-msg="' + i + '" aria-label="Écrire à ' + esc(f) + '">💬</button></div>' +
+    '<div class="ted hide"><textarea rows="3" maxlength="500"></textarea>' + (a.plan ? '<label class="chk"><input type="checkbox" checked> Écrire aussi dans son plan (l\'ancienne séance reste en note)</label>' : '') +
+    '<div class="row2"><button class="press tx">Annuler</button><button class="press tval">Valider</button></div></div></div>';
+}
+function brancherTodo(A){
+  const z = $('todo');
+  z.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const a = A[b.dataset.open]; compose(a.email, first(a.name), a.push, '', a); });
+  z.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => { const a = A[b.dataset.msg]; compose(a.email, first(a.name), a.push, '', a); });
+  z.querySelectorAll('.tc:not(.done)').forEach(c => {
+    const a = A[c.dataset.i], p = a.prop || {}, ed = c.querySelector('.ted'), ta = ed.querySelector('textarea');
+    let choix = '';
+    c.querySelectorAll('[data-dec]').forEach(b => b.onclick = () => {
+      choix = b.dataset.dec;
+      if (choix === 'Maintenu') return valider();
+      c.querySelectorAll('[data-dec]').forEach(x => x.classList.toggle('on', x === b));
+      ta.value = choix === p.type && p.texte ? p.texte : (p.seance || '');
+      ta.placeholder = choix === 'Remplacé' ? 'La séance que tu donnes à la place' : 'La séance allégée';
+      ed.classList.remove('hide'); ta.focus();
+    });
+    ed.querySelector('.tx').onclick = () => { ed.classList.add('hide'); c.querySelectorAll('[data-dec]').forEach(x => x.classList.remove('on')); };
+    ed.querySelector('.tval').onclick = valider;
+    function valider(){
+      const donnee = choix === 'Maintenu' ? '' : ta.value.trim();
+      if (choix !== 'Maintenu' && !donnee) return ta.focus();
+      const plan = choix !== 'Maintenu' && ed.querySelector('.chk input') && ed.querySelector('.chk input').checked;
+      c.classList.add('busy');
+      api({ op:'decision', to: a.email, dec: { decision: choix, donnee: donnee, prevu: p.seance || '' } }, () => {
+        a.decision = { decision: choix, envoye: false }; a.donnee = donnee;
+        const fin = msg => { toast(msg); render(); };
+        if (plan) api({ op:'planModif', to: a.email, jour: kJour(), texte: donnee }, () => fin(choix + ' · son plan est mis à jour'), e => fin(choix + ' · plan pas modifié : ' + e));
+        else fin(choix === 'Maintenu' ? 'Séance maintenue pour ' + first(a.name) : choix + ' pour ' + first(a.name));
+      }, e => { c.classList.remove('busy'); toast(e); });
+    }
+  });
+  z.querySelectorAll('[data-send]').forEach(b => b.onclick = () => {
+    const a = A[b.dataset.send];
+    if (!b.classList.contains('conf')) { b.classList.add('conf'); b.textContent = 'Confirmer l\'envoi à ' + first(a.name) + ' ?'; return; }
+    const txt = a.donnee || (a.prop && a.prop.texte) || '';
+    if (!txt) { toast('Séance introuvable : ouvre sa fiche pour l\'envoyer.'); return; }
+    b.disabled = true;
+    api({ op:'envoyerSeance', to: a.email, texte: txt, confirme: true }, () => { a.decision.envoye = true; toast('Séance envoyée à ' + first(a.name)); render(); }, e => { b.disabled = false; toast(e); });
+  });
+}
+
+/* ---------- Modifier son plan : 14 jours, une case par jour ---------- */
+function editeurPlan(ath){
+  const o = document.createElement('div'); o.className = 'kov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Programme de ' + ath.name);
+  o.innerHTML = '<div class="kpan pe"><div class="khd"><b>Programme de ' + esc(first(ath.name)) + '</b><button class="kx press" aria-label="Fermer">✕</button></div><div class="pel">Chargement de son plan…</div></div>';
+  document.body.appendChild(o);
+  const close = () => o.remove(); o.onclick = e => { if (e.target === o) close(); }; o.querySelector('.kx').onclick = close;
+  api({ op:'planJours', to: ath.email, du: kJour(), n: 14 }, r => {
+    const J = r.jours.filter(j => j.txt != null);
+    if (!J.length) { o.querySelector('.pel').textContent = 'Ces jours ne sont pas dans son Programme.'; return; }
+    o.querySelector('.pel').innerHTML = '<div class="note2">Touche une séance pour la changer, puis « Enregistrer ». L\'ancienne reste en note dans la case du plan.</div>' +
+      J.map((j, i) => '<label class="pej' + (j.k === kJour() ? ' auj' : '') + (new Date(j.k + 'T12:00:00').getDay() === 1 && i ? ' lun' : '') + '"><span>' + JFR(j.k) + (j.k === kJour() ? ' · aujourd\'hui' : '') + (j.modifie ? ' · <i>modifié</i>' : '') + '</span>' +
+        '<textarea rows="2" data-k="' + j.k + '">' + esc(j.txt) + '</textarea></label>').join('') +
+      '<button class="cta press pes" disabled>Enregistrer</button>';
+    const tas = [...o.querySelectorAll('.pej textarea')], ini = tas.map(t => t.value), btn = o.querySelector('.pes');
+    const maj = () => { const n = tas.filter((t, i) => t.value.trim() !== ini[i].trim()).length; btn.disabled = !n; btn.textContent = n ? 'Enregistrer ' + n + ' changement' + (n > 1 ? 's' : '') : 'Enregistrer'; };
+    tas.forEach(t => t.oninput = maj);
+    btn.onclick = () => {
+      const ch = tas.filter((t, i) => t.value.trim() !== ini[i].trim()); if (!ch.length) return;
+      btn.disabled = true; btn.textContent = 'Enregistrement…'; let fait = 0, err = '';
+      ch.forEach(t => api({ op:'planModif', to: ath.email, jour: t.dataset.k, texte: t.value.trim() }, () => { if (++fait === ch.length) done(); }, e => { err = e; if (++fait === ch.length) done(); }));
+      function done(){ toast(err ? 'Erreur : ' + err : ch.length + ' séance' + (ch.length > 1 ? 's' : '') + ' changée' + (ch.length > 1 ? 's' : '') + ' dans son plan'); close(); }
+    };
+  }, e => { o.querySelector('.pel').textContent = e; });
+}
+
+/* ---------- To-do du lundi (onglet « 📋 To-do coach ») ---------- */
+function chargerTodo(){
+  api({ op:'todo' }, r => {
+    const z = $('todoBox'); if (!z) return;
+    const I = (r && r.items) || [];
+    if (!I.length) { z.innerHTML = '<div class="tdbox"><div class="tdh"><b>📋 To-do de la semaine</b></div><div class="kvide0">Pas encore de to-do : elle arrive le lundi à 7 h (ou menu « 📋 Faire la to-do de la semaine maintenant » dans le Sheet).</div></div>'; return; }
+    const reste = I.filter(x => !x.fait).length;
+    z.innerHTML = '<div class="tdbox"><div class="tdh"><b>📋 ' + esc(r.titre || 'To-do de la semaine') + '</b><span>' + reste + ' / ' + I.length + ' à faire</span></div>' +
+      I.map(x => '<label class="tdi' + (x.fait ? ' ok' : '') + '"><input type="checkbox" data-row="' + x.row + '"' + (x.fait ? ' checked' : '') + '><span><i class="p' + (/🔴/.test(x.prio) ? 1 : /🟠/.test(x.prio) ? 2 : 3) + '">' + esc(x.theme) + '</i> <b>' + esc(x.nom) + '</b> · ' + esc(x.quoi) + '<small>' + esc(x.why) + '</small></span></label>').join('') + '</div>';
+    const compte = () => { const t = z.querySelector('.tdh span'); if (t) t.textContent = z.querySelectorAll('input[data-row]:not(:checked)').length + ' / ' + I.length + ' à faire'; };
+    z.querySelectorAll('input[data-row]').forEach(c => c.onchange = () => { c.closest('.tdi').classList.toggle('ok', c.checked); compte();
+      api({ op:'todoFait', row: Number(c.dataset.row), fait: c.checked }, () => {}, e => { toast(e); c.checked = !c.checked; }); });
+  }, () => {});
+}
+const badgeCode = t => { const m = String(t).match(/^D([1-4]) · /); return m ? '<span class="dc c' + m[1] + '">D' + m[1] + '</span> ' + esc(String(t).slice(5)) : esc(t); };
+
+/* ---------- Écrans : À traiter / Athlètes / Outils ---------- */
+function ecran(k){
+  if (['todo', 'ath', 'out'].indexOf(k) < 0) k = 'todo';
+  document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.dataset.scr === k));
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.go === k));
+  try { localStorage.setItem('coachEcran', k); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => ecran(b.dataset.go));
+ecran((() => { try { return localStorage.getItem('coachEcran'); } catch (e) { return null; } })());
 
 /* ---------- Démarrage ---------- */
 
@@ -1073,7 +1304,7 @@ function vueUsage(){
 }
 $('tJour').onclick = vueJour; $('tSem').onclick = vueSemaine; $('tCont').onclick = vueContenus; $('tUsage').onclick = vueUsage;
 /* ouverture depuis la notification du coach (#jour, #semaine) */
-function ouvrirHash(){ const h = (location.hash || '').slice(1); if (!C.token) return; if (h === 'jour') vueJour(); else if (h === 'semaine') vueSemaine(); }
+function ouvrirHash(){ const h = (location.hash || '').slice(1); if (!C.token) return; if (h === 'jour') vueJour(); else if (h === 'semaine') vueSemaine(); else if (h === 'todo') { ecran('out'); setTimeout(() => { const b = $('todoBox'); if (b) b.scrollIntoView({ block: 'start' }); }, 300); } }
 window.addEventListener('hashchange', ouvrirHash);
 
 /* ---------- Notifications pour le coach (point du jour, semaine à venir) ---------- */
