@@ -362,7 +362,10 @@
   .kt span{font-size:11.5px;color:var(--soft)}
   .kt.red{background:#3a1d1a}.kt.red b{color:var(--red)}
   .kt.press{cursor:pointer}
-  .kr{margin-top:auto;align-self:flex-start;font-size:12px;font-weight:700;color:var(--blue);padding:3px 0 0}
+  .krel{margin-top:10px;align-self:stretch;min-height:40px;padding:8px 10px;border-radius:12px;background:var(--solid);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+  .relbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+  .relbar span{font-size:14px;color:var(--txt)}.relbar small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+  .relbar button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--solid);color:#fff;font-weight:700;font-size:14px;flex:none}
   .bans{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bans:empty{display:none}
   .ban.kok{padding:8px 12px}.ban.kok .kokt b{display:block;font-size:13.5px}.ban.kok .kokt span{font-size:12.5px}
   .flt{display:flex;gap:6px;margin:12px 0 8px;overflow-x:auto;scrollbar-width:none}
@@ -694,7 +697,7 @@ function render(){
   $('at').textContent = C.data.at;
   const os = C.data.ostrcSemaine ? act.filter(a => a.ostrc).length : null;
   const kt = (cls, k, v, sub, btn) => '<div class="kt ' + cls + '">' + '<small>' + k + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + (btn || '') + '</div>';
-  const rel = (mode, miss) => miss && C.data.push ? '<button class="press kr" data-relance="' + mode + '">Relancer ' + miss + '</button>' : '';
+  const rel = (mode, miss) => miss && C.data.push ? '<button class="press krel" data-relance="' + mode + '">📣 Relancer ' + miss + '</button>' : '';
   $('kp').innerHTML =
     kt('press', 'Check-in matin', m + '<i>/' + n + '</i>', '', rel('matin', n - m)).replace('<div class="kt', '<div data-f="vide" class="kt') +
     kt('', 'Check-in soir', s + '<i>/' + n + '</i>', os != null ? 'bilan santé ' + os + '/' + n : '', rel('soir', n - s) + (os != null && n - os ? rel('ostrc', n - os).replace('Relancer', 'Bilan : relancer') : '')) +
@@ -717,7 +720,9 @@ function render(){
   const TIT = { dec: 'À décider', ok: 'Check-in fait', vide: 'Pas encore rempli', bles: 'Blessés, en veille' };
   let prec = '', html = '';
   L.forEach(x => { const e = etatAth(x.a); if (FILTRE === 'tous' && e !== prec) { html += '<div class="sect"><span>' + TIT[e] + '</span><span>' + L.filter(y => etatAth(y.a) === e).length + '</span></div>'; prec = e; } html += ligne(x.a, x.i); });
-  $('todo').innerHTML = L.length ? html : '<div class="empty">' + vide[FILTRE] + '</div>';
+  const nonM = act.filter(a => !a.matin), nonS = act.filter(a => a.matin && !a.soir), soirOk = new Date().getHours() >= 15;
+  const relbar = FILTRE === 'vide' && C.data.push && (nonM.length || (soirOk && nonS.length)) ? '<div class="relbar"><span><b>' + (nonM.length ? nonM.length + ' sans check-in du matin' : nonS.length + ' sans check-in du soir') + '</b><small>' + esc((nonM.length ? nonM : nonS).map(a => first(a.name)).join(', ')) + '</small></span><button class="press" data-relance="' + (nonM.length ? 'matin' : 'soir') + '">📣 Relancer</button></div>' : '';
+  $('todo').innerHTML = relbar + (L.length ? html : '<div class="empty">' + vide[FILTRE] + '</div>');
   const nb = grp.dec.length + kOk.length; $('nbTodo').textContent = nb || ''; $('nbTodo').classList.toggle('hide', !nb);
   brancherTodo(A);
   $('todo').querySelectorAll('[data-row]').forEach(r => r.onclick = ev => {
