@@ -150,6 +150,13 @@
   .kbox{background:var(--card);border-radius:18px;padding:12px 14px;margin:10px 0 12px;border-left:5px solid #0f7a6e;box-shadow:0 1px 2px rgba(15,26,68,.06)}
   .scr{display:none}.scr.on{display:block}
   .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .appv{margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(127,150,220,.10);font-size:13px;line-height:1.4}
+  .appv .apk{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);margin-bottom:3px}
+  .appv .ap1 b{color:var(--navy)}
+  .appv .mu{margin-top:6px}
+  .appv .mut{font-weight:800}.appv .mut span{font-weight:600;color:var(--soft);font-size:12px}
+  .appv ol{margin:3px 0 0 18px;padding:0}.appv li{margin:2px 0}.appv li em{display:block;font-style:normal;font-size:11.5px;color:var(--soft)}
+  @media print{.appv{background:none;border:1px solid #ccd}}
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;gap:4px;background:rgba(14,17,23,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
   .tabbar button{position:relative;flex:1;max-width:180px;border:0;background:none;border-radius:14px;padding:6px 4px 5px;font:inherit;font-size:12px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:1px}
   .tabbar .ti{font-size:21px;line-height:1.1;filter:grayscale(1);opacity:.6}
@@ -1530,6 +1537,14 @@ function vue(titre, op, rendu, imprimable){
   wire();
   api({ op }, r => { f.innerHTML = '<div class="page">' + bar + rendu(r) + '</div>'; wire(); }, e => { f.remove(); toast(e); });
 }
+function blocAppli(a, adapte){
+  const L = a.appli || [], M = (a.muscu || []).slice();
+  if (!L.length && !M.length) return '';
+  const it = L.map(x => '<div class="ap1"><b>' + esc(x.t) + '</b>' + (x.d ? ' : ' + esc(x.d) : '') + '</div>').join('');
+  const mu = M.map(m => '<div class="mu"><div class="mut">' + esc(m.titre) + ' <span>' + esc(m.code) + (m.bloc ? ' · bloc ' + esc(m.bloc) : '') + (m.note ? ' · ' + esc(m.note) : '') + '</span></div>' +
+    (m.ex.length ? '<ol>' + m.ex.map(e => '<li>' + esc(e.n) + (e.s ? ' <b>' + esc(e.s) + '</b>' : '') + (e.c ? ' · ' + esc(e.c) : '') + (e.z ? '<em>' + esc(e.z) + '</em>' : '') + '</li>').join('') + '</ol>' : '<div class="note2">Aucun exercice trouvé dans l\'onglet Musculation de son plan.</div>') + '</div>').join('');
+  return '<div class="appv"><div class="apk">' + (adapte ? 'Son appli affiche la séance du plan, pas ta version adaptée' : 'Ce qu\'il voit dans son appli') + '</div>' + it + mu + '</div>';
+}
 function vueJour(){
   vue('Séance du jour', 'jour', r => {
     const G = [['?', 'À décider', 'Alerte sans décision : ouvre l\'athlète pour trancher.'], ['A', 'Groupe A · séance prévue', ''], ['B', 'Groupe B · version adaptée', ''], ['C', 'Groupe C · réathlétisation', ''], ['–', 'Pas encore de check-in', '']];
@@ -1541,7 +1556,7 @@ function vueJour(){
             (g[0] === 'B' ? '<small>' + esc(a.decision) + ' : ' + esc(a.donnee) + (a.envoye ? ' · envoyée à ' + esc(a.envoye) : ' · pas envoyée') + '</small><small>Prévu : ' + esc(a.prevu) + '</small>'
              : g[0] === 'C' ? '<small>' + esc(a.reprise || ('Blessé : ' + a.veille)) + '</small>'
              : g[0] === '?' ? '<small>' + esc(a.alerte) + '</small><small>Prévu : ' + esc(a.prevu || '–') + '</small>'
-             : '<small>' + esc(a.prevu || 'Rien de prévu') + '</small>') + '</div>').join('') + '</div>'; }).join('');
+             : (a.appli && a.appli.length ? '' : '<small>' + esc(a.prevu || 'Rien de prévu') + '</small>')) + blocAppli(a, g[0] === 'B' || g[0] === 'C') + '</div>').join('') + '</div>'; }).join('');
   }, true);
 }
 function vueSemaine(){
