@@ -157,6 +157,18 @@
   .appv .mut{font-weight:800}.appv .mut span{font-weight:600;color:var(--soft);font-size:12px}
   .appv ol{margin:3px 0 0 18px;padding:0}.appv li{margin:2px 0}.appv li em{display:block;font-style:normal;font-size:11.5px;color:var(--soft)}
   @media print{.appv{background:none;border:1px solid #ccd}}
+  .seanav{display:flex;align-items:center;gap:10px;margin:14px 2px 8px}
+  .seanav button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card,#151c2b);color:var(--txt);font-size:24px;font-weight:700}
+  .seat{flex:1;text-align:center}.seat b{display:block;font-size:19px}.seat small{color:var(--soft);font-size:13px}
+  .seaopt{display:flex;gap:6px;margin:0 2px 10px;flex-wrap:wrap}
+  .seaopt button{border:1px solid var(--line);background:none;color:var(--soft);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700}
+  .seaopt button.on{background:var(--sky);color:var(--navy);border-color:transparent}
+  .seasub{font-size:13px;color:var(--soft);margin:0 4px 8px}
+  .seac{background:var(--card,#151c2b);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+  .seac.rp{opacity:.6}.seac.et{border-color:#f5b14a}
+  .seah{display:flex;align-items:center;gap:8px}.seah b{flex:1;font-size:15px}
+  .seae{font-size:11.5px;font-weight:700;color:#f5b14a}.seam{font-size:12px;font-weight:700;color:var(--soft)}
+  .seas{font-size:13.5px;line-height:1.4;margin-top:3px;color:var(--txt)}
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;gap:4px;background:rgba(14,17,23,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
   .tabbar button{position:relative;flex:1;max-width:180px;border:0;background:none;border-radius:14px;padding:6px 4px 5px;font:inherit;font-size:12px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:1px}
   .tabbar .ti{font-size:21px;line-height:1.1;filter:grayscale(1);opacity:.6}
@@ -520,6 +532,11 @@
     <div class="leg"><span><i class="c2"></i>Alerte</span><span><i class="c1"></i>À surveiller</span><span><i class="c0"></i>RAS</span><span><i class="cn"></i>Pas rempli</span><span><i class="cv"></i>Blessé</span></div>
   </section>
   <section class="scr" data-scr="sem"><div id="semBox"><div class="empty">Chargement…</div></div></section>
+  <section class="scr" data-scr="sea">
+    <div class="seanav"><button class="press" id="seaPrev" aria-label="Jour précédent">‹</button><div class="seat"><b id="seaJour">Aujourd'hui</b><small id="seaDate"></small></div><button class="press" id="seaNext" aria-label="Jour suivant">›</button></div>
+    <div class="seaopt"><button class="press on" data-m="appli">Vue athlète</button><button class="press" data-m="plan">Texte du plan</button><button class="press" id="seaAll">Tout déplier</button></div>
+    <div id="seaBox"><div class="empty">Chargement…</div></div>
+  </section>
   <section class="scr" data-scr="prog"><div id="progBox"><div class="empty">Chargement…</div></div></section>
   <section class="scr" data-scr="out">
     <div id="todoBox"></div>
@@ -543,7 +560,7 @@
     <div id="kineBox"></div>
     <div class="foot"><button id="out">Se déconnecter</button><br><button id="pushc" class="hide">🔔 Recevoir le point du jour sur ce téléphone</button><span class="ver">Version du 14/12 · espace coach v2</span></div>
   </section>
-  <nav class="tabbar" aria-label="Écrans"><button class="press" data-go="jour"><span class="ti">⚡</span>Aujourd'hui<i id="nbTodo"></i></button><button class="press" data-go="sem"><span class="ti">📊</span>Semaine</button><button class="press" data-go="prog"><span class="ti">📈</span>Progression</button><button class="press" data-go="out"><span class="ti">🧰</span>Outils</button></nav>
+  <nav class="tabbar" aria-label="Écrans"><button class="press" data-go="jour"><span class="ti">⚡</span>Aujourd'hui<i id="nbTodo"></i></button><button class="press" data-go="sem"><span class="ti">📊</span>Semaine</button><button class="press" data-go="sea"><span class="ti">🏃</span>Séances</button><button class="press" data-go="prog"><span class="ti">📈</span>Progression</button><button class="press" data-go="out"><span class="ti">🧰</span>Outils</button></nav>
 </div>
 
 <script>
@@ -1408,13 +1425,50 @@ function chargerTodo(){
 }
 const badgeCode = t => { const m = String(t).match(/^D([1-4]) · /); return m ? '<span class="dc c' + m[1] + '">D' + m[1] + '</span> ' + esc(String(t).slice(5)) : esc(t); };
 
+/* ---------- Onglet Séances : la séance du jour de chaque athlète, comme dans son appli, muscu détaillée ---------- */
+const SEA = { k: null, mode: 'appli', data: {}, open: {} };
+function kLoc(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function seaDecale(n){ const d = new Date((SEA.k || kLoc(new Date())) + 'T12:00:00'); d.setDate(d.getDate() + n); SEA.k = kLoc(d); chargerSeances(); }
+function chargerSeances(){
+  if (!SEA.k) SEA.k = kLoc(new Date());
+  const t = kLoc(new Date()), dm = new Date(); dm.setDate(dm.getDate() + 1); const hi = new Date(); hi.setDate(hi.getDate() - 1);
+  $('seaJour').textContent = SEA.k === t ? 'Aujourd\'hui' : SEA.k === kLoc(dm) ? 'Demain' : SEA.k === kLoc(hi) ? 'Hier' : new Date(SEA.k + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
+  $('seaDate').textContent = new Date(SEA.k + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  if (SEA.data[SEA.k]) return renderSeances();
+  $('seaBox').innerHTML = '<div class="empty">Chargement…</div>';
+  const k = SEA.k;
+  api({ op: 'seances', du: k }, r => { SEA.data[k] = r; if (SEA.k === k) renderSeances(); }, e => { $('seaBox').innerHTML = '<div class="empty">' + esc(e) + '</div>'; });
+}
+function seaMuscu(m){
+  return '<div class="mu"><div class="mut">' + esc(m.titre) + ' <span>' + esc(m.code) + (m.bloc ? ' · bloc ' + esc(m.bloc) : '') + (m.note ? ' · ' + esc(m.note) : '') + '</span></div>' +
+    (m.ex.length ? '<ol>' + m.ex.map(e => '<li>' + esc(e.n) + (e.s ? ' <b>' + esc(e.s) + '</b>' : '') + (e.c ? ' · ' + esc(e.c) : '') + (e.z ? '<em>' + esc(e.z) + '</em>' : '') + '</li>').join('') + '</ol>'
+      : '<div class="note2">Aucun exercice trouvé dans l\'onglet Musculation de son plan.</div>') + '</div>';
+}
+function renderSeances(){
+  const r = SEA.data[SEA.k], z = $('seaBox'); if (!r || !z) return;
+  const L = r.athletes || [];
+  if (!L.length) { z.innerHTML = '<div class="empty">Aucun athlète.</div>'; return; }
+  const resume = a => !a.txt ? 'Rien de prévu' : SEA.mode === 'plan' ? a.txt : a.appli.map(x => x.t + (x.d ? ' : ' + x.d : '')).join(' · ');
+  z.innerHTML = '<div class="seasub">' + L.filter(a => a.txt && !/^\s*repos/i.test(a.txt)).length + ' athlètes à l\'entraînement · ' + L.filter(a => a.muscu.length).length + ' avec muscu ou renfo</div>' +
+    L.map((a, i) => { const ouvert = SEA.open[a.name], plus = a.muscu.length;
+      return '<div class="seac' + (ouvert ? ' op' : '') + (a.etat ? ' et' : '') + (!a.txt || /^\s*repos/i.test(a.txt) ? ' rp' : '') + '" data-i="' + i + '">' +
+        '<div class="seah"><b>' + esc(a.name) + '</b>' + (a.etat ? '<span class="seae">' + esc(a.etat) + '</span>' : '') + (plus ? '<span class="seam">' + (ouvert ? '▴' : '▾') + ' muscu</span>' : '') + '</div>' +
+        '<div class="seas">' + esc(resume(a)) + '</div>' +
+        (ouvert && plus ? '<div class="appv">' + a.muscu.map(seaMuscu).join('') + '</div>' : '') +
+        (ouvert && a.etat ? '<div class="note2">Son appli affiche la séance du plan, pas ta version adaptée : pense à la lui envoyer.</div>' : '') + '</div>'; }).join('');
+  z.querySelectorAll('.seac').forEach(c => c.onclick = () => { const a = L[+c.dataset.i]; SEA.open[a.name] = !SEA.open[a.name]; renderSeances(); });
+}
+$('seaPrev').onclick = () => seaDecale(-1); $('seaNext').onclick = () => seaDecale(1);
+document.querySelectorAll('.seaopt [data-m]').forEach(b => b.onclick = () => { SEA.mode = b.dataset.m; document.querySelectorAll('.seaopt [data-m]').forEach(x => x.classList.toggle('on', x === b)); renderSeances(); });
+$('seaAll').onclick = () => { const r = SEA.data[SEA.k]; if (!r) return; const tous = r.athletes.every(a => SEA.open[a.name]); r.athletes.forEach(a => SEA.open[a.name] = !tous); $('seaAll').textContent = tous ? 'Tout déplier' : 'Tout replier'; renderSeances(); };
+
 /* ---------- Écrans : À traiter / Athlètes / Outils ---------- */
 function ecran(k){
-  if (['jour', 'sem', 'prog', 'out'].indexOf(k) < 0) k = 'jour';
+  if (['jour', 'sea', 'sem', 'prog', 'out'].indexOf(k) < 0) k = 'jour';
   document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x.dataset.scr === k));
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.go === k));
   try { localStorage.setItem('coachEcran', k); } catch (e) {}
-  if (C.token && C.data) { if (k === 'sem') chargerSemaine(); if (k === 'prog') chargerProg(); }
+  if (C.token && C.data) { if (k === 'sem') chargerSemaine(); if (k === 'prog') chargerProg(); if (k === 'sea') chargerSeances(); }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => ecran(b.dataset.go));
