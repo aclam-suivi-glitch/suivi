@@ -65,6 +65,9 @@
   .sdj li:first-child{border-top:0}
   .sdj li b{display:block;font-size:16px;color:var(--ink)}
   .sdj li span{color:var(--muted,#5b6480);font-size:14px}
+  .sdj ol{margin:6px 0 2px 18px;padding:0}
+  .sdj ol li{border:0;padding:3px 0;font-size:14px;color:var(--ink)}
+  .sdj ol li i{font-style:normal;font-weight:700;color:var(--tartan,#e14628)}
   .sdj .dem{margin-top:8px;font-size:13px;color:var(--muted,#5b6480)}
   h2.sec{margin:22px 4px 10px;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}
   h2.sec small{font-size:13px;font-weight:600;color:var(--soft)}
@@ -1671,7 +1674,7 @@ function renderHome(){
   const kpi = (n, v, u) => '<div class="kpi"><span>' + n + '</span><b class="ft tab">' + v + (u ? '<small>' + u + '</small>' : '') + '</b></div>';
   if (S.seance && (S.seance.auj.length || S.seance.demain.length)) {
     const L = S.seance.auj.length ? S.seance.auj : [{ t: 'Pas de séance prévue', d: '' }];
-    h += '<div class="card sdj"><span class="k">Ta séance du jour</span><ul>' + L.map(x => '<li><b>' + esc(x.t) + '</b>' + (x.d ? '<span>' + esc(x.d) + '</span>' : '') + '</li>').join('') + '</ul>' +
+    h += '<div class="card sdj"><span class="k">Ta séance du jour</span><ul>' + L.map(x => '<li><b>' + esc(x.t) + '</b>' + (x.d ? '<span>' + esc(x.d) + '</span>' : '') + (x.ex && x.ex.length ? '<ol>' + x.ex.map(e => '<li>' + esc(e.n) + (e.s ? ' <i>' + esc(e.s) + '</i>' : '') + '</li>').join('') + '</ol>' : '') + '</li>').join('') + '</ul>' +
       (S.seance.demain.length ? '<div class="dem">Demain : ' + esc(S.seance.demain.join(' · ')) + '</div>' : '') + '</div>';
   }
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
