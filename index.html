@@ -58,6 +58,14 @@
   .top .date{font-size:14px;font-weight:600;color:var(--soft)}
   .avatar{width:38px;height:38px;border-radius:50%;background:var(--btn);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
   h1.big{margin:0 4px 16px;font-size:31px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .card.sdj{padding:16px 16px 14px;margin-top:12px;position:relative;z-index:1}
+  .sdj .k{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--tartan,#e14628)}
+  .sdj ul{list-style:none;margin:8px 0 0;padding:0}
+  .sdj li{padding:7px 0;border-top:1px solid rgba(15,26,68,.08);font-size:15px;line-height:1.35}
+  .sdj li:first-child{border-top:0}
+  .sdj li b{display:block;font-size:16px;color:var(--ink)}
+  .sdj li span{color:var(--muted,#5b6480);font-size:14px}
+  .sdj .dem{margin-top:8px;font-size:13px;color:var(--muted,#5b6480)}
   h2.sec{margin:22px 4px 10px;font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline}
   h2.sec small{font-size:13px;font-weight:600;color:var(--soft)}
   .card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(15,26,68,.04),0 10px 24px -16px rgba(15,26,68,.18)}
@@ -1608,7 +1616,7 @@ function loadHist(){
     // une déclaration ou une reprise encore en file d'attente hors ligne garde la main sur l'état local
     if (res && 'veille' in res && !/"mode":"(blessure|reprise)"/.test(store('sqa_queue') || '')) { S.veille = res.veille; saveVeille(); }
     const days = res.days || res;
-    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done); S.mental = res.mental || null; S.mentalOn = !!res.mentalOn; S.mentalFait = !!res.mentalFait; MODES.ostrc.s = S.mentalOn ? 'Santé et charge mentale · 1 min' : '4 questions sur ta semaine · 30 s';
+    S.hist = days; S.coach = res.coach || ''; S.coachPrenom = res.coachPrenom || S.coachPrenom; S.compet = res.compet || null; S.seance = res.seance || null; S.reprise = res.reprise || null; S.cycle = res.cycle || null; $('tabcycle').classList.toggle('hide', !S.cycle); if (!S.cycle && S.view === 'cycle') setView('home'); S.ostrc = res.ostrc || null; S.done.ostrc = !!(S.ostrc && S.ostrc.done); S.mental = res.mental || null; S.mentalOn = !!res.mentalOn; S.mentalFait = !!res.mentalFait; MODES.ostrc.s = S.mentalOn ? 'Santé et charge mentale · 1 min' : '4 questions sur ta semaine · 30 s';
     S.done.matin = !!(days[0] && days[0].matin); S.done.soir = !!(days[0] && days[0].soir);
     store('sqa_cache', JSON.stringify({ day: new Date().toDateString(), days: days, coach: S.coach }));
     render();
@@ -1661,6 +1669,11 @@ function renderHome(){
   const sem = H.slice(0, 7), nbSea = sem.filter(d => d.soir && d.soir.seance && d.soir.seance !== 'Repos').length;
   const minSem = sem.reduce((a, d) => a + (d.soir && d.soir.seance !== 'Repos' ? Number(d.soir.duree) || 0 : 0), 0);
   const kpi = (n, v, u) => '<div class="kpi"><span>' + n + '</span><b class="ft tab">' + v + (u ? '<small>' + u + '</small>' : '') + '</b></div>';
+  if (S.seance && (S.seance.auj.length || S.seance.demain.length)) {
+    const L = S.seance.auj.length ? S.seance.auj : [{ t: 'Pas de séance prévue', d: '' }];
+    h += '<div class="card sdj"><span class="k">Ta séance du jour</span><ul>' + L.map(x => '<li><b>' + esc(x.t) + '</b>' + (x.d ? '<span>' + esc(x.d) + '</span>' : '') + '</li>').join('') + '</ul>' +
+      (S.seance.demain.length ? '<div class="dem">Demain : ' + esc(S.seance.demain.join(' · ')) + '</div>' : '') + '</div>';
+  }
   if (S.coach) h += '<div class="card coach"><div class="av">C</div><div><b>Mot du coach</b><p>' + esc(S.coach) + '</p></div></div>';
   if (S.cycle && S.cycle.accord === 'oui' && S.cycle.enCours && S.cycle.geneAuj == null) h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Gêne aujourd\'hui ?</b><span>Jour ' + S.cycle.jour + ' de tes règles. Une note de 0 à 10.</span></span><span class="ga">' + IC.arrow + '</span></button>';
   if (S.cycle && S.cycle.accord === 'oui' && S.cycle.phase && S.cycle.phase.code === 'avant' && !(S.cycle.symAuj || []).length) h += '<button class="card bilanc cyc1 press" data-cyc="1"><span class="bi">🌸</span><span class="bt"><b>Tes règles approchent</b><span>Des symptômes aujourd\'hui ? Note-les si besoin.</span></span><span class="ga">' + IC.arrow + '</span></button>';
