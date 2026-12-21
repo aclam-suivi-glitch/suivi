@@ -1269,13 +1269,14 @@ function store(k, v){
 function call(action, payload, ok, ko){
   fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, credentials:'omit', redirect:'follow',
     body: JSON.stringify(Object.assign({ action: action }, payload || {})) })
-  .then(r => r.json())
-  .then(res => {
-    if (res.ok) return ok && ok(res.data);
+  .then(r => r.text(), () => { throw { net: 1 }; })
+  .then(t => {
+    let res; try { res = JSON.parse(t); } catch (e) { throw { msg: 'Le serveur ne répond pas normalement. Réessaie dans un instant.' }; }
+    if (res.ok) { try { return ok && ok(res.data); } catch (e) { console.error(e); throw { msg: 'Petit bug d\'affichage (' + action + ') : ' + (e && e.message || e) + '. Préviens ton coach.' }; } }
     if (res.error === 'SESSION') return endSession('Ta session a expiré, reconnecte-toi.');
     (ko || (e => alert(e.message)))(new Error(res.error));
   })
-  .catch(() => (ko || (e => alert(e.message)))(new Error('Pas de connexion internet. Réessaie dans un instant.')));
+  .catch(e => (ko || (e => alert(e.message)))(new Error(e && e.msg ? e.msg : 'Pas de connexion internet. Réessaie dans un instant.')));
 }
 
 /* ================= Connexion ================= */
