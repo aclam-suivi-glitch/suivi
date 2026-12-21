@@ -573,13 +573,14 @@ const C = { token: store('sqa_coach'), data: null };
 function api(payload, ok, ko){
   fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, credentials:'omit', redirect:'follow',
     body: JSON.stringify(Object.assign({ action:'coach', token: C.token }, payload)) })
-  .then(r => r.json())
-  .then(res => {
-    if (res.ok) return ok && ok(res.data);
+  .then(r => r.text(), () => { throw { net: 1 }; })
+  .then(t => {
+    let res; try { res = JSON.parse(t); } catch (e) { throw { msg: 'Le serveur a répondu autre chose que prévu : ' + String(t).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) }; }
+    if (res.ok) { try { return ok && ok(res.data); } catch (e) { console.error(e); throw { msg: 'Erreur d\'affichage (' + (payload.op || '') + ') : ' + (e && e.message || e) }; } }
     if (res.error === 'SESSION') return logout('Session terminée, retape ton code.');
     (ko || toast)(res.error);
   })
-  .catch(() => (ko || toast)('Pas de connexion internet.'));
+  .catch(e => (ko || toast)(e && e.msg ? e.msg : 'Pas de connexion internet.'));
 }
 
 function toast(t){
